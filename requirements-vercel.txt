@@ -1,0 +1,19 @@
+# =====================================================================
+# CivicFix AI (StrataCivic) — Lightweight Vercel Serverless Dependencies
+# Sized strictly under Vercel's 250 MB unzipped Lambda bundle ceiling
+# (heavy local GPU/YOLO libraries omitted; ClarityGate PIL/NumPy active).
+# =====================================================================
+
+fastapi==0.142.2
+uvicorn==0.54.0
+starlette==1.7.0
+pydantic==2.13.5
+python-multipart==0.0.32
+httpx==0.28.1
+pillow==12.3.0
+numpy==2.5.2
+requests==2.34.2
+PyJWT>=2.8.0
+cryptography>=42.0.0
+python-dotenv==1.2.4
+groq==1.7.0

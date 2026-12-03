@@ -1,0 +1,15 @@
+# CivicFix AI - EXP11 Phase 9.1 Dataset Specification
+# Staging configuration for 85 owner-approved pothole images
+path: C:/CivicFix_AI/EXP11_RealWorld_Domain_Adaptation/annotation/phase9
+train: images
+val: images
+
+names:
+  0: pothole
+
+# Governance Metadata
+phase: "9.1"
+total_images: 85
+training_ready: false
+status: "UNANNOTATED_PENDING_BBOX"
+governance_blocker: "Bounding box annotations are pending. Model training is strictly prohibited until annotation is completed and verified."

@@ -1,0 +1,60 @@
+{
+  "project": "CivicFix AI - EXP11 Real-World Domain Adaptation",
+  "governance_standard": "Strict Read-Only Baselines & Provenance Tracking",
+  "active_production_checkpoint": "models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt",
+  "production_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+  "current_phase": "EXP11-00 (Environment Preflight & Workspace Initialization)",
+  "planned_experiments": [
+    {
+      "experiment_id": "EXP11-00",
+      "title": "Governance, Environment Preflight & Workspace Initialization",
+      "status": "IN_PROGRESS",
+      "authorized_training": false,
+      "description": "Establish directory isolation, verify baselines, and initialize schemas."
+    },
+    {
+      "experiment_id": "EXP11-01",
+      "title": "Genuine Citizen Smartphone Data Acquisition & Multi-Tier Screening",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "target_acquisition": "150-200 citizen phone images + 80 road negatives",
+      "description": "Ingest real smartphone images with height (1.2-1.6m) and angle (30-60 deg) metadata."
+    },
+    {
+      "experiment_id": "EXP11-02",
+      "title": "Rigorous Annotation & Defect Cavity Boundary Curation",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "description": "Apply strict project-owner aggregate cavity boundary rules."
+    },
+    {
+      "experiment_id": "EXP11-03",
+      "title": "CivicFix V4 Dataset Assembly & Split Deduplication",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "description": "Construct balanced train/val splits with 10% negative background ratio."
+    },
+    {
+      "experiment_id": "EXP11-04",
+      "title": "Controlled Transfer Learning from Frozen EXP04",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "description": "Train candidate models initializing exclusively from EXP04."
+    },
+    {
+      "experiment_id": "EXP11-05",
+      "title": "Comprehensive Multi-Suite Evaluation & Statistical CI Verification",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "description": "Greedy bipartite matching (IoU >= 0.50), Wilson CIs, and clustered bootstrap (B=2,000)."
+    },
+    {
+      "experiment_id": "EXP11-06",
+      "title": "Independent Qualification Holdout Benchmark & Production Gate",
+      "status": "PLANNED",
+      "authorized_training": false,
+      "description": "Benchmark final candidate on the sealed 100-image holdout."
+    }
+  ]
+}
+

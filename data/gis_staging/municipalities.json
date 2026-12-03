@@ -1,0 +1,13 @@
+[
+  {
+    "municipality_code": "AP_ATM_ULB",
+    "mandal_code": "AP_NDL_ATM",
+    "municipality_name": "Atmakur Municipality",
+    "municipality_name_te": "ఆత్మకూరు పురపాలక సంఘం",
+    "grade": "Grade-3",
+    "total_wards": 32,
+    "center_lat": 15.877,
+    "center_lon": 78.583,
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

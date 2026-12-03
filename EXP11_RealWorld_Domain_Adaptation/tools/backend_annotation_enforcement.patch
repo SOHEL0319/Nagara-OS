@@ -1,0 +1,81 @@
+--- label_studio/tasks/serializers.py.orig
++++ label_studio/tasks/serializers.py
+@@ -1,14 +1,76 @@
++    def get_project(self):
++        """Helper to resolve the project context for annotation validation."""
++        if 'project' in self.context:
++            return self.context['project']
++        view = self.context.get('view')
++        if view:
++            if hasattr(view, 'get_parent_object'):
++                try:
++                    task = view.get_parent_object()
++                    if task and hasattr(task, 'project'):
++                        return task.project
++                except Exception:
++                    pass
++            if hasattr(view, 'project'):
++                return view.project
++        if self.instance:
++            if hasattr(self.instance, 'project') and self.instance.project:
++                return self.instance.project
++            if hasattr(self.instance, 'task') and self.instance.task:
++                return self.instance.task.project
++        return None
++
+     def validate_result(self, value):
+         data = value
+         # convert from str to json if need
+         if isinstance(value, str):
+             try:
+                 data = json.loads(value)
+-            except:  # noqa: E722
+-                raise ValueError('annotation "result" can\'t be parse from str to JSON')
++            except Exception:
++                raise ValidationError('annotation "result" cannot be parsed from str to JSON')
+ 
+         # check result is list
+         if not isinstance(data, list):
+             raise ValidationError('annotation "result" field in annotation must be list')
+ 
+-        return data+        # Empty annotation rejection when project disallows empty annotations
++        project = self.get_project()
++        empty_allowed = getattr(project, 'enable_empty_annotation', False) if project else False
++        if len(data) == 0 and not empty_allowed:
++            raise ValidationError('Empty annotation submissions are strictly prohibited when enable_empty_annotation is disabled.')
++
++        # Deep bounding box validation
++        for idx, item in enumerate(data):
++            if not isinstance(item, dict):
++                raise ValidationError(f'Item {idx} in "result" must be a dictionary/object.')
++            val = item.get('value')
++            if not isinstance(val, dict):
++                raise ValidationError(f'Item {idx} in "result" must contain a "value" dictionary.')
++            item_type = item.get('type')
++            if item_type == 'rectanglelabels' or 'rectanglelabels' in val:
++                labels = val.get('rectanglelabels')
++                if not isinstance(labels, list) or len(labels) == 0:
++                    raise ValidationError(f'Item {idx} bounding box must specify at least one label in "rectanglelabels".')
++                for c in ('x', 'y', 'width', 'height'):
++                    if c not in val:
++                        raise ValidationError(f'Item {idx} bounding box missing required coordinate "{c}".')
++                    v = val[c]
++                    if not isinstance(v, (int, float)):
++                        raise ValidationError(f'Item {idx} coordinate "{c}" must be a number, got {type(v).__name__}.')
++                    if c in ('width', 'height') and v <= 0:
++                        raise ValidationError(f'Item {idx} bounding box dimension "{c}" must be strictly greater than 0.')
++                    if c in ('x', 'y') and v < 0:
++                        raise ValidationError(f'Item {idx} coordinate "{c}" cannot be negative.')
++
++        return data
++
++    def validate(self, attrs):
++        attrs = super().validate(attrs)
++        # On creation, enforce that 'result' is explicitly supplied when empty annotations are disallowed
++        if self.instance is None:
++            if 'result' not in attrs or attrs.get('result') is None:
++                project = self.get_project()
++                empty_allowed = getattr(project, 'enable_empty_annotation', False) if project else False
++                if not empty_allowed:
++                    raise ValidationError({'result': ['Annotation "result" field is required and cannot be omitted.']})
++        return attrs

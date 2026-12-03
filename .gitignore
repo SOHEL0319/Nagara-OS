@@ -1,0 +1,116 @@
+# =====================================================================
+# CivicFix AI — .gitignore
+# Excludes production databases, uploaded citizen media, credentials,
+# model weights, compiled caches, datasets, and local artifacts.
+# =====================================================================
+
+# --- 1. Environment & Secrets ---
+.env
+.env.*
+*.secret
+.auth_secret
+.credentials.json
+storage/.auth_secret
+storage/.credentials.json
+*firebase-adminsdk*.json
+serviceAccountKey*.json
+firebase-credentials.json
+*firebase*.key
+credentials/
+.runtimeconfig.json
+
+# --- 2. Production Database Files & SQLite Sidecars ---
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+storage/*.db
+storage/*.db-journal
+storage/*.db-wal
+storage/*.db-shm
+
+# --- 3. Citizen Imagery & Storage Artifacts ---
+storage/uploads/
+storage/annotated/
+storage/rag_index/
+storage/test_rag_index/
+storage/atmakur_demo_uploads/
+storage/atmakur_demo_exports/
+storage/atmakur_demo_temp/
+storage/test_*.jpg
+storage/test_*.txt
+
+# --- 4. Python Bytecode, Caches & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*.class
+*.so
+.Python
+.venv/
+.venv-labelstudio/
+env/
+venv/
+ENV/
+
+# --- 5. Model Weights, Training Runs & Archives (> 50 MB) ---
+*.pt
+*.pth
+*.onnx
+*.engine
+*.zip
+*.tar.gz
+*.7z
+weights/
+checkpoints/
+models/
+runs/
+EXP11_RealWorld_Domain_Adaptation/acquisition/
+
+# --- 6. Hard-Negative Mining Stores ---
+hard_negatives/images/
+hard_negatives/metadata/
+hard_negatives/*.jsonl
+
+# --- 7. Datasets, Annotations & Review Partitions ---
+dataset/
+real_world_data/
+wide_pothole_annotated/
+wide_pothole_review/
+CivicFix_Rebuild/
+CivicFix_Error_Analysis/
+
+# --- 8. Temporary, Scratch & Backup Directories ---
+temp/
+Ultralytics/
+debug_uploads/
+civicfix_results/
+civicfix_web_results/
+inference_results/
+audit_output/
+scratch/
+backups/
+reports/
+storage/*.json
+*.bak
+*.backup
+*.backup*
+*.old
+*~
+*.orig
+*.log
+test_*_smoke.py
+
+# --- 9. IDE & OS Metadata ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+static/uploads/
+static/uploads/avatars/avatar_gate_test_*
+static/uploads/avatars/avatar_resident_test_*
+*.tmp
+EXP11_RealWorld_Domain_Adaptation/dataset_v*/
+EXP11_RealWorld_Domain_Adaptation/evaluations/

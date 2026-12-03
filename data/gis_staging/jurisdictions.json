@@ -1,0 +1,16 @@
+[
+  {
+    "jurisdiction_code": "URBAN_MUNICIPALITY",
+    "jurisdiction_type": "MUNICIPALITY",
+    "display_name": "Atmakur Municipality (Urban)",
+    "display_name_te": "ఆత్మకూరు పురపాలక సంఘం (పట్టణ ప్రాంతం)",
+    "description": "Urban municipal jurisdiction covering 32 wards in Atmakur Town Core"
+  },
+  {
+    "jurisdiction_code": "RURAL_PANCHAYAT",
+    "jurisdiction_type": "GRAM_PANCHAYAT",
+    "display_name": "Rural Gram Panchayat (Mandal Zone)",
+    "display_name_te": "గ్రామ పంచాయతీ (మండల గ్రామీణ ప్రాంతం)",
+    "description": "Rural panchayat jurisdiction covering 20 Gram Panchayats and Revenue Villages"
+  }
+]

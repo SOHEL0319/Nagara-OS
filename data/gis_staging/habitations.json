@@ -1,0 +1,145 @@
+[
+  {
+    "habitation_code": "HAB_KARIVENA_MAIN",
+    "village_code": "VILL_KARIVENA",
+    "habitation_name": "Karivena Main Habitation",
+    "habitation_name_te": "కరివేన ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.892,
+    "center_lon": 78.552,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_KARIVENA_THANDA",
+    "village_code": "VILL_KARIVENA",
+    "habitation_name": "Sugali Thanda (Karivena)",
+    "habitation_name_te": "సుగాలి తండా (కరివేన)",
+    "habitation_type": "THANDA",
+    "center_lat": 15.896,
+    "center_lon": 78.548,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_AAMALAPURAM_MAIN",
+    "village_code": "VILL_AAMALAPURAM",
+    "habitation_name": "Aamalapuram Main Habitation",
+    "habitation_name_te": "ఆమలాపురం ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.865,
+    "center_lon": 78.54,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_AAMALAPURAM_THANDA",
+    "village_code": "VILL_AAMALAPURAM",
+    "habitation_name": "Aamalapuram Thanda",
+    "habitation_name_te": "ఆమలాపురం తండా",
+    "habitation_type": "THANDA",
+    "center_lat": 15.861,
+    "center_lon": 78.535,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_BAPANATHAPURAM_MAIN",
+    "village_code": "VILL_BAPANATHAPURAM",
+    "habitation_name": "Bapanathapuram Main Habitation",
+    "habitation_name_te": "బాపనతపురం ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.89,
+    "center_lon": 78.565,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_BAPANATHAPURAM_COLONY",
+    "village_code": "VILL_BAPANATHAPURAM",
+    "habitation_name": "Bapanathapuram Colony",
+    "habitation_name_te": "బాపనతపురం కాలనీ",
+    "habitation_type": "COLONY",
+    "center_lat": 15.893,
+    "center_lon": 78.569,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_SRIPATHIRAO_PETA_MAIN",
+    "village_code": "VILL_SRIPATHIRAO_PETA",
+    "habitation_name": "Sripathirao Peta Main Habitation",
+    "habitation_name_te": "శ్రీపతిరావు పేట ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.85,
+    "center_lon": 78.61,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_BAIRLUTY_MAIN",
+    "village_code": "VILL_BAIRLUTY",
+    "habitation_name": "Bairluty Forest Habitation",
+    "habitation_name_te": "బైర్లుటి అటవీ ప్రాంతం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.93,
+    "center_lon": 78.67,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_BAIRLUTY_GUDEM",
+    "village_code": "VILL_BAIRLUTY",
+    "habitation_name": "Chenchu Gudem (Bairluty)",
+    "habitation_name_te": "చెంచు గూడెం (బైర్లుటి)",
+    "habitation_type": "THANDA",
+    "center_lat": 15.935,
+    "center_lon": 78.675,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_NALLAKALVA_MAIN",
+    "village_code": "VILL_NALLAKALVA",
+    "habitation_name": "Nallakalva Main Habitation",
+    "habitation_name_te": "నల్లకాల్వ ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.845,
+    "center_lon": 78.575,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_KRISHNAPURAM_MAIN",
+    "village_code": "VILL_KRISHNAPURAM",
+    "habitation_name": "Krishnapuram Main Habitation",
+    "habitation_name_te": "కృష్ణాపురం ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.905,
+    "center_lon": 78.57,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_DUDAYALA_MAIN",
+    "village_code": "VILL_DUDAYALA",
+    "habitation_name": "Dudayala Main Habitation",
+    "habitation_name_te": "దుద్యాల ప్రధాన గ్రామం",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.882,
+    "center_lon": 78.53,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "habitation_code": "HAB_SIDDAPURAM_MAIN",
+    "village_code": "VILL_SIDDAPURAM",
+    "habitation_name": "Siddapuram Cheruvu Gadda",
+    "habitation_name_te": "సిద్ధాపురం చెరువు గడ్డ",
+    "habitation_type": "HABITATION",
+    "center_lat": 15.92,
+    "center_lon": 78.63,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "staging_record_id": "STAGE_PENDING_001",
+    "entity_type": "HABITATION",
+    "entity_name": "Unverified Chenchu Settlement (Forest Fringe)",
+    "payload_json": "{\"name\": \"Unverified Chenchu Settlement\", \"lat\": 15.955, \"lon\": 78.705, \"census\": null}",
+    "quarantine_status": "FIELD_VERIFICATION_PENDING",
+    "quarantine_reason": "Incomplete GPS coordinates and lack of revenue survey sheet verification",
+    "spatial_conflict_details": "Coordinates near Nallamala forest boundary require ground truth inspection by forest beat officer",
+    "discovered_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "staging_record_id": "STAGE_NEEDS_REVIEW_002",
+    "entity_type": "STREET",
+    "entity_name": "Proposed Bypass Ring Road Extension",
+    "payload_json": "{\"name\": \"Proposed Bypass Extension\", \"ward\": \"ATM_WARD_12\", \"lat\": 15.869, \"lon\": 78.589}",
+    "quarantine_status": "GEOCODED_NEEDS_REVIEW",
+    "quarantine_reason": "Alignment under civil land acquisition review; geometry not finalized",
+    "spatial_conflict_details": "Overlaps with rural patta land on Atmakur-Mustepalle border",
+    "discovered_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "staging_record_id": "STAGE_CONFLICT_003",
+    "entity_type": "GRAM_PANCHAYAT",
+    "entity_name": "Duplicate Karivena Sub-Division",
+    "payload_json": "{\"gp_code\": \"GP_KARIVENA\", \"name\": \"Karivena North\", \"lat\": 15.894, \"lon\": 78.553}",
+    "quarantine_status": "CONFLICT_REJECTED",
+    "quarantine_reason": "Duplicate GP code collision with existing verified Karivena Gram Panchayat",
+    "spatial_conflict_details": "Code 'GP_KARIVENA' already exists in official APRSAC cadastral registry",
+    "discovered_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "staging_record_id": "STAGE_REJECTED_004",
+    "entity_type": "REVENUE_VILLAGE",
+    "entity_name": "Joharapuram (Kurnool Outskirts)",
+    "payload_json": "{\"village_code\": \"VILL_JOHARAPURAM\", \"name\": \"Joharapuram\", \"lat\": 15.82, \"lon\": 78.03}",
+    "quarantine_status": "CONFLICT_REJECTED",
+    "quarantine_reason": "Out of bounds: Coordinates fall in Kurnool Municipal Corporation, strictly outside Atmakur Mandal",
+    "spatial_conflict_details": "Point (15.8200, 78.0300) fails Atmakur Mandal spatial polygon containment check",
+    "discovered_at": "2026-11-17T00:00:00Z"
+  }
+]

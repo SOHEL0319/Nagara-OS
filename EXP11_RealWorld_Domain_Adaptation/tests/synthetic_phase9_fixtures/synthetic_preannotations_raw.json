@@ -1,0 +1,62 @@
+{
+  "SYNTH_POT_0001": {
+    "image_id": "SYNTH_POT_0001",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0001.jpg",
+    "source_image_hash": "73d29e59ad49ed0203a498c42d91589f2fa44adf5179f90534ec59b530cdb06f",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  },
+  "SYNTH_POT_0002": {
+    "image_id": "SYNTH_POT_0002",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0002.jpg",
+    "source_image_hash": "c5d7b908368ca10dc39dcc50c23188cede0ee2d35aa0a03c1e2ba0cd0e1e692a",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  },
+  "SYNTH_POT_0003_MULTI": {
+    "image_id": "SYNTH_POT_0003_MULTI",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0003_MULTI.jpg",
+    "source_image_hash": "d2f9d5cb2a2441406da0f6da311438a1644761b34b85f832bee0ae76a855728f",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  },
+  "SYNTH_POT_0004_SIZES": {
+    "image_id": "SYNTH_POT_0004_SIZES",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0004_SIZES.jpg",
+    "source_image_hash": "f7561b88e934dd54d2e8bd0aee9af624b0b0cf9fa1ff257a3213158499acea8f",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  },
+  "SYNTH_POT_0005_INFRA": {
+    "image_id": "SYNTH_POT_0005_INFRA",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0005_INFRA.jpg",
+    "source_image_hash": "ed3abc4c34af13c3475bbb53ca1268349b86bdd7cb06215521ea5500284483ea",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  },
+  "SYNTH_POT_0006_AUTOSAVE": {
+    "image_id": "SYNTH_POT_0006_AUTOSAVE",
+    "image_path": "C:\\CivicFix_AI\\EXP11_RealWorld_Domain_Adaptation\\tests\\synthetic_phase9_fixtures\\images\\SYNTH_POT_0006_AUTOSAVE.jpg",
+    "source_image_hash": "411ee9e1eed852663c30af966678fa4bbdd0fd38a739ed4d6794aeab81a4c069",
+    "width": 600,
+    "height": 800,
+    "model_version": "EXP04_Transfer_YOLOv8_conf0.10_PROD",
+    "proposal_count": 0,
+    "result": []
+  }
+}

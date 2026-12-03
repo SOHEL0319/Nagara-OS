@@ -1,0 +1,42 @@
+{
+  "project": "CivicFix AI",
+  "dataset_version_registry": {
+    "CivicFix_V1": {
+      "path": "dataset/CivicFix_V1",
+      "status": "HISTORICAL_CANONICAL",
+      "train_images": 1050,
+      "val_images": 224,
+      "test_images": 224,
+      "description": "Original dashcam and web dataset"
+    },
+    "CivicFix_V2": {
+      "path": "dataset/CivicFix_V2",
+      "status": "HISTORICAL_BENCHMARK",
+      "test_holdout_path": "dataset/CivicFix_V2/test",
+      "holdout_image_sha256": "E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196",
+      "description": "Permanent protected benchmark holdout"
+    },
+    "CivicFix_EXP03_Clean": {
+      "path": "dataset/CivicFix_EXP03_Clean",
+      "status": "HISTORICAL_STAGING",
+      "description": "EXP03 deduplicated baseline with 37 initial clean negatives"
+    },
+    "CivicFix_V3_RealWorld": {
+      "path": "dataset/CivicFix_V3_RealWorld",
+      "status": "EXP10_DEVELOPMENT",
+      "train_images": 1123,
+      "val_images": 249,
+      "train_negatives": 33,
+      "val_negatives": 7,
+      "description": "EXP10 transfer dataset (+8 EXP07 candidates, +40 hard negatives)"
+    },
+    "CivicFix_V4_RealWorld": {
+      "path": "EXP11_RealWorld_Domain_Adaptation/dataset",
+      "status": "PLANNED_TARGET",
+      "target_new_images": "150-200 genuine smartphone images",
+      "target_new_negatives": "80 additional clean road images",
+      "description": "EXP11 planned domain adaptation dataset with citizen walking angle captures"
+    }
+  }
+}
+

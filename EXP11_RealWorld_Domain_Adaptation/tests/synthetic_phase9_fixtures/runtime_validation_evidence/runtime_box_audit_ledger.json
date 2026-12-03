@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "9.2.1-A",
+  "generated_at": "2026-11-05T14:12:00Z",
+  "total_records": 4,
+  "records": [
+    {
+      "image_id": "SYNTH_POT_0001",
+      "source_image_hash": "73d29e59ad49ed0203a498c42d91589f2fa44adf5179f90534ec59b530cdb06f",
+      "box_id": "SYNTH_POT_0001_S01",
+      "box_origin": "AI_SUGGESTION",
+      "initial_confidence": 0.185,
+      "initial_bbox_xyxy": [
+        200.0,
+        300.0,
+        350.0,
+        450.0
+      ],
+      "final_bbox_xyxy": [
+        198.0,
+        295.0,
+        355.0,
+        452.0
+      ],
+      "action_taken": "CORRECTED_GEOMETRY",
+      "iou_ai_vs_final": 0.942,
+      "reviewer_id": "SYNTH_REV_01",
+      "review_timestamp_utc": "2026-11-05T14:10:00Z",
+      "action_notes": "Adjusted lower lip margin to 3%.",
+      "qc_verifier_id": "SYNTH_AUDITOR_01",
+      "qc_status": "APPROVED"
+    },
+    {
+      "image_id": "SYNTH_POT_0001",
+      "source_image_hash": "73d29e59ad49ed0203a498c42d91589f2fa44adf5179f90534ec59b530cdb06f",
+      "box_id": "SYNTH_POT_0001_H01",
+      "box_origin": "HUMAN_MANUAL",
+      "initial_confidence": null,
+      "initial_bbox_xyxy": null,
+      "final_bbox_xyxy": [
+        450.0,
+        500.0,
+        485.0,
+        535.0
+      ],
+      "action_taken": "MANUALLY_CREATED",
+      "iou_ai_vs_final": 0.0,
+      "reviewer_id": "SYNTH_REV_01",
+      "review_timestamp_utc": "2026-11-05T14:10:30Z",
+      "action_notes": "Secondary cavity discovery; D-01 applied (35x35px).",
+      "qc_verifier_id": "SYNTH_AUDITOR_01",
+      "qc_status": "APPROVED"
+    },
+    {
+      "image_id": "SYNTH_POT_0002",
+      "source_image_hash": "c5d7b908368ca10dc39dcc50c23188cede0ee2d35aa0a03c1e2ba0cd0e1e692a",
+      "box_id": "SYNTH_POT_0002_S01",
+      "box_origin": "AI_SUGGESTION",
+      "initial_confidence": 0.105,
+      "initial_bbox_xyxy": [
+        50.0,
+        50.0,
+        110.0,
+        110.0
+      ],
+      "final_bbox_xyxy": null,
+      "action_taken": "DELETED_FALSE_POSITIVE",
+      "iou_ai_vs_final": 0.0,
+      "reviewer_id": "SYNTH_REV_02",
+      "review_timestamp_utc": "2026-11-05T14:11:00Z",
+      "action_notes": "Deleted false alarm on pavement shadow.",
+      "qc_verifier_id": "SYNTH_AUDITOR_01",
+      "qc_status": "APPROVED"
+    },
+    {
+      "image_id": "SYNTH_POT_0005_INFRA",
+      "source_image_hash": "ed3abc4c34af13c3475bbb53ca1268349b86bdd7cb06215521ea5500284483ea",
+      "box_id": "SYNTH_POT_0005_H01",
+      "box_origin": "HUMAN_MANUAL",
+      "initial_confidence": null,
+      "initial_bbox_xyxy": null,
+      "final_bbox_xyxy": [
+        250.0,
+        200.0,
+        350.0,
+        300.0
+      ],
+      "action_taken": "MANUALLY_CREATED",
+      "iou_ai_vs_final": 0.0,
+      "reviewer_id": "SYNTH_REV_02",
+      "review_timestamp_utc": "2026-11-05T14:11:45Z",
+      "action_notes": "Adjacent cavity bounded; manhole frame excluded per D-02.",
+      "qc_verifier_id": "SYNTH_AUDITOR_01",
+      "qc_status": "APPROVED"
+    }
+  ]
+}

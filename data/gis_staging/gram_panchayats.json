@@ -1,0 +1,202 @@
+[
+  {
+    "gp_code": "GP_KARIVENA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Karivena Gram Panchayat",
+    "gp_name_te": "కరివేన గ్రామ పంచాయతీ",
+    "center_lat": 15.892,
+    "center_lon": 78.552,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_AAMALAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Aamalapuram Gram Panchayat",
+    "gp_name_te": "ఆమలాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.865,
+    "center_lon": 78.54,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_BAPANATHAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Bapanathapuram Gram Panchayat",
+    "gp_name_te": "బాపనతపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.89,
+    "center_lon": 78.565,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_SRIPATHIRAO_PETA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Sripathirao Peta Gram Panchayat",
+    "gp_name_te": "శ్రీపతిరావు పేట గ్రామ పంచాయతీ",
+    "center_lat": 15.85,
+    "center_lon": 78.61,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_BAIRLUTY",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Bairluty Gram Panchayat",
+    "gp_name_te": "బైర్లుటి గ్రామ పంచాయతీ",
+    "center_lat": 15.93,
+    "center_lon": 78.67,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_NALLAKALVA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Nallakalva Gram Panchayat",
+    "gp_name_te": "నల్లకాల్వ గ్రామ పంచాయతీ",
+    "center_lat": 15.845,
+    "center_lon": 78.575,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_KRISHNAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Krishnapuram Gram Panchayat",
+    "gp_name_te": "కృష్ణాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.905,
+    "center_lon": 78.57,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_DUDAYALA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Dudayala Gram Panchayat",
+    "gp_name_te": "దుద్యాల గ్రామ పంచాయతీ",
+    "center_lat": 15.882,
+    "center_lon": 78.53,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_INDIRESWARAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Indireswaram Gram Panchayat",
+    "gp_name_te": "ఇందిరేశ్వరం గ్రామ పంచాయతీ",
+    "center_lat": 15.86,
+    "center_lon": 78.52,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_KURUKUNDA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Kurukunda Gram Panchayat",
+    "gp_name_te": "కురుకుంద గ్రామ పంచాయతీ",
+    "center_lat": 15.915,
+    "center_lon": 78.59,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_MUSTEPALLE",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Mustepalle Gram Panchayat",
+    "gp_name_te": "ముస్తేపల్లె గ్రామ పంచాయతీ",
+    "center_lat": 15.87,
+    "center_lon": 78.625,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_PINNAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Pinnapuram Gram Panchayat",
+    "gp_name_te": "పిన్నాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.835,
+    "center_lon": 78.55,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_SIDDAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Siddapuram Gram Panchayat",
+    "gp_name_te": "సిద్ధాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.92,
+    "center_lon": 78.63,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_VADLA_RAMAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Vadla Ramapuram Gram Panchayat",
+    "gp_name_te": "వడ్ల రామాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.885,
+    "center_lon": 78.64,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_VEMPENTA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Vempenta Gram Panchayat",
+    "gp_name_te": "వెంపెంట గ్రామ పంచాయతీ",
+    "center_lat": 15.84,
+    "center_lon": 78.63,
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_SIDDEPALLE",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Siddepalle Gram Panchayat",
+    "gp_name_te": "సిద్దేపల్లె గ్రామ పంచాయతీ",
+    "center_lat": 15.86,
+    "center_lon": 78.645,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_VENKATAPURAM",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Venkatapuram Gram Panchayat",
+    "gp_name_te": "వెంకటాపురం గ్రామ పంచాయతీ",
+    "center_lat": 15.895,
+    "center_lon": 78.62,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_NAGALOOTY",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Nagalooty Gram Panchayat",
+    "gp_name_te": "నాగలూటి గ్రామ పంచాయతీ",
+    "center_lat": 15.94,
+    "center_lon": 78.69,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_BHEEMUNIPADU",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Bheemunipadu Gram Panchayat",
+    "gp_name_te": "భీమునిపాడు గ్రామ పంచాయతీ",
+    "center_lat": 15.825,
+    "center_lon": 78.59,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "gp_code": "GP_ROLLAPENTA",
+    "mandal_code": "AP_NDL_ATM",
+    "gp_name": "Rollapenta Gram Panchayat",
+    "gp_name_te": "రోళ్లపెంట గ్రామ పంచాయతీ",
+    "center_lat": 15.96,
+    "center_lon": 78.71,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

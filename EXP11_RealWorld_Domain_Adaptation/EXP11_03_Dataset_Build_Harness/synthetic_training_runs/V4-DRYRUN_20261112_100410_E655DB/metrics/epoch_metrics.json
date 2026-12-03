@@ -1,0 +1,65 @@
+[
+  {
+    "epoch": 1,
+    "is_synthetic": true,
+    "dry_run": true,
+    "timestamp": "2026-11-12T10:04:10.241838+00:00",
+    "train": {
+      "box_loss": 2.6,
+      "cls_loss": 1.88,
+      "dfl_loss": 1.25,
+      "total_loss": 5.73,
+      "learning_rate": 0.0019
+    },
+    "val": {
+      "metrics/mAP50(B)": 0.57,
+      "metrics/recall(B)": 0.51
+    },
+    "gpu_vram": {
+      "allocated_mb": 0.0,
+      "reserved_mb": 0.0
+    }
+  },
+  {
+    "epoch": 2,
+    "is_synthetic": true,
+    "dry_run": true,
+    "timestamp": "2026-11-12T10:04:10.290784+00:00",
+    "train": {
+      "box_loss": 2.225,
+      "cls_loss": 1.61,
+      "dfl_loss": 1.07,
+      "total_loss": 4.905,
+      "learning_rate": 0.001805
+    },
+    "val": {
+      "metrics/mAP50(B)": 0.69,
+      "metrics/recall(B)": 0.62
+    },
+    "gpu_vram": {
+      "allocated_mb": 0.0,
+      "reserved_mb": 0.0
+    }
+  },
+  {
+    "epoch": 3,
+    "is_synthetic": true,
+    "dry_run": true,
+    "timestamp": "2026-11-12T10:04:10.335371+00:00",
+    "train": {
+      "box_loss": 1.9062,
+      "cls_loss": 1.3805,
+      "dfl_loss": 0.917,
+      "total_loss": 4.2037,
+      "learning_rate": 0.001715
+    },
+    "val": {
+      "metrics/mAP50(B)": 0.81,
+      "metrics/recall(B)": 0.73
+    },
+    "gpu_vram": {
+      "allocated_mb": 0.0,
+      "reserved_mb": 0.0
+    }
+  }
+]

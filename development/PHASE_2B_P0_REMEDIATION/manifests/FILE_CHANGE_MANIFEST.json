@@ -1,0 +1,215 @@
+{
+  "manifest_id": "CIVICFIX-PHASE2B-FILE-CHANGE-MANIFEST",
+  "timestamp": "2026-11-12T15:42:54.967981+00:00",
+  "workspace_root": "C:\\CivicFix_AI\\development\\PHASE_2B_P0_REMEDIATION",
+  "total_files": 23,
+  "files": [
+    {
+      "relative_path": "config/.env.test",
+      "category": "config",
+      "action": "created",
+      "size_bytes": 229,
+      "sha256": "B07B40F238D9C99D7D39C1BFB4B055ABD0AAA1C2B98DA96F95EE7AC1F79DFC66",
+      "line_count": 6,
+      "description": "Isolated testing environment variables and offline flags"
+    },
+    {
+      "relative_path": "config/test_config.py",
+      "category": "config",
+      "action": "created",
+      "size_bytes": 836,
+      "sha256": "C4DF337D80611231ADD377F2F5FD48651716E828329F3BCB3618155E9BD1F0AF",
+      "line_count": 19,
+      "description": "Test configuration helper defining isolation paths and safety invariants"
+    },
+    {
+      "relative_path": "manifests/initial_copy_manifest.json",
+      "category": "manifest",
+      "action": "created",
+      "size_bytes": 1245,
+      "sha256": "320D3A61EF5F5091F7F647B72F7D578640E6CE8A9D5C445FB9AD970AA173082D",
+      "line_count": 17,
+      "description": "Cryptographic baseline of the original source files copied from core/"
+    },
+    {
+      "relative_path": "README.md",
+      "category": "documentation",
+      "action": "created",
+      "size_bytes": 870,
+      "sha256": "B9448F965C63A223C59FB53BA839A11D64FB9F3C328DF5291D9E472B524AA454",
+      "line_count": 13,
+      "description": "Overview documentation for the isolated Phase 2B development workspace"
+    },
+    {
+      "relative_path": "reports/AUTH_FIX_TECHNICAL_REPORT.md",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 9881,
+      "sha256": "B7B1A40DBDC1A81AABC546568554D6F6E4E5A1F94E3E577DE405D2703F05253F",
+      "line_count": 175,
+      "description": "Exhaustive technical deep-dive into P0-SEC-01 root cause, 3-layer architecture, and DoS mitigation"
+    },
+    {
+      "relative_path": "reports/DATABASE_FIX_TECHNICAL_REPORT.md",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 9857,
+      "sha256": "46C714D5663D46E248FB2C98FDEC58006324E8922C0B8D0B9F80BE0774B64BC5",
+      "line_count": 172,
+      "description": "Exhaustive technical deep-dive into P0-DB-01 root cause, architecture, and empirical benchmarks"
+    },
+    {
+      "relative_path": "reports/IMPLEMENTATION_SUMMARY.md",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 6327,
+      "sha256": "A5B520C8D58844C5F57084F847DCA1DF47625C73AE9B141D8754ED9E2FB84E68",
+      "line_count": 84,
+      "description": "Executive summary of Phase 2B objectives, implementations, test results, and final verdict"
+    },
+    {
+      "relative_path": "reports/PHASE_2B_FINAL_REPORT.md",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 14057,
+      "sha256": "A998AE58A3D58DF122CC2E6EAFA098E0D27727520F96C2988A5FDCB31511B68F",
+      "line_count": 209,
+      "description": "Comprehensive final governance and engineering sign-off report certifying IMPLEMENTATION_COMPLETE_TESTS_PASSED"
+    },
+    {
+      "relative_path": "reports/PROTECTED_ASSET_INTEGRITY_REPORT.txt",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 4516,
+      "sha256": "C99E133A517B015450C9C7776011BD1A0BAEA4E68B06B2407FEE97D604AAE7C5",
+      "line_count": 85,
+      "description": "Cryptographic attestation of the 7 protected production baselines and 85 quarantined labels"
+    },
+    {
+      "relative_path": "reports/REGRESSION_TEST_RESULTS.md",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 5191,
+      "sha256": "A87F08DCD3CBE2A5BCEE676CFB7E54A0A8B45BBE11FBD026B5D99D62B731DF31",
+      "line_count": 79,
+      "description": "Comprehensive regression verification scorecard and API contract analysis"
+    },
+    {
+      "relative_path": "reports/SYNTHETIC_TEST_RESULTS.json",
+      "category": "report",
+      "action": "created",
+      "size_bytes": 12821,
+      "sha256": "7910DA20D7246009EC5BF5FB7D8F5B7F62E3DEBA571462B970B09F1842BB0F1C",
+      "line_count": 269,
+      "description": "Machine-readable test execution records and performance benchmarks for all 28 synthetic tests"
+    },
+    {
+      "relative_path": "run_all_synthetic_tests.py",
+      "category": "runner",
+      "action": "created",
+      "size_bytes": 8120,
+      "sha256": "D8CE220F938D96413B7B4AB9C69D7CCF97E5C6A54BF6515B8763424A8E0D3178",
+      "line_count": 207,
+      "description": "Master synthetic test runner executing all 28 tests and generating metrics"
+    },
+    {
+      "relative_path": "source/auth.py",
+      "category": "source",
+      "action": "modified",
+      "size_bytes": 15361,
+      "sha256": "BE57A013ED5A5FE9BAD0B4BDDE08C5336E7B94C8AC9DFD9A3B4CD16587C56D0A",
+      "line_count": 429,
+      "description": "Remediated authentication gateway with 3-layer defensive token validation (P0-SEC-01)"
+    },
+    {
+      "relative_path": "source/config.py",
+      "category": "source",
+      "action": "created",
+      "size_bytes": 4251,
+      "sha256": "EF6FAD63E0EEB77906860972EBE36B1D6440D29E863AC811DAABB164B458C248",
+      "line_count": 95,
+      "description": "Isolated application configuration module"
+    },
+    {
+      "relative_path": "source/database.py",
+      "category": "source",
+      "action": "modified",
+      "size_bytes": 19390,
+      "sha256": "7F9EAE9AA7D0E4CDC324D35A5D323368866C501B4E7AA714C58804496270D9C4",
+      "line_count": 478,
+      "description": "Remediated database manager with atomic SQLite sequence table and 10s busy timeout (P0-DB-01)"
+    },
+    {
+      "relative_path": "source/firebase_auth.py",
+      "category": "source",
+      "action": "modified",
+      "size_bytes": 7842,
+      "sha256": "38DB5752621076CF48BEC35F2F01218CA240BDEE0A69A6363130DE8909AABE73",
+      "line_count": 210,
+      "description": "Remediated Firebase integration with native 2.0s bounded timeout and offline circuit breaker (P0-SEC-01)"
+    },
+    {
+      "relative_path": "source/firestore_db.py",
+      "category": "source",
+      "action": "created",
+      "size_bytes": 8902,
+      "sha256": "2BE4687C389429D5DFC64E7BEE6C94F743CD8C073FD26851480137560DEFA071",
+      "line_count": 242,
+      "description": "Isolated Firestore database adapter with key contracts"
+    },
+    {
+      "relative_path": "storage/.auth_secret",
+      "category": "other",
+      "action": "created",
+      "size_bytes": 64,
+      "sha256": "966A942F4E8483E038B2EC5A1516112A1C8FEC75F28FEA53D695A5ECDC8D4CBD",
+      "line_count": 1,
+      "description": "Phase 2B deliverable or asset: storage/.auth_secret"
+    },
+    {
+      "relative_path": "storage/.credentials.json",
+      "category": "other",
+      "action": "created",
+      "size_bytes": 460,
+      "sha256": "74E9EABFFD224B11FE8E990885B469696C8D3D2AD59920A5D62E1BCDFCE6D322",
+      "line_count": 14,
+      "description": "Phase 2B deliverable or asset: storage/.credentials.json"
+    },
+    {
+      "relative_path": "tests/authentication/test_p0_sec_auth.py",
+      "category": "test",
+      "action": "created",
+      "size_bytes": 12046,
+      "sha256": "D4111462938ED6C5F8E045DE289F246B02C193B5F3EFE8AE434023A52BE9C055",
+      "line_count": 264,
+      "description": "Synthetic security test suite (zero-network prevalidation, forged local tokens, offline breaker, timeouts)"
+    },
+    {
+      "relative_path": "tests/concurrency/test_p0_db_concurrency.py",
+      "category": "test",
+      "action": "created",
+      "size_bytes": 6339,
+      "sha256": "B2057ACD174F7305E78397CE57A348CE990F1B19DD3E1A0997F9F4A88EC9D7A5",
+      "line_count": 135,
+      "description": "Synthetic concurrency test suite (50 & 100 simultaneous submissions, contiguity, repeated stress)"
+    },
+    {
+      "relative_path": "tests/database/test_p0_db_integrity.py",
+      "category": "test",
+      "action": "created",
+      "size_bytes": 11203,
+      "sha256": "089418139E9D1EA9F653A87B094CF21AF551B7508C5C76A1E4D50449ADD6C247",
+      "line_count": 256,
+      "description": "Synthetic database integrity test suite (monotonic continuity, deletion resilience, rollback, bootstrap)"
+    },
+    {
+      "relative_path": "tests/regression/test_p0_regression.py",
+      "category": "test",
+      "action": "created",
+      "size_bytes": 10465,
+      "sha256": "79298B3C26F7307E122DD4AEF80A1545FD44A61C9CE8DB752757F9F7F6CC4145",
+      "line_count": 221,
+      "description": "Regression test suite (API schemas, ID format CF-2026-####, status transitions, role mappings)"
+    }
+  ]
+}

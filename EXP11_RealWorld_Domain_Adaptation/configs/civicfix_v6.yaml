@@ -1,0 +1,11 @@
+# CivicFix AI — civicfix_v6 Dataset Configuration
+# EXP11 Run 3: Hard-Negative Reinforcement for Clean-Road Suppression
+path: C:/CivicFix_AI/EXP11_RealWorld_Domain_Adaptation/dataset_v6
+train: train/images
+val: val/images
+test: null  # Evaluated on independent test suites
+
+nc: 2
+names:
+  0: pothole
+  1: garbage_overflow

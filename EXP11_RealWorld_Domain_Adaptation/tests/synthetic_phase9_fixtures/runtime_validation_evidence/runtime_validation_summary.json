@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-11-09T09:55:19Z",
+  "isolated_env": "C:\\CivicFix_AI\\.venv-labelstudio\\Scripts\\python.exe",
+  "label_studio_version": "1.14.0",
+  "port": 8088,
+  "host": "127.0.0.1",
+  "internal_host": "127.0.0.1",
+  "server_1_exit_code": 1,
+  "server_2_exit_code": 1,
+  "test_results": {
+    "Test A (Server Startup & Health)": "PASS",
+    "Test B (Synthetic Image Loading)": "PASS",
+    "Test C (Manual Bounding-Box Creation & Persistence)": "PASS",
+    "Test D (AI-assisted Suggestion & Human Verification)": "PASS",
+    "Test E (Variable Sizes 5x5, 10x10, 20x20, 35x35 - D-01)": "PASS",
+    "Test F (Infrastructure Policy - D-02)": "PASS",
+    "Test G (Coordinate Fidelity & Residual < 1e-4)": "PASS",
+    "Test H (Box-Level Audit Trail Schema Compliance)": "PASS",
+    "Test I (Autosave, Restart Recovery & Training Safeguards)": "PASS"
+  },
+  "all_passed": true,
+  "exp04_hash": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+  "execution_error": null
+}

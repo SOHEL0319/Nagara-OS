@@ -1,0 +1,11 @@
+# CivicFix AI — civicfix_v7 Dataset Configuration
+# EXP11 Run 4: Balanced 14.5% Negatives @ imgsz=800 High-Res Adaptation
+path: C:/CivicFix_AI/EXP11_RealWorld_Domain_Adaptation/dataset_v7
+train: train/images
+val: val/images
+test: null  # Evaluated on independent test suites
+
+nc: 2
+names:
+  0: pothole
+  1: garbage_overflow

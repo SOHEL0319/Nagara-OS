@@ -1,0 +1,146 @@
+[
+  {
+    "entity_type": "MANDAL",
+    "entity_code": "AP_NDL_ATM",
+    "alias_name": "Atmakur Mandal",
+    "language": "en",
+    "alias_type": "FULL_TITLE",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "MANDAL",
+    "entity_code": "AP_NDL_ATM",
+    "alias_name": "ఆత్మకూరు మండలం",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "MANDAL",
+    "entity_code": "AP_NDL_ATM",
+    "alias_name": "Atmakuru",
+    "language": "en",
+    "alias_type": "PHONETIC",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "MUNICIPALITY",
+    "entity_code": "AP_ATM_ULB",
+    "alias_name": "Atmakur Town",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "MUNICIPALITY",
+    "entity_code": "AP_ATM_ULB",
+    "alias_name": "ఆత్మకూరు పట్టణం",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "WARD",
+    "entity_code": "ATM_WARD_01",
+    "alias_name": "Old Bus Stand Ward",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "WARD",
+    "entity_code": "ATM_WARD_03",
+    "alias_name": "Ghanta Sthambam",
+    "language": "te",
+    "alias_type": "HISTORICAL",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "WARD",
+    "entity_code": "ATM_WARD_03",
+    "alias_name": "Clock Tower Bazaar",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_KARIVENA",
+    "alias_name": "Karvena",
+    "language": "en",
+    "alias_type": "PHONETIC",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_KARIVENA",
+    "alias_name": "కరివేన",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_AAMALAPURAM",
+    "alias_name": "Aamalapuram",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_AAMALAPURAM",
+    "alias_name": "ఆమలాపురం",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_BAPANATHAPURAM",
+    "alias_name": "Bapanathapuram",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_BAPANATHAPURAM",
+    "alias_name": "బాపనతపురం",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_SRIPATHIRAO_PETA",
+    "alias_name": "Sripathirao Peta",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_SRIPATHIRAO_PETA",
+    "alias_name": "శ్రీపతిరావు పేట",
+    "language": "te",
+    "alias_type": "VERNACULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_BAIRLUTY",
+    "alias_name": "Byrluty",
+    "language": "en",
+    "alias_type": "PHONETIC",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "entity_type": "GP",
+    "entity_code": "GP_NALLAKALVA",
+    "alias_name": "Nalla Kalva",
+    "language": "en",
+    "alias_type": "POPULAR",
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

@@ -1,0 +1,1917 @@
+[
+  {
+    "id": 1,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0003.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0003",
+      "dimensions": "3000x4000",
+      "original_filename": "2.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0003_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 2,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0005.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0005",
+      "dimensions": "3000x4000",
+      "original_filename": "4.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0005_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 3,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0009.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0009",
+      "dimensions": "3000x4000",
+      "original_filename": "8.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0009_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 4,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0010.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0010",
+      "dimensions": "3000x4000",
+      "original_filename": "9.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0010_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 5,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0011.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0011",
+      "dimensions": "3000x4000",
+      "original_filename": "10.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0011_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 6,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0027.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0027",
+      "dimensions": "3000x4000",
+      "original_filename": "26.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0027_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 7,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0052.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0052",
+      "dimensions": "3000x4000",
+      "original_filename": "51.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0052_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 8,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0059.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0059",
+      "dimensions": "3000x4000",
+      "original_filename": "58.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0059_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 9,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0065.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0065",
+      "dimensions": "3000x4000",
+      "original_filename": "64.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0065_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 10,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0066.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0066",
+      "dimensions": "3000x4000",
+      "original_filename": "65.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0066_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 11,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0067.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0067",
+      "dimensions": "3000x4000",
+      "original_filename": "66.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0067_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 12,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0070.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0070",
+      "dimensions": "3000x4000",
+      "original_filename": "69.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0070_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 13,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0073.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0073",
+      "dimensions": "3000x4000",
+      "original_filename": "72.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0073_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 14,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0074.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0074",
+      "dimensions": "3000x4000",
+      "original_filename": "73.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0074_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 15,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0075.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0075",
+      "dimensions": "3000x4000",
+      "original_filename": "74.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0075_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 16,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0082.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0082",
+      "dimensions": "3000x4000",
+      "original_filename": "81.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0082_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 17,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0093.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0093",
+      "dimensions": "3000x4000",
+      "original_filename": "92.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0093_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 18,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0104.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0104",
+      "dimensions": "3000x4000",
+      "original_filename": "103.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0104_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 19,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0116.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0116",
+      "dimensions": "3000x4000",
+      "original_filename": "115.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0116_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 20,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0119.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0119",
+      "dimensions": "3000x4000",
+      "original_filename": "118.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0119_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 21,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0121.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0121",
+      "dimensions": "3000x4000",
+      "original_filename": "120.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0121_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 22,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0122.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0122",
+      "dimensions": "3000x4000",
+      "original_filename": "121.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0122_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 23,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0123.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0123",
+      "dimensions": "3000x4000",
+      "original_filename": "122.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0123_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 24,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0125.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0125",
+      "dimensions": "3000x4000",
+      "original_filename": "124.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0125_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 25,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0127.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0127",
+      "dimensions": "3000x4000",
+      "original_filename": "126.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0127_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0127_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 20.93,
+              "y": 45.71,
+              "width": 32.5,
+              "height": 14.34
+            },
+            "score": 0.125
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0129.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0129",
+      "dimensions": "3000x4000",
+      "original_filename": "128.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0129_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 27,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0131.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0131",
+      "dimensions": "3000x4000",
+      "original_filename": "130.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0131_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 28,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0132.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0132",
+      "dimensions": "3000x4000",
+      "original_filename": "131.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0132_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 29,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0133.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0133",
+      "dimensions": "3000x4000",
+      "original_filename": "132.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0133_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0133_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 16.26,
+              "y": 63.15,
+              "width": 30.2,
+              "height": 15.28
+            },
+            "score": 0.1049
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0134.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0134",
+      "dimensions": "3000x4000",
+      "original_filename": "133.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0134_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 31,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0137.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0137",
+      "dimensions": "3000x4000",
+      "original_filename": "136.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0137_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 32,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0139.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0139",
+      "dimensions": "3000x4000",
+      "original_filename": "138.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0139_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0139_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 34.47,
+              "y": 35.92,
+              "width": 36.87,
+              "height": 14.69
+            },
+            "score": 0.168
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0140.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0140",
+      "dimensions": "3000x4000",
+      "original_filename": "139.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 5,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0140_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0140_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 30.1,
+              "y": 32.56,
+              "width": 20.49,
+              "height": 10.64
+            },
+            "score": 0.2331
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0140_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 72.08,
+              "y": 25.73,
+              "width": 23.32,
+              "height": 8.76
+            },
+            "score": 0.1724
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0140_S03",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 29.11,
+              "y": 31.8,
+              "width": 34.75,
+              "height": 17.71
+            },
+            "score": 0.1662
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0140_S04",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 13.87,
+              "y": 12.95,
+              "width": 34.65,
+              "height": 14.99
+            },
+            "score": 0.1137
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0140_S05",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 11.79,
+              "y": 37.78,
+              "width": 38.59,
+              "height": 16.81
+            },
+            "score": 0.104
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0142.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "dimensions": "3000x4000",
+      "original_filename": "141.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 9,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0142_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 77.46,
+              "y": 28.21,
+              "width": 22.54,
+              "height": 17.65
+            },
+            "score": 0.2751
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 5.16,
+              "y": 30.9,
+              "width": 12.0,
+              "height": 5.45
+            },
+            "score": 0.1537
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S03",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 63.65,
+              "y": 22.46,
+              "width": 17.04,
+              "height": 7.97
+            },
+            "score": 0.1471
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S04",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 14.52,
+              "y": 37.98,
+              "width": 22.31,
+              "height": 9.94
+            },
+            "score": 0.1267
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S05",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 3.28,
+              "y": 0.0,
+              "width": 27.29,
+              "height": 4.09
+            },
+            "score": 0.1078
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S06",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 29.57,
+              "y": 0.02,
+              "width": 5.48,
+              "height": 3.13
+            },
+            "score": 0.1047
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S07",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 68.28,
+              "y": 21.9,
+              "width": 21.42,
+              "height": 10.07
+            },
+            "score": 0.1035
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S08",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 74.81,
+              "y": 25.39,
+              "width": 13.43,
+              "height": 6.42
+            },
+            "score": 0.1013
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0142_S09",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 52.05,
+              "y": 31.92,
+              "width": 12.0,
+              "height": 6.03
+            },
+            "score": 0.1005
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0144.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0144",
+      "dimensions": "3000x4000",
+      "original_filename": "143.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0144_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 36,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0145.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0145",
+      "dimensions": "3000x4000",
+      "original_filename": "144.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0145_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 37,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0146.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0146",
+      "dimensions": "3000x4000",
+      "original_filename": "145.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 2,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0146_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0146_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 32.32,
+              "y": 83.64,
+              "width": 34.66,
+              "height": 16.15
+            },
+            "score": 0.1017
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0146_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 27.96,
+              "y": 75.86,
+              "width": 32.08,
+              "height": 14.34
+            },
+            "score": 0.1014
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0149.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0149",
+      "dimensions": "3000x4000",
+      "original_filename": "148.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0149_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0149_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 36.62,
+              "y": 11.77,
+              "width": 26.84,
+              "height": 12.39
+            },
+            "score": 0.2786
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0150.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0150",
+      "dimensions": "3000x4000",
+      "original_filename": "149.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0150_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0150_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 35.29,
+              "y": 0.24,
+              "width": 36.43,
+              "height": 15.61
+            },
+            "score": 0.1589
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0151.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0151",
+      "dimensions": "3000x4000",
+      "original_filename": "150.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0151_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0151_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 10.24,
+              "y": 39.28,
+              "width": 34.05,
+              "height": 13.48
+            },
+            "score": 0.1197
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0152.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0152",
+      "dimensions": "3000x4000",
+      "original_filename": "151.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0152_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0152_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 46.41,
+              "y": 12.36,
+              "width": 32.37,
+              "height": 15.66
+            },
+            "score": 0.166
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0154.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0154",
+      "dimensions": "3000x4000",
+      "original_filename": "153.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0154_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0154_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 36.91,
+              "y": 8.15,
+              "width": 34.91,
+              "height": 14.14
+            },
+            "score": 0.114
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0158.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0158",
+      "dimensions": "3000x4000",
+      "original_filename": "157.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0158_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 44,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0161.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0161",
+      "dimensions": "3000x4000",
+      "original_filename": "160.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0161_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 45,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0162.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0162",
+      "dimensions": "3000x4000",
+      "original_filename": "161.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0162_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0162_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 33.75,
+              "y": 52.42,
+              "width": 34.08,
+              "height": 16.42
+            },
+            "score": 0.1057
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0166.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0166",
+      "dimensions": "3000x4000",
+      "original_filename": "165.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0166_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 47,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0167.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0167",
+      "dimensions": "3000x4000",
+      "original_filename": "166.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0167_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 48,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0168.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0168",
+      "dimensions": "3000x4000",
+      "original_filename": "167.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0168_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 49,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0169.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0169",
+      "dimensions": "3000x4000",
+      "original_filename": "168.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0169_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 50,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0171.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0171",
+      "dimensions": "3000x4000",
+      "original_filename": "170.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0171_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 51,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0172.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0172",
+      "dimensions": "3000x4000",
+      "original_filename": "171.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0172_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 52,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0173.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0173",
+      "dimensions": "3000x4000",
+      "original_filename": "172.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0173_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0173_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 18.37,
+              "y": 4.59,
+              "width": 31.35,
+              "height": 16.27
+            },
+            "score": 0.1104
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0174.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0174",
+      "dimensions": "3000x4000",
+      "original_filename": "173.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0174_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0174_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 36.28,
+              "y": 37.77,
+              "width": 39.55,
+              "height": 15.51
+            },
+            "score": 0.1043
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0175.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0175",
+      "dimensions": "3000x4000",
+      "original_filename": "174.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0175_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 55,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0179.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0179",
+      "dimensions": "3000x4000",
+      "original_filename": "178.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0179_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 56,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0180.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0180",
+      "dimensions": "3000x4000",
+      "original_filename": "179.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0180_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 57,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0182.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0182",
+      "dimensions": "3000x4000",
+      "original_filename": "181.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0182_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0182_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 72.28,
+              "y": 43.97,
+              "width": 27.72,
+              "height": 17.88
+            },
+            "score": 0.1164
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0183.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0183",
+      "dimensions": "3000x4000",
+      "original_filename": "182.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0183_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 59,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0186.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0186",
+      "dimensions": "3000x4000",
+      "original_filename": "185.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0186_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 60,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0187.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0187",
+      "dimensions": "3000x4000",
+      "original_filename": "186.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0187_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 61,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0201.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0201",
+      "dimensions": "3000x4000",
+      "original_filename": "200.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0201_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 62,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0203.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0203",
+      "dimensions": "3000x4000",
+      "original_filename": "202.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0203_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 63,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0204.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0204",
+      "dimensions": "3000x4000",
+      "original_filename": "203.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0204_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 64,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0205.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0205",
+      "dimensions": "3000x4000",
+      "original_filename": "204.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 2,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0205_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0205_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 83.63,
+              "y": 20.19,
+              "width": 16.37,
+              "height": 8.76
+            },
+            "score": 0.1324
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0205_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 5.14,
+              "y": 51.29,
+              "width": 12.38,
+              "height": 8.47
+            },
+            "score": 0.1121
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0206.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0206",
+      "dimensions": "3000x4000",
+      "original_filename": "205.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0206_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0206_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 7.44,
+              "y": 76.99,
+              "width": 19.53,
+              "height": 11.33
+            },
+            "score": 0.1099
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0207.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0207",
+      "dimensions": "3000x4000",
+      "original_filename": "206.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0207_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 67,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0210.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0210",
+      "dimensions": "3000x4000",
+      "original_filename": "209.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0210_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 68,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0212.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0212",
+      "dimensions": "3000x4000",
+      "original_filename": "211.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0212_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 69,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0216.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0216",
+      "dimensions": "3000x4000",
+      "original_filename": "215.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0216_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0216_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 38.05,
+              "y": 59.41,
+              "width": 29.96,
+              "height": 16.15
+            },
+            "score": 0.1129
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0218.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0218",
+      "dimensions": "3000x4000",
+      "original_filename": "217.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0218_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 71,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0219.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0219",
+      "dimensions": "3000x4000",
+      "original_filename": "218.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0219_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 72,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0221.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0221",
+      "dimensions": "3000x4000",
+      "original_filename": "220.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0221_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 73,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0230.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0230",
+      "dimensions": "3000x4000",
+      "original_filename": "229.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0230_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 74,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0232.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0232",
+      "dimensions": "3000x4000",
+      "original_filename": "231.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0232_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 75,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0235.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0235",
+      "dimensions": "3000x4000",
+      "original_filename": "234.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0235_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 76,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0236.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0236",
+      "dimensions": "3000x4000",
+      "original_filename": "235.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0236_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 77,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0237.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0237",
+      "dimensions": "3000x4000",
+      "original_filename": "236.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0237_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 78,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0238.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0238",
+      "dimensions": "3000x4000",
+      "original_filename": "237.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0238_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 79,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0272.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0272",
+      "dimensions": "3000x4000",
+      "original_filename": "271.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0272_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0272_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 56.27,
+              "y": 43.06,
+              "width": 15.34,
+              "height": 9.59
+            },
+            "score": 0.1413
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0278.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0278",
+      "dimensions": "3000x4000",
+      "original_filename": "277.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 2,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0278_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0278_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 42.46,
+              "y": 0.09,
+              "width": 49.15,
+              "height": 15.02
+            },
+            "score": 0.3215
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0278_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 50.98,
+              "y": 0.0,
+              "width": 15.09,
+              "height": 14.47
+            },
+            "score": 0.1259
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0279.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0279",
+      "dimensions": "3000x4000",
+      "original_filename": "278.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0279_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0279_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 33.92,
+              "y": 15.76,
+              "width": 32.7,
+              "height": 14.09
+            },
+            "score": 0.1304
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0281.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0281",
+      "dimensions": "3000x4000",
+      "original_filename": "280.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 3,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0281_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0281_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 52.81,
+              "y": 67.34,
+              "width": 16.04,
+              "height": 11.45
+            },
+            "score": 0.1309
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0281_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 93.15,
+              "y": 0.15,
+              "width": 6.85,
+              "height": 8.18
+            },
+            "score": 0.1019
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0281_S03",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 60.09,
+              "y": 60.72,
+              "width": 13.21,
+              "height": 9.48
+            },
+            "score": 0.1002
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0287.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0287",
+      "dimensions": "3000x4000",
+      "original_filename": "286.jpg",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 3,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0287_preview.jpg"
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.1",
+        "result": [
+          {
+            "id": "EXP11_PUB_RAD_POT_0287_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 45.09,
+              "y": 0.07,
+              "width": 51.9,
+              "height": 15.15
+            },
+            "score": 0.3234
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0287_S02",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 48.55,
+              "y": 0.12,
+              "width": 18.64,
+              "height": 14.11
+            },
+            "score": 0.1546
+          },
+          {
+            "id": "EXP11_PUB_RAD_POT_0287_S03",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 19.07,
+              "y": 0.04,
+              "width": 50.98,
+              "height": 17.11
+            },
+            "score": 0.141
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0290.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0290",
+      "dimensions": "3000x4000",
+      "original_filename": "289.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0290_preview.jpg"
+    },
+    "predictions": []
+  },
+  {
+    "id": 85,
+    "data": {
+      "image": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/images/EXP11_PUB_RAD_POT_0300.jpg",
+      "candidate_id": "EXP11_PUB_RAD_POT_0300",
+      "dimensions": "3000x4000",
+      "original_filename": "299.jpg",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0,
+      "preview_url": "/data/local-files/?d=EXP11_RealWorld_Domain_Adaptation/annotation/phase9/previews/EXP11_PUB_RAD_POT_0300_preview.jpg"
+    },
+    "predictions": []
+  }
+]

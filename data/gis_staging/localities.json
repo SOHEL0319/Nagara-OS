@@ -1,0 +1,189 @@
+[
+  {
+    "locality_code": "LOC_CLOCK_TOWER",
+    "ward_code": "ATM_WARD_03",
+    "gp_code": null,
+    "locality_name": "Clock Tower Center",
+    "locality_name_te": "క్లాక్ టవర్ సెంటర్",
+    "locality_type": "COMMERCIAL",
+    "center_lat": 15.877,
+    "center_lon": 78.581,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_OLD_BUS_STAND",
+    "ward_code": "ATM_WARD_01",
+    "gp_code": null,
+    "locality_name": "Old Bus Stand Area",
+    "locality_name_te": "పాత బస్ స్టాండ్ ప్రాంతం",
+    "locality_type": "TRANSIT",
+    "center_lat": 15.8785,
+    "center_lon": 78.583,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_SPG_PALEM",
+    "ward_code": "ATM_WARD_01",
+    "gp_code": null,
+    "locality_name": "SPG Palem",
+    "locality_name_te": "ఎస్పీజీ పాలెం",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.878,
+    "center_lon": 78.5825,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_KOTHAPETA",
+    "ward_code": "ATM_WARD_01",
+    "gp_code": null,
+    "locality_name": "Kothapeta",
+    "locality_name_te": "కొత్తపేట",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.879,
+    "center_lon": 78.5835,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_RTC_COMPLEX",
+    "ward_code": "ATM_WARD_02",
+    "gp_code": null,
+    "locality_name": "RTC Complex Zone",
+    "locality_name_te": "ఆర్టీసీ కాంప్లెక్స్ ప్రాంతం",
+    "locality_type": "TRANSIT",
+    "center_lat": 15.8795,
+    "center_lon": 78.5845,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_MUNI_OFFICE",
+    "ward_code": "ATM_WARD_04",
+    "gp_code": null,
+    "locality_name": "Municipal Office Area",
+    "locality_name_te": "మున్సిపల్ కార్యాలయ ప్రాంతం",
+    "locality_type": "GOVT",
+    "center_lat": 15.8755,
+    "center_lon": 78.582,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_GOVT_HOSPITAL",
+    "ward_code": "ATM_WARD_05",
+    "gp_code": null,
+    "locality_name": "Government Hospital Zone",
+    "locality_name_te": "ప్రభుత్వ ఆసుపత్రి ప్రాంతం",
+    "locality_type": "HOSPITAL",
+    "center_lat": 15.88,
+    "center_lon": 78.58,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_INDIRA_NAGAR",
+    "ward_code": "ATM_WARD_07",
+    "gp_code": null,
+    "locality_name": "Indira Nagar",
+    "locality_name_te": "ఇందిరా నగర్",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.874,
+    "center_lon": 78.585,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_KISHAN_SINGH",
+    "ward_code": "ATM_WARD_07",
+    "gp_code": null,
+    "locality_name": "Kishan Singh Colony",
+    "locality_name_te": "కిషన్ సింగ్ కాలనీ",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.8745,
+    "center_lon": 78.5855,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_SV_NAGAR",
+    "ward_code": "ATM_WARD_11",
+    "gp_code": null,
+    "locality_name": "SV Nagar",
+    "locality_name_te": "ఎస్వీ నగర్",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.883,
+    "center_lon": 78.5875,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_MARKET_EXT",
+    "ward_code": "ATM_WARD_13",
+    "gp_code": null,
+    "locality_name": "Market Extension",
+    "locality_name_te": "మార్కెట్ ఎక్స్‌టెన్షన్",
+    "locality_type": "COMMERCIAL",
+    "center_lat": 15.8775,
+    "center_lon": 78.5835,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_URBAN_COLONY",
+    "ward_code": "ATM_WARD_15",
+    "gp_code": null,
+    "locality_name": "Urban Colony",
+    "locality_name_te": "అర్బన్ కాలనీ",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.8815,
+    "center_lon": 78.5895,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_LAKSHMI_NAGAR",
+    "ward_code": "ATM_WARD_16",
+    "gp_code": null,
+    "locality_name": "Lakshmi Nagar",
+    "locality_name_te": "లక్ష్మీ నగర్",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.885,
+    "center_lon": 78.5825,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_RAHAMATH_NAGAR",
+    "ward_code": "ATM_WARD_19",
+    "gp_code": null,
+    "locality_name": "Rahamath Nagar",
+    "locality_name_te": "రహమత్ నగర్",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.8745,
+    "center_lon": 78.5775,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_GAREEB_NAGAR",
+    "ward_code": "ATM_WARD_20",
+    "gp_code": null,
+    "locality_name": "Gareeb Nagar",
+    "locality_name_te": "గరీబ్ నగర్",
+    "locality_type": "RESIDENTIAL",
+    "center_lat": 15.8695,
+    "center_lon": 78.5865,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_KARIVENA_CENTRAL",
+    "ward_code": null,
+    "gp_code": "GP_KARIVENA",
+    "locality_name": "Karivena Gram Chavadi",
+    "locality_name_te": "కరివేన గ్రామ చావిడి",
+    "locality_type": "RURAL_CENTER",
+    "center_lat": 15.892,
+    "center_lon": 78.552,
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "locality_code": "LOC_SRIPATHIRAO_PETA",
+    "ward_code": null,
+    "gp_code": "GP_SRIPATHIRAO_PETA",
+    "locality_name": "Sripathirao Peta Center",
+    "locality_name_te": "శ్రీపతిరావు పేట సెంటర్",
+    "locality_type": "RURAL_CENTER",
+    "center_lat": 15.85,
+    "center_lon": 78.61,
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

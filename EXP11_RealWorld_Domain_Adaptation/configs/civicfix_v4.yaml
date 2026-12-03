@@ -1,0 +1,11 @@
+# CivicFix AI — civicfix_v4 Dataset Configuration
+# Real-World Domain Adaptation Transfer Learning
+path: C:/CivicFix_AI/EXP11_RealWorld_Domain_Adaptation/dataset
+train: train/images
+val: val/images
+test: null  # Canonical historical test evaluated independently
+
+nc: 2
+names:
+  0: pothole
+  1: garbage_overflow

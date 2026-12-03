@@ -1,0 +1,24 @@
+"""
+run_labelstudio_real.py
+-----------------------
+Dedicated service runner for CivicFix AI Phase 9.2.1-C4 real-world annotation campaign.
+Binds to 127.0.0.1:8090 with dedicated data directory C:\\CivicFix_AI\\label_studio_data_real.
+"""
+
+import os
+import sys
+
+def main():
+    os.environ["LABEL_STUDIO_DISABLE_TELEMETRY"] = "true"
+    os.environ["LABEL_STUDIO_BASE_DATA_DIR"] = r"C:\CivicFix_AI\label_studio_data_real"
+    os.environ["LABEL_STUDIO_LOCAL_FILES_SERVING_ENABLED"] = "true"
+    os.environ["LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT"] = r"C:\CivicFix_AI"
+    os.environ["SECRET_KEY"] = "styeu0nk5%z*eur3(b&#sqt&m+ju$yz7o&%5!!_(ynqvc^v$a7"
+
+    from label_studio.server import main as ls_main
+    sys.argv = ["label-studio", "start", "--port", "8090", "--host", "127.0.0.1"]
+    ls_main()
+
+if __name__ == "__main__":
+    main()
+

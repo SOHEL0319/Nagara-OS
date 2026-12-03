@@ -1,0 +1,52 @@
+[
+  {
+    "id": 9001,
+    "data": {
+      "image": "/data/local-files/?d=images/SYNTH_POT_0001.jpg",
+      "candidate_id": "SYNTH_POT_0001",
+      "dimensions": "600x800",
+      "original_filename": "synthetic_01.jpg",
+      "queue_category": "QUEUE_A_AI_ASSISTED",
+      "ai_status": "AI_SUGGESTIONS_GENERATED",
+      "ai_suggestion_count": 1
+    },
+    "predictions": [
+      {
+        "model_version": "EXP04_Transfer_YOLOv8_conf0.10_SYNTH",
+        "result": [
+          {
+            "id": "SYNTH_POT_0001_S01",
+            "from_name": "label",
+            "to_name": "image",
+            "type": "rectanglelabels",
+            "value": {
+              "rectanglelabels": [
+                "pothole"
+              ],
+              "x": 33.33,
+              "y": 37.5,
+              "width": 25.0,
+              "height": 18.75,
+              "original_width": 600,
+              "original_height": 800
+            },
+            "score": 0.185
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9002,
+    "data": {
+      "image": "/data/local-files/?d=images/SYNTH_POT_0002.jpg",
+      "candidate_id": "SYNTH_POT_0002",
+      "dimensions": "600x800",
+      "original_filename": "synthetic_02.jpg",
+      "queue_category": "QUEUE_B_MANUAL_ONLY",
+      "ai_status": "NO_AI_SUGGESTION_REQUIRES_HUMAN_REVIEW",
+      "ai_suggestion_count": 0
+    },
+    "predictions": []
+  }
+]

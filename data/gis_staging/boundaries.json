@@ -1,0 +1,72 @@
+[
+  {
+    "boundary_code": "BND_MANDAL_ATMAKUR",
+    "entity_type": "MANDAL",
+    "entity_code": "AP_NDL_ATM",
+    "min_lat": 15.75,
+    "min_lon": 78.48,
+    "max_lat": 16.05,
+    "max_lon": 78.75,
+    "geojson_geometry": "{\"type\": \"Polygon\", \"coordinates\": [[[78.48, 15.75], [78.75, 15.75], [78.75, 16.05], [78.48, 16.05], [78.48, 15.75]]]}",
+    "area_sq_km": 420.5,
+    "source": "OFFICIAL_CADASTRE",
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "boundary_code": "BND_MUNICIPALITY_ATMAKUR",
+    "entity_type": "MUNICIPALITY",
+    "entity_code": "AP_ATM_ULB",
+    "min_lat": 15.86,
+    "min_lon": 78.56,
+    "max_lat": 15.895,
+    "max_lon": 78.605,
+    "geojson_geometry": "{\"type\": \"Polygon\", \"coordinates\": [[[78.56, 15.86], [78.605, 15.86], [78.605, 15.895], [78.56, 15.895], [78.56, 15.86]]]}",
+    "area_sq_km": 28.4,
+    "source": "OFFICIAL_CADASTRE",
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "boundary_code": "BND_WARD_01",
+    "entity_type": "WARD",
+    "entity_code": "ATM_WARD_01",
+    "min_lat": 15.876,
+    "min_lon": 78.581,
+    "max_lat": 15.881,
+    "max_lon": 78.585,
+    "geojson_geometry": "{\"type\": \"Polygon\", \"coordinates\": [[[78.581, 15.876], [78.585, 15.876], [78.585, 15.881], [78.581, 15.881], [78.581, 15.876]]]}",
+    "area_sq_km": 0.85,
+    "source": "OFFICIAL_CADASTRE",
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "boundary_code": "BND_WARD_03",
+    "entity_type": "WARD",
+    "entity_code": "ATM_WARD_03",
+    "min_lat": 15.874,
+    "min_lon": 78.579,
+    "max_lat": 15.879,
+    "max_lon": 78.583,
+    "geojson_geometry": "{\"type\": \"Polygon\", \"coordinates\": [[[78.579, 15.874], [78.583, 15.874], [78.583, 15.879], [78.579, 15.879], [78.579, 15.874]]]}",
+    "area_sq_km": 0.72,
+    "source": "OFFICIAL_CADASTRE",
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "boundary_code": "BND_GP_KARIVENA",
+    "entity_type": "GRAM_PANCHAYAT",
+    "entity_code": "GP_KARIVENA",
+    "min_lat": 15.88,
+    "min_lon": 78.54,
+    "max_lat": 15.91,
+    "max_lon": 78.57,
+    "geojson_geometry": "{\"type\": \"Polygon\", \"coordinates\": [[[78.54, 15.88], [78.57, 15.88], [78.57, 15.91], [78.54, 15.91], [78.54, 15.88]]]}",
+    "area_sq_km": 14.2,
+    "source": "OFFICIAL_CADASTRE",
+    "verification_status": "OFFICIAL_BOUNDARY_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "manifest_version": "1.0.0",
+  "updated_at": "2026-10-28T23:44:00Z",
+  "sources": [
+    {
+      "source_id": "civicfix-citizen-reporting-guide-v1",
+      "title": "CivicFix AI Citizen Reporting Guide & Photography Best Practices",
+      "publisher": "CivicFix AI Engineering Team",
+      "relative_path": "docs/citizen_reporting_guide.md",
+      "approval_status": "APPROVED",
+      "category": "platform_guidance",
+      "version": "1.0",
+      "content_sha256": "14E083D0BB40A1AB4D3757AB04CB627289BFC1207F336A96F1AFE56AEC574616",
+      "published_date": "2026-10-01",
+      "verified_date": "2026-10-28",
+      "source_url": null,
+      "description": "Standardized best practices for taking clear, safe photos of road defects and waste overflow for YOLO26 inspection."
+    },
+    {
+      "source_id": "civicfix-road-defect-classification-v1",
+      "title": "CivicFix AI Road Defect & Waste Classification Reference",
+      "publisher": "CivicFix AI Machine Learning Team",
+      "relative_path": "docs/defect_classification_reference.md",
+      "approval_status": "APPROVED",
+      "category": "model_reference",
+      "version": "1.0",
+      "content_sha256": "AF725BECE104093F2A4FA181E537B98D2F6A2D8C1D2CC902EF354DE9B5557597",
+      "published_date": "2026-10-01",
+      "verified_date": "2026-10-28",
+      "source_url": null,
+      "description": "Defines the 2 supported defect classes (pothole, garbage_overflow), 5-point image quality gate criteria, and 3-state decision tiers."
+    },
+    {
+      "source_id": "example-unapproved-sample-guideline",
+      "title": "[SAMPLE] Illustrative Municipal SLA & Escalation Guidelines (Unverified Sample)",
+      "publisher": "Community Contributor (Unverified Example)",
+      "relative_path": "docs/sample_unverified_guideline.md",
+      "approval_status": "UNAPPROVED_SAMPLE",
+      "category": "illustrative_example",
+      "version": "0.1",
+      "content_sha256": "4D0D4BC6BEFE5195DE89381924854069C0C85B8C5913E4E367F1FD32ACC7E7EE",
+      "published_date": "2026-10-15",
+      "verified_date": null,
+      "source_url": null,
+      "description": "Illustrative sample document for testing unapproved source rejection. MUST NOT be approved for production retrieval."
+    }
+  ]
+}

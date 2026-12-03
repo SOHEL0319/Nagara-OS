@@ -1,0 +1,9 @@
+{
+  "run_id": "V4-DRYRUN_20261112_100425_609F21",
+  "execution_mode": "SYNTHETIC_DRY_RUN",
+  "status": "COMPLETED",
+  "completed_epochs": 3,
+  "target_epochs": 3,
+  "can_resume": false,
+  "completed_at": "2026-11-12T10:04:25.269270+00:00"
+}

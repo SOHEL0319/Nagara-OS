@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicFix AI — Independent QA System (EXP11 Phase 9.2.1-C6)</title>
+  <link rel="stylesheet" href="/css/c6_qa_style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="logo-badge">CIVICFIX AI</div>
+      <div class="brand-title">Independent QA System</div>
+      <span class="phase-pill">EXP11 Phase 9.2.1-C6</span>
+    </div>
+
+    <div class="header-center">
+      <div class="reviewer-status-badge" id="reviewerBadge" title="Click to manage or assign independent reviewer">
+        <span class="status-indicator-dot"></span>
+        <span id="reviewerBadgeText">REVIEWER NOT ASSIGNED</span>
+      </div>
+
+      <div class="campaign-progress">
+        <div class="progress-labels">
+          <span id="taskRatioText">0/85 Tasks (0/163 Boxes)</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnGovModal" title="Check quarantine & baseline governance">
+        🛡️ Governance
+      </button>
+      <button class="btn btn-sm btn-primary" id="btnDownloadLedger" title="Export current review ledger as CSV">
+        📥 Export Ledger
+      </button>
+      <button class="btn btn-sm" id="btnShortcutsModal" title="Keyboard Shortcuts (?)">
+        ⌨️ Shortcuts
+      </button>
+    </div>
+  </header>
+
+  <!-- App Main View -->
+  <main class="app-main">
+    <!-- Sidebar / Task Navigator -->
+    <aside class="task-navigator">
+      <div class="navigator-search">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="searchTaskInput" placeholder="Filter by ID or Candidate...">
+        </div>
+        <div class="filter-pills-row">
+          <button class="filter-pill active" data-filter-queue="ALL">All Queues</button>
+          <button class="filter-pill" data-filter-queue="Queue A">Queue A (23)</button>
+          <button class="filter-pill" data-filter-queue="Queue B">Queue B (62)</button>
+        </div>
+        <div class="filter-pills-row">
+          <button class="filter-pill active" data-filter-status="ALL">All Status</button>
+          <button class="filter-pill" data-filter-status="PENDING">Pending</button>
+          <button class="filter-pill" data-filter-status="PASS">Pass</button>
+          <button class="filter-pill" data-filter-status="NEEDS_REVIEW">Review</button>
+          <button class="filter-pill" data-filter-status="FAIL">Fail</button>
+        </div>
+      </div>
+
+      <div class="task-list" id="taskList">
+        <!-- Rendered via JS -->
+      </div>
+    </aside>
+
+    <!-- Center Workspace -->
+    <section class="workspace-area">
+      <!-- Workspace Toolbar -->
+      <div class="workspace-toolbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnPrevTask" title="Previous Task ([ or ArrowLeft])">◀ Prev</button>
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);" id="taskCounterLabel">1 of 85</span>
+          <button class="btn btn-sm" id="btnNextTask" title="Next Task (] or ArrowRight)">Next ▶</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="btn btn-sm active" id="btnModePan" title="Pan and Select Mode">✋ Pan</button>
+          <button class="btn btn-sm" id="btnModeDraw" title="Draw Missed Pothole (M)">✏️ Draw Defect</button>
+          <button class="btn btn-sm btn-primary" id="btnToggleBoxes" title="Toggle Bounding Boxes (B)">👁️ Boxes</button>
+          <button class="btn btn-sm" id="btnZoomIn" title="Zoom In (+)">➕</button>
+          <button class="btn btn-sm" id="btnZoomOut" title="Zoom Out (-)">➖</button>
+          <button class="btn btn-sm" id="btnZoomFit" title="Fit to Screen (F or 0)">Fit</button>
+          <button class="btn btn-sm" id="btnZoom100" title="100% Zoom">1:1</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnOpenLabelStudio" title="Open Task directly in Label Studio on Port 8090">
+            🔗 Label Studio
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div class="canvas-viewport" id="canvasViewport">
+        <canvas id="annotationCanvas"></canvas>
+      </div>
+
+      <!-- Viewport Statusbar -->
+      <div class="workspace-statusbar">
+        <div>
+          <span>Target: </span><span id="statusCandidate" style="color: #fff; font-weight: 600;">Loading...</span>
+          <span style="margin: 0 8px; color: var(--border-highlight);">|</span>
+          <span>Dims: 3000 × 4000</span>
+        </div>
+        <div>
+          <span id="statusCoords">X:0.00% Y:0.00% (0px, 0px)</span>
+          <span style="margin: 0 8px; color: var(--border-highlight);">|</span>
+          <span>Zoom: </span><span id="statusZoom" style="color: #fff; font-weight: 600;">100%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column / Inspector & Review Panel -->
+    <aside class="inspector-panel">
+      <div class="inspector-header">
+        <div class="inspector-task-title">
+          <span id="inspTaskId">#0</span>
+          <span style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: rgba(6, 182, 212, 0.15); color: var(--primary);" id="inspQueue">Queue</span>
+        </div>
+        <div class="inspector-meta">
+          <span id="inspCandidateId" style="font-weight: 600; color: #fff;">EXP11_PUB_...</span>
+          <span>•</span>
+          <span>Lead Time: <span id="inspLeadTime">0s</span></span>
+        </div>
+      </div>
+
+      <div class="inspector-content">
+        <!-- Box Reviews -->
+        <div>
+          <div class="section-title">
+            <span>Bounding Box Reviews</span>
+            <span style="font-size: 10px; color: var(--text-muted);">Shortcut: 1=PASS, 2=REV, 3=FAIL</span>
+          </div>
+          <div class="box-review-cards" id="boxReviewCards" style="margin-top: 8px;">
+            <!-- Box cards rendered here -->
+          </div>
+        </div>
+
+        <!-- Missed Findings -->
+        <div>
+          <div class="section-title">
+            <span>Omission / Missed Defects</span>
+          </div>
+          <div class="missed-findings-section" id="missedFindingsList" style="margin-top: 8px;">
+            <!-- Missed findings rendered here -->
+          </div>
+        </div>
+
+        <!-- Task Review Aggregate -->
+        <div>
+          <div class="section-title">
+            <span>Overall Task Sign-off</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; margin-top: 8px;">
+            <button class="btn btn-sm btn-outline-pass btn-task-dec" data-decision="PASS">APPROVE TASK</button>
+            <button class="btn btn-sm btn-outline-needs-review btn-task-dec" data-decision="NEEDS_REVIEW">TASK REVISION</button>
+            <button class="btn btn-sm btn-outline-fail btn-task-dec" data-decision="FAIL">REJECT TASK</button>
+          </div>
+          <div style="margin-top: 10px;">
+            <label style="font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px;">Task QA Notes:</label>
+            <textarea class="task-notes-input" id="taskNotesInput" placeholder="Enter findings, visual ambiguity assessment, or adjudication instructions..."></textarea>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modals -->
+
+  <!-- Reviewer Onboarding Modal -->
+  <div class="modal-overlay" id="reviewerModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Independent Reviewer Assignment</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-box alert-warning">
+          <strong>Reviewer Eligibility Gate:</strong>
+          Reviewers must be strictly independent of first-pass annotators (C5 User IDs 2 and 3). 
+          Any attempt to register or activate User ID 2 or 3 will be rejected.
+        </div>
+
+        <div style="font-size: 13px; font-weight: 700; color: #fff;">Registered Reviewers</div>
+        <div id="reviewersList" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border);">
+
+        <div style="font-size: 13px; font-weight: 700; color: #fff;">Register New Independent Reviewer</div>
+        <div class="form-group">
+          <label class="form-label">Full Name:</label>
+          <input type="text" class="form-input" id="regFullName" placeholder="e.g. Dr. Jane Doe">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address:</label>
+          <input type="email" class="form-input" id="regEmail" placeholder="e.g. jane.doe.qa@civicfix.org">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username:</label>
+          <input type="text" class="form-input" id="regUsername" placeholder="e.g. jane_qa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qualifications / Notes:</label>
+          <input type="text" class="form-input" id="regNotes" placeholder="Senior Computer Vision QA Specialist">
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="regActivate" checked>
+          <label for="regActivate" style="font-size:12px; color:var(--text-secondary);">Set as Active Reviewer upon registration</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" id="btnDeactivateReviewers">Deactivate All</button>
+        <button class="btn btn-sm modal-close-btn">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="btnRegisterReviewer">Register & Appoint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Governance Modal -->
+  <div class="modal-overlay" id="governanceModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Phase C6 Governance & Preservation Audit</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="governanceAuditContent">
+        <!-- Rendered via JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm modal-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-overlay" id="shortcutsModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Keyboard Shortcuts Guide</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <table class="shortcut-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="shortcut-key">1</span></td>
+              <td>Mark Selected Bounding Box as <strong>PASS</strong></td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">2</span></td>
+              <td>Mark Selected Bounding Box as <strong>NEEDS_REVIEW</strong></td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">3</span></td>
+              <td>Mark Selected Bounding Box as <strong>FAIL</strong></td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">Tab</span> / <span class="shortcut-key">Shift + Tab</span></td>
+              <td>Select Next / Previous Bounding Box</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">[</span> or <span class="shortcut-key">←</span></td>
+              <td>Navigate to Previous Task</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">]</span> or <span class="shortcut-key">→</span></td>
+              <td>Navigate to Next Task</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">F</span> or <span class="shortcut-key">0</span></td>
+              <td>Fit Image to Viewport Screen</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">Z</span></td>
+              <td>Zoom In Directly to Selected Box (200% Pothole Texture Inspection)</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">B</span></td>
+              <td>Toggle Bounding Box Overlays On/Off</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">M</span></td>
+              <td>Toggle Draw Mode (Add Missed / Omitted Pothole)</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">?</span></td>
+              <td>Open Keyboard Shortcuts Guide</td>
+            </tr>
+            <tr>
+              <td><span class="shortcut-key">Esc</span></td>
+              <td>Close All Modals / Deselect</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm modal-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/js/c6_api.js"></script>
+  <script src="/js/c6_canvas.js"></script>
+  <script src="/js/c6_shortcuts.js"></script>
+  <script src="/js/c6_qa_app.js"></script>
+</body>
+</html>
+

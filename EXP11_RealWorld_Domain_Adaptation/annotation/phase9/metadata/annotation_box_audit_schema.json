@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civicfix.ai/schemas/exp11_phase9_box_audit_ledger.json",
+  "title": "CivicFix AI EXP11 Phase 9 Box-Level Audit Ledger Schema",
+  "description": "Formal schema for recording per-box coordinate transformation, reviewer attribution, and provenance lineage for road anomaly pothole annotations.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "phase",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "phase": {
+      "type": "string",
+      "const": "9.2.1-A"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "total_records": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BoxAuditRecord"
+      }
+    }
+  },
+  "$defs": {
+    "BoxAuditRecord": {
+      "type": "object",
+      "required": [
+        "image_id",
+        "source_image_hash",
+        "box_id",
+        "box_origin",
+        "action_taken",
+        "reviewer_id",
+        "review_timestamp_utc",
+        "qc_status"
+      ],
+      "properties": {
+        "image_id": {
+          "type": "string",
+          "description": "Identifier of the image candidate (e.g., EXP11_PUB_RAD_POT_0142 or SYNTH_POT_0001)."
+        },
+        "source_image_hash": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$",
+          "description": "SHA-256 hash of the source image file."
+        },
+        "box_id": {
+          "type": "string",
+          "description": "Unique bounding box identifier (e.g., candidate_S01 for AI suggestion, candidate_H01 for human manual box)."
+        },
+        "box_origin": {
+          "type": "string",
+          "enum": [
+            "AI_SUGGESTION",
+            "HUMAN_MANUAL"
+          ],
+          "description": "Origin of the candidate box."
+        },
+        "initial_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Model confidence score for AI suggestions, or null for manual boxes."
+        },
+        "initial_bbox_xyxy": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Original absolute pixel coordinates [xmin, ymin, xmax, ymax] proposed by AI, or null for manual boxes."
+        },
+        "final_bbox_xyxy": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Final verified absolute pixel coordinates [xmin, ymin, xmax, ymax], or null if deleted."
+        },
+        "action_taken": {
+          "type": "string",
+          "enum": [
+            "ACCEPTED_AS_IS",
+            "CORRECTED_GEOMETRY",
+            "DELETED_FALSE_POSITIVE",
+            "MANUALLY_CREATED"
+          ],
+          "description": "Disposition applied by human annotator."
+        },
+        "iou_ai_vs_final": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Intersection over Union between initial AI suggestion and final human box."
+        },
+        "reviewer_id": {
+          "type": "string",
+          "description": "Unique identifier of the human reviewer who validated or created the box."
+        },
+        "review_timestamp_utc": {
+          "type": "string",
+          "description": "ISO 8601 UTC timestamp of reviewer action, or 'PENDING'."
+        },
+        "action_notes": {
+          "type": "string",
+          "description": "Explanatory notes, deletion reason, or defect boundary context."
+        },
+        "qc_verifier_id": {
+          "type": "string",
+          "description": "Identifier of the independent QA auditor, or 'PENDING'."
+        },
+        "qc_status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "APPROVED",
+            "DISPUTED",
+            "RE-EDITED"
+          ],
+          "description": "Status assigned during independent QA auditing."
+        }
+      }
+    }
+  }
+}
+

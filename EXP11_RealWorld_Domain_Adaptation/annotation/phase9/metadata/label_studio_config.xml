@@ -1,0 +1,8 @@
+<View>
+  <Header value="CivicFix AI - Road Anomaly Pothole Annotation (Phase 9.1 - 85 Owner-Approved Images)"/>
+  <Text name="details" value="Candidate: $candidate_id | Dimensions: $dimensions | Target: pothole"/>
+  <Image name="image" value="$image"/>
+  <RectangleLabels name="label" toName="image">
+    <Label value="pothole" background="#E74C3C"/>
+  </RectangleLabels>
+</View>

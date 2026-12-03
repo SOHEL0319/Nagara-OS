@@ -1,0 +1,224 @@
+{
+  "candidate_id": "EXP11_PUB_RAD_POT_0142",
+  "original_filename": "141.jpg",
+  "image_dimensions": {
+    "width": 3000,
+    "height": 4000
+  },
+  "model_config": {
+    "model_name": "CivicFix_Enhanced_EXP04_Transfer",
+    "checkpoint_path": "models\\CivicFix_Enhanced_EXP04_Transfer\\weights\\best.pt",
+    "checkpoint_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+    "confidence_threshold": 0.1,
+    "iou_threshold": 0.45,
+    "image_size": 1280,
+    "target_class_id": 0,
+    "target_class_name": "pothole",
+    "device": "cuda",
+    "timestamp_utc": "2026-11-05T05:04:58.383221+00:00"
+  },
+  "ai_status": "AI_SUGGESTIONS_GENERATED",
+  "suggestion_count": 9,
+  "garbage_detections_ignored": 0,
+  "suggestions": [
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S01",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.2751,
+      "confidence_tier": "HIGH",
+      "bbox_pixel_xyxy": [
+        2323.65,
+        1128.45,
+        3000.0,
+        1834.63
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.887276,
+        0.370385,
+        0.225449,
+        0.176547
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S02",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1537,
+      "confidence_tier": "MEDIUM",
+      "bbox_pixel_xyxy": [
+        154.74,
+        1235.8,
+        514.72,
+        1453.6
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.111577,
+        0.336175,
+        0.119993,
+        0.054451
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S03",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1471,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        1909.36,
+        898.52,
+        2420.62,
+        1217.38
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.721663,
+        0.264487,
+        0.170418,
+        0.079716
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S04",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1267,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        435.7,
+        1519.05,
+        1104.94,
+        1916.68
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.256775,
+        0.429465,
+        0.22308,
+        0.099407
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S05",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1078,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        98.52,
+        0.0,
+        917.35,
+        163.43
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.169312,
+        0.020428,
+        0.272945,
+        0.040857
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S06",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1047,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        887.03,
+        0.75,
+        1051.52,
+        126.03
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.32309,
+        0.015847,
+        0.05483,
+        0.031319
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S07",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1035,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        2048.32,
+        875.98,
+        2690.82,
+        1278.88
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.789856,
+        0.269357,
+        0.214165,
+        0.100725
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S08",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1013,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        2244.24,
+        1015.68,
+        2647.24,
+        1272.56
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.815248,
+        0.28603,
+        0.134334,
+        0.064219
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0142_S09",
+      "candidate_id": "EXP11_PUB_RAD_POT_0142",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1005,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        1561.57,
+        1276.83,
+        1921.69,
+        1517.86
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.580542,
+        0.349336,
+        0.120041,
+        0.060258
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "provenance_notice": "ALL PREDICTIONS ARE UNVERIFIED AI SUGGESTIONS. MANDATORY HUMAN VERIFICATION REQUIRED BEFORE ANY TRAINING CONSUMPTION."
+}

@@ -1,0 +1,52 @@
+{
+  "project": "CivicFix AI",
+  "model_checkpoint_registry": {
+    "EXP04_Production_Baseline": {
+      "path": "models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt",
+      "sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+      "role": "ACTIVE_PRODUCTION_MODEL",
+      "governance_status": "STRICTLY_PROTECTED_READ_ONLY",
+      "canonical_pothole_recall": 0.6336,
+      "canonical_garbage_recall": 0.5714,
+      "realworld_20img_recall": 0.0435,
+      "clean_far": 0.0000
+    },
+    "EXP01_Historical_Baseline": {
+      "path": "models/CivicFix_Enhanced_EXP01/weights/best.pt",
+      "sha256": "8BD9FE4E18E61203C6600DF8DAC09F6C1954877AB88CDB4394A2B38AED5B572B",
+      "role": "HISTORICAL_REFERENCE",
+      "governance_status": "STRICTLY_PROTECTED_READ_ONLY"
+    },
+    "EXP10_A_Data_Baseline": {
+      "path": "models/EXP10_A_Data_Baseline/weights/best.pt",
+      "sha256": "29387742E3C5D704A52B3A27A1DA145A0140508D6C087E8A814DB4FB0A2F6223",
+      "role": "EXP10_ARCHIVE",
+      "governance_status": "FROZEN_ARCHIVE"
+    },
+    "EXP10_B_Perspective": {
+      "path": "models/EXP10_B_Perspective/weights/best.pt",
+      "sha256": "CCD6CD02B158A1018520DE107157C516BFAF853FDC1EAADAC95EEA599B75065D",
+      "role": "EXP10_ARCHIVE",
+      "governance_status": "FROZEN_ARCHIVE"
+    },
+    "EXP10_C_Mosaic": {
+      "path": "models/EXP10_C_Mosaic/weights/best.pt",
+      "sha256": "9F1CE8F983CC964290E104626F8E3559AC0D2033A43C2C9CA6A64F341C57CA4F",
+      "role": "EXP10_ARCHIVE",
+      "governance_status": "FROZEN_ARCHIVE"
+    },
+    "EXP10_D_Multiscale": {
+      "path": "models/EXP10_D_Multiscale/weights/best.pt",
+      "sha256": "0EF86C751CC8B8D6DA8BCDF6F032813E101C8D3AF688F1013AF3E5EC5C715114",
+      "role": "EXP10_ARCHIVE",
+      "governance_status": "FROZEN_ARCHIVE"
+    },
+    "EXP10_E_Combined": {
+      "path": "models/EXP10_E_Combined/weights/best.pt",
+      "sha256": "70CE617F5DAAF1EC2AEF48C4D3A30B9EE93558529A62E38D0391ABA156B0C65E",
+      "role": "EXP10_ARCHIVE",
+      "governance_status": "FROZEN_ARCHIVE"
+    }
+  }
+}
+

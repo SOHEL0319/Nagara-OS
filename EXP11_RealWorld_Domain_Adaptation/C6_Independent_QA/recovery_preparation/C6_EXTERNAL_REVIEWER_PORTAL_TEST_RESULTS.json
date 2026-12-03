@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "audit_title": "CivicFix AI C6 External Reviewer Portal Technical Readiness Audit",
+    "execution_timestamp": "2026-11-12T19:11:44+0530",
+    "environment": "Windows 11 / Python 3.12 / Isolated Temporary Fixtures",
+    "audit_mode": "STRICTLY_READ_ONLY_INSPECTION_AND_SYNTHETIC_TESTING",
+    "portal_target_url": "http://127.0.0.1:8095",
+    "final_status": "PORTAL_READY_FOR_EXTERNAL_REVIEWER"
+  },
+  "scorecard": {
+    "total_criteria_tested": 12,
+    "passed": 12,
+    "failed": 0,
+    "errors": 0,
+    "pass_rate_percentage": 100.0,
+    "total_execution_seconds": 0.7277,
+    "all_tests_passed": true
+  },
+  "criteria_results": [
+    {
+      "test_id": "test_01_external_reviewer_registration_and_authorization",
+      "description": "1. External reviewer registration and authorization pipeline.",
+      "status": "PASSED",
+      "duration_seconds": 0.0521,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_02_identity_verification_status_handling",
+      "description": "2. Identity verification status handling across lifecycle.",
+      "status": "PASSED",
+      "duration_seconds": 0.0456,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_03_independence_declaration_recording",
+      "description": "3. Independence declaration recording and hash verification.",
+      "status": "PASSED",
+      "duration_seconds": 0.0519,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_04_prevention_of_c5_annotator_self_review_and_alternate_account_bypass",
+      "description": "4. Prevention of C5 annotator self-review and alternate-account bypass.",
+      "status": "PASSED",
+      "duration_seconds": 0.0376,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_05_secure_reviewer_login_and_session_management",
+      "description": "5. Secure reviewer login and session management.",
+      "status": "PASSED",
+      "duration_seconds": 0.0563,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_06_access_to_all_85_review_tasks_and_163_candidate_boxes",
+      "description": "6. Access to all 85 review tasks and 163 candidate boxes.",
+      "status": "PASSED",
+      "duration_seconds": 0.047,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_07_image_and_bounding_box_visibility",
+      "description": "7. Image and bounding-box visibility (full resolution 3000x4000).",
+      "status": "PASSED",
+      "duration_seconds": 0.0459,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_08_pass_needs_review_fail_decision_recording",
+      "description": "8. PASS, NEEDS_REVIEW and FAIL decision recording.",
+      "status": "PASSED",
+      "duration_seconds": 0.0937,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_09_immutable_historical_cycle1_records",
+      "description": "9. Immutable historical Cycle 1 records.",
+      "status": "PASSED",
+      "duration_seconds": 0.0923,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_10_cycle2_review_attribution_and_audit_logs",
+      "description": "10. Cycle 2 review attribution and audit logs with SHA-256 chaining.",
+      "status": "PASSED",
+      "duration_seconds": 0.0789,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_11_adjudication_workflow_for_14_flagged_boxes",
+      "description": "11. Adjudication workflow for 14 flagged boxes with consensus and anti-self-adjudication.",
+      "status": "PASSED",
+      "duration_seconds": 0.0678,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_12_final_dual_signoff_and_c6_completion_gates",
+      "description": "12. Final dual-sign-off and C6 completion gates.",
+      "status": "PASSED",
+      "duration_seconds": 0.0576,
+      "error_detail": null
+    }
+  ],
+  "protected_assets_verification": {
+    "baselines": {
+      "EXP04 Checkpoint": {
+        "path": "models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt",
+        "expected_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+        "verified_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "civicfix.db": {
+        "path": "storage/civicfix.db",
+        "expected_sha256": "AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057",
+        "verified_sha256": "AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "label_studio.sqlite3": {
+        "path": "label_studio_data_real/label_studio.sqlite3",
+        "expected_sha256": "EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E",
+        "verified_sha256": "EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "c6_qa.sqlite3": {
+        "path": "EXP11_RealWorld_Domain_Adaptation/C6_Independent_QA/database/c6_qa.sqlite3",
+        "expected_sha256": "2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C",
+        "verified_sha256": "2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "embeddings.npy": {
+        "path": "storage/rag_index/embeddings.npy",
+        "expected_sha256": "EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2",
+        "verified_sha256": "EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "Holdout Image": {
+        "path": "dataset/CivicFix_V2/test/images/real_pothole_001.jpg",
+        "expected_sha256": "E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196",
+        "verified_sha256": "E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "Holdout Label": {
+        "path": "dataset/CivicFix_V2/test/labels/real_pothole_001.txt",
+        "expected_sha256": "149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62",
+        "verified_sha256": "149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62",
+        "status": "MATCH_UNMODIFIED"
+      }
+    },
+    "quarantined_labels_count": 85,
+    "quarantined_labels_all_zero_bytes": true,
+    "quarantine_intact": true
+  },
+  "governance_determination": "PORTAL_READY_FOR_EXTERNAL_REVIEWER"
+}

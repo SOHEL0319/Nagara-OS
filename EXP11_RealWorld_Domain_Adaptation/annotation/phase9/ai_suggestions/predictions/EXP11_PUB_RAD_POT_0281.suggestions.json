@@ -1,0 +1,92 @@
+{
+  "candidate_id": "EXP11_PUB_RAD_POT_0281",
+  "original_filename": "280.jpg",
+  "image_dimensions": {
+    "width": 3000,
+    "height": 4000
+  },
+  "model_config": {
+    "model_name": "CivicFix_Enhanced_EXP04_Transfer",
+    "checkpoint_path": "models\\CivicFix_Enhanced_EXP04_Transfer\\weights\\best.pt",
+    "checkpoint_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+    "confidence_threshold": 0.1,
+    "iou_threshold": 0.45,
+    "image_size": 1280,
+    "target_class_id": 0,
+    "target_class_name": "pothole",
+    "device": "cuda",
+    "timestamp_utc": "2026-11-05T05:04:58.383221+00:00"
+  },
+  "ai_status": "AI_SUGGESTIONS_GENERATED",
+  "suggestion_count": 3,
+  "garbage_detections_ignored": 0,
+  "suggestions": [
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0281_S01",
+      "candidate_id": "EXP11_PUB_RAD_POT_0281",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1309,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        1584.41,
+        2693.67,
+        2065.51,
+        3151.59
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.60832,
+        0.730658,
+        0.160369,
+        0.114482
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0281_S02",
+      "candidate_id": "EXP11_PUB_RAD_POT_0281",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1019,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        2794.37,
+        5.91,
+        2999.97,
+        333.16
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.965723,
+        0.042384,
+        0.068534,
+        0.081813
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0281_S03",
+      "candidate_id": "EXP11_PUB_RAD_POT_0281",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1002,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        1802.55,
+        2428.76,
+        2198.83,
+        2807.88
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.666897,
+        0.65458,
+        0.132093,
+        0.094781
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "provenance_notice": "ALL PREDICTIONS ARE UNVERIFIED AI SUGGESTIONS. MANDATORY HUMAN VERIFICATION REQUIRED BEFORE ANY TRAINING CONSUMPTION."
+}

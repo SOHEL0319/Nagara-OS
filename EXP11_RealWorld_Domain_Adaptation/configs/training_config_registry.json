@@ -1,0 +1,27 @@
+{
+  "project": "CivicFix AI - EXP11",
+  "base_initialization_checkpoint": "models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt",
+  "base_initialization_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+  "training_phase_authorization": "NO_TRAINING_AUTHORIZED_IN_EXP11_00",
+  "planned_configurations": {
+    "EXP11_TRANSFER_BASE": {
+      "epochs": 35,
+      "patience": 12,
+      "batch": 8,
+      "imgsz": 640,
+      "device": 0,
+      "amp": true,
+      "workers": 2,
+      "optimizer": "auto",
+      "lr0": 0.001667,
+      "mosaic": 0.5,
+      "close_mosaic": 15,
+      "perspective": 0.0005,
+      "degrees": 5.0,
+      "shear": 2.0,
+      "erasing": 0.4,
+      "multi_scale": 0.0
+    }
+  }
+}
+

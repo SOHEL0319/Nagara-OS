@@ -1,0 +1,70 @@
+{
+  "candidate_id": "EXP11_PUB_RAD_POT_0146",
+  "original_filename": "145.jpg",
+  "image_dimensions": {
+    "width": 3000,
+    "height": 4000
+  },
+  "model_config": {
+    "model_name": "CivicFix_Enhanced_EXP04_Transfer",
+    "checkpoint_path": "models\\CivicFix_Enhanced_EXP04_Transfer\\weights\\best.pt",
+    "checkpoint_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+    "confidence_threshold": 0.1,
+    "iou_threshold": 0.45,
+    "image_size": 1280,
+    "target_class_id": 0,
+    "target_class_name": "pothole",
+    "device": "cuda",
+    "timestamp_utc": "2026-11-05T05:04:58.383221+00:00"
+  },
+  "ai_status": "AI_SUGGESTIONS_GENERATED",
+  "suggestion_count": 2,
+  "garbage_detections_ignored": 0,
+  "suggestions": [
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0146_S01",
+      "candidate_id": "EXP11_PUB_RAD_POT_0146",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1017,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        969.52,
+        3345.45,
+        2009.41,
+        3991.39
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.496488,
+        0.917105,
+        0.346632,
+        0.161485
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    },
+    {
+      "suggestion_id": "EXP11_PUB_RAD_POT_0146_S02",
+      "candidate_id": "EXP11_PUB_RAD_POT_0146",
+      "class_id": 0,
+      "class_name": "pothole",
+      "confidence": 0.1014,
+      "confidence_tier": "LOW_UNCERTAIN",
+      "bbox_pixel_xyxy": [
+        838.71,
+        3034.52,
+        1801.02,
+        3608.12
+      ],
+      "bbox_yolo_normalized_xywhn": [
+        0.439955,
+        0.83033,
+        0.320772,
+        0.143401
+      ],
+      "human_action_required": "INSPECT_AND_CONFIRM",
+      "review_status": "PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "provenance_notice": "ALL PREDICTIONS ARE UNVERIFIED AI SUGGESTIONS. MANDATORY HUMAN VERIFICATION REQUIRED BEFORE ANY TRAINING CONSUMPTION."
+}

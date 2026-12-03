@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="civicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#civicGrad)"/>
+  <path d="M256 90 L390 145 V255 C390 340 330 415 256 440 C182 415 122 340 122 255 V145 Z" fill="#0369a1" stroke="#38bdf8" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M256 160 L320 224 L280 224 L280 320 L232 320 L232 224 L192 224 Z" fill="#38bdf8"/>
+  <circle cx="256" cy="360" r="14" fill="#38bdf8"/>
+</svg>

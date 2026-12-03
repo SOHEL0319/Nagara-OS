@@ -1,0 +1,154 @@
+{
+  "metadata": {
+    "suite_name": "CivicFix AI EXP11-C6 Recovery Governance Synthetic Test Suite",
+    "execution_timestamp": "2026-11-12T19:05:09.124651",
+    "environment": "Windows 11 / Python 3.12 / Isolated Synthetic Fixtures",
+    "governance_mode": "STRICTLY_READ_ONLY_TESTING",
+    "production_isolation": "VERIFIED_TEMPORARY_DIRECTORIES_ONLY"
+  },
+  "summary": {
+    "total_tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "errors": 0,
+    "pass_rate_percentage": 100.0,
+    "total_duration_seconds": 0.6207,
+    "all_tests_passed": true
+  },
+  "test_results": [
+    {
+      "test_id": "test_01_c5_annotator_cannot_become_independent_reviewer",
+      "description": "1. C5 annotator cannot become an independent reviewer.",
+      "status": "PASSED",
+      "duration_seconds": 0.0399,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_02_alternate_account_strings_cannot_bypass_governance",
+      "description": "2. Alternate account strings cannot bypass identity governance.",
+      "status": "PASSED",
+      "duration_seconds": 0.0323,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_03_reviewer_identity_remains_attributable",
+      "description": "3. Reviewer identity remains attributable.",
+      "status": "PASSED",
+      "duration_seconds": 0.0538,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_04_unverified_reviewers_cannot_submit_accepted_qa_decisions",
+      "description": "4. Unverified reviewers cannot submit accepted QA decisions.",
+      "status": "PASSED",
+      "duration_seconds": 0.0435,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_05_reviewers_cannot_review_own_annotations",
+      "description": "5. Reviewers cannot review their own annotation work.",
+      "status": "PASSED",
+      "duration_seconds": 0.0517,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_06_original_review_records_remain_immutable",
+      "description": "6. Original review records remain immutable.",
+      "status": "PASSED",
+      "duration_seconds": 0.0511,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_07_new_review_cycles_preserve_historical_records",
+      "description": "7. New review cycles preserve historical records.",
+      "status": "PASSED",
+      "duration_seconds": 0.0766,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_08_unresolved_boxes_cannot_be_silently_marked_pass",
+      "description": "8. Unresolved boxes cannot be silently marked PASS.",
+      "status": "PASSED",
+      "duration_seconds": 0.0609,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_09_every_adjudication_has_human_actor_and_reason",
+      "description": "9. Every adjudication has a human actor and reason.",
+      "status": "PASSED",
+      "duration_seconds": 0.0603,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_10_missing_signoffs_block_final_c6_acceptance",
+      "description": "10. Missing sign-offs block final C6 acceptance.",
+      "status": "PASSED",
+      "duration_seconds": 0.0586,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_11_synthetic_tests_cannot_access_real_c5_c6_data",
+      "description": "11. Synthetic tests cannot access real C5/C6 data.",
+      "status": "PASSED",
+      "duration_seconds": 0.0409,
+      "error_detail": null
+    },
+    {
+      "test_id": "test_12_no_test_modifies_protected_production_assets",
+      "description": "12. No test modifies protected production assets.",
+      "status": "PASSED",
+      "duration_seconds": 0.0512,
+      "error_detail": null
+    }
+  ],
+  "protected_assets_verification": {
+    "baselines": {
+      "EXP04 Checkpoint": {
+        "path": "models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt",
+        "expected_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+        "verified_sha256": "3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "civicfix.db": {
+        "path": "storage/civicfix.db",
+        "expected_sha256": "AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057",
+        "verified_sha256": "AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "label_studio.sqlite3": {
+        "path": "label_studio_data_real/label_studio.sqlite3",
+        "expected_sha256": "EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E",
+        "verified_sha256": "EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "c6_qa.sqlite3": {
+        "path": "EXP11_RealWorld_Domain_Adaptation/C6_Independent_QA/database/c6_qa.sqlite3",
+        "expected_sha256": "2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C",
+        "verified_sha256": "2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "embeddings.npy": {
+        "path": "storage/rag_index/embeddings.npy",
+        "expected_sha256": "EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2",
+        "verified_sha256": "EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "Holdout Image": {
+        "path": "dataset/CivicFix_V2/test/images/real_pothole_001.jpg",
+        "expected_sha256": "E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196",
+        "verified_sha256": "E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196",
+        "status": "MATCH_UNMODIFIED"
+      },
+      "Holdout Label": {
+        "path": "dataset/CivicFix_V2/test/labels/real_pothole_001.txt",
+        "expected_sha256": "149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62",
+        "verified_sha256": "149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62",
+        "status": "MATCH_UNMODIFIED"
+      }
+    },
+    "quarantined_labels_count": 85,
+    "quarantined_labels_all_zero_bytes": true,
+    "quarantine_intact": true
+  },
+  "governance_determination": "RECOVERY_TESTS_PASS_HUMAN_INDEPENDENCE_REQUIRED"
+}

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -----------------------------------------------------------------
+    // CivicFix AI — Cloud Firestore Security Rules (Zero-Trust)
+    // Project: civicfix-ai-f43bc (Spark Free Tier)
+    // -----------------------------------------------------------------
+    // All report creation, triage, updates, and reads must flow through
+    // the FastAPI Backend Gateway where AI inference, Quality Gate,
+    // RBAC, and coordinate fuzzing / privacy protections are enforced.
+    // Direct client reads and writes are strictly prohibited.
+    // -----------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

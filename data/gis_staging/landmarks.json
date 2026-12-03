@@ -1,0 +1,62 @@
+[
+  {
+    "landmark_code": "POI_CLOCK_TOWER",
+    "landmark_name": "Clock Tower Atmakur",
+    "landmark_name_te": "గడియార స్తంభం (క్లాక్ టవర్)",
+    "landmark_category": "MONUMENT",
+    "ward_code": "ATM_WARD_03",
+    "gp_code": null,
+    "latitude": 15.877,
+    "longitude": 78.581,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "landmark_code": "POI_RTC_BUS_STAND",
+    "landmark_name": "APSRTC Bus Station Complex",
+    "landmark_name_te": "ఆర్టీసీ బస్ స్టేషన్ కాంప్లెక్స్",
+    "landmark_category": "TRANSIT",
+    "ward_code": "ATM_WARD_02",
+    "gp_code": null,
+    "latitude": 15.8795,
+    "longitude": 78.5845,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "landmark_code": "POI_MUNI_OFFICE",
+    "landmark_name": "Atmakur Municipality Head Office",
+    "landmark_name_te": "ఆత్మకూరు పురపాలక సంఘ కార్యాలయం",
+    "landmark_category": "GOVT",
+    "ward_code": "ATM_WARD_04",
+    "gp_code": null,
+    "latitude": 15.8755,
+    "longitude": 78.582,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "landmark_code": "POI_COMMUNITY_HEALTH",
+    "landmark_name": "Government Community Health Center",
+    "landmark_name_te": "ప్రభుత్వ సామాజిక ఆరోగ్య కేంద్రం",
+    "landmark_category": "HOSPITAL",
+    "ward_code": "ATM_WARD_05",
+    "gp_code": null,
+    "latitude": 15.88,
+    "longitude": 78.58,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  },
+  {
+    "landmark_code": "POI_KARIVENA_CHAVADI",
+    "landmark_name": "Karivena Gram Panchayat Office",
+    "landmark_name_te": "కరివేన గ్రామ పంచాయతీ కార్యాలయం",
+    "landmark_category": "GOVT",
+    "ward_code": null,
+    "gp_code": "GP_KARIVENA",
+    "latitude": 15.892,
+    "longitude": 78.552,
+    "verification_status": "GIS_SOURCE_VERIFIED",
+    "created_at": "2026-11-17T00:00:00Z"
+  }
+]

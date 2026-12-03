@@ -1,0 +1,11 @@
+# CivicFix AI — civicfix_v5 Dataset Configuration
+# EXP11 Run 2: Real-World Domain Adaptation with Expanded Real Potholes
+path: C:/CivicFix_AI/EXP11_RealWorld_Domain_Adaptation/dataset_v5
+train: train/images
+val: val/images
+test: null  # Evaluated on independent test splits
+
+nc: 2
+names:
+  0: pothole
+  1: garbage_overflow

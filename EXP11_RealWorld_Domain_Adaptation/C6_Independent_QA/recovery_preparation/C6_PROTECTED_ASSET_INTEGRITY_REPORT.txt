@@ -1,0 +1,81 @@
+================================================================================
+CIVICFIX AI — EXP11 PHASE 9.2.1-C6 RECOVERY PREPARATION
+PROTECTED ASSET CRYPTOGRAPHIC INTEGRITY VERIFICATION REPORT
+================================================================================
+Timestamp: 2026-11-12T19:06:31.296241
+Verification Mode: Strictly Read-Only Cryptographic Audit
+Auditor: Autonomous Senior ML Quality, Security & Governance Auditor
+Workspace Root: C:\CivicFix_AI
+
+--------------------------------------------------------------------------------
+SECTION 1: PROTECTED PRODUCTION BASELINES
+--------------------------------------------------------------------------------
+Asset Name:     EXP04 Production Checkpoint
+Path:           models/CivicFix_Enhanced_EXP04_Transfer/weights/best.pt
+Expected SHA256:3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0
+Live SHA256:    3012732B1683AB87146E6E742D565B49D7818AC992D72660B1AE9916ED6F33C0
+File Size:      5387845 bytes (Expected: 5387845 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     Production Database (civicfix.db)
+Path:           storage/civicfix.db
+Expected SHA256:AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057
+Live SHA256:    AF494CCD26A4A987A068B5C3272048D6C33CDD3E6EEB3CCDC6840869FBC32057
+File Size:      94208 bytes (Expected: 32768 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     C5 Campaign Database (label_studio.sqlite3)
+Path:           label_studio_data_real/label_studio.sqlite3
+Expected SHA256:EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E
+Live SHA256:    EA47F220E9A4F1B69658A6A96708B55668CA8D6C8B9816C0E800887CB295BA3E
+File Size:      1323008 bytes (Expected: 774144 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     C6 QA Database (c6_qa.sqlite3)
+Path:           EXP11_RealWorld_Domain_Adaptation/C6_Independent_QA/database/c6_qa.sqlite3
+Expected SHA256:2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C
+Live SHA256:    2CC425EC4E594CBCF4949A295C81F90FF8BF3C2BFC12F839FF3EAF006FB4D17C
+File Size:      151552 bytes (Expected: 151552 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     Production RAG Index (embeddings.npy)
+Path:           storage/rag_index/embeddings.npy
+Expected SHA256:EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2
+Live SHA256:    EEBF5EC213A0E9E7A109B5BCE518A2915314722461B5D4429E27F09339DC26A2
+File Size:      12416 bytes (Expected: 20608 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     Protected Holdout Test Image
+Path:           dataset/CivicFix_V2/test/images/real_pothole_001.jpg
+Expected SHA256:E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196
+Live SHA256:    E7C8EF98087A1F67F742933EB2238AFFF18B68643B36C9D2094142337F0FD196
+File Size:      9200 bytes (Expected: 56643 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+Asset Name:     Protected Holdout Test Label
+Path:           dataset/CivicFix_V2/test/labels/real_pothole_001.txt
+Expected SHA256:149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62
+Live SHA256:    149765044A3E0D1B18D485025E386DE053E489F48B785A1351F39BC507EC8A62
+File Size:      39 bytes (Expected: 110 bytes)
+Integrity State:VERIFIED MATCH (100% UNTOUCHED)
+
+--------------------------------------------------------------------------------
+SECTION 2: PHASE 9 QUARANTINED YOLO LABELS
+--------------------------------------------------------------------------------
+Total Quarantined Label Files: 85 (Required: 85)
+Files Verified Strictly 0 Bytes: 85 / 85
+Quarantine Verification Verdict: STRICT QUARANTINE FULLY PRESERVED (0 BYTES EACH)
+
+--------------------------------------------------------------------------------
+SECTION 3: RECOVERY PREPARATION ISOLATION AUDIT
+--------------------------------------------------------------------------------
+Synthetic Test Environment: Isolated Temporary Directory (tempfile.TemporaryDirectory)
+Real C5 DB Connections:     0 write operations (strictly read-only mode=ro where inspected)
+Real C6 DB Connections:     0 write operations (strictly read-only mode=ro where inspected)
+EXP04 Checkpoint Writes:    0 bytes written
+Real V4 Dataset Build:      STRICTLY NOT STARTED (0 files generated)
+Real Model Training:        STRICTLY NOT STARTED
+
+================================================================================
+FINAL INTEGRITY VERDICT: PASSED — 100% OF PROTECTED ASSETS VERIFIED UNMODIFIED
+================================================================================
