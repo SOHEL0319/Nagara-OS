@@ -33,10 +33,10 @@ for _d in (
 ):
     _d.mkdir(parents=True, exist_ok=True)
 
-# Seed lightweight config/personnel files into writable /tmp if bundled
+# Seed lightweight config/personnel/demo files into writable /tmp if bundled (never mutating source)
 _REPO_STORAGE = ROOT_DIR / "storage"
 if _REPO_STORAGE.exists():
-    for _seed in ("atmakur_demo_personnel.json", ".credentials.json"):
+    for _seed in ("atmakur_demo_personnel.json", ".credentials.json", "atmakur_demo.db", "atmakur_gis.db"):
         _src = _REPO_STORAGE / _seed
         _dst = STORAGE_TMP / _seed
         if _src.is_file() and not _dst.exists():

@@ -1,23 +1,20 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "builds": [
+  "rewrites": [
     {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb",
-        "excludeFiles": "{.venv/**,.venv-labelstudio/**,dataset/**,models/**,runs/**,real_world_data/**,wide_pothole_*/**,CivicFix_*/**,EXP11_RealWorld_Domain_Adaptation/**,tests/**,tools/**,temp/**,**/*.pt,**/*.pth,**/*.onnx,**/*.zip,storage/*.db*}"
-      }
-    }
-  ],
-  "routes": [
-    {
-      "src": "/static/(.*)",
-      "dest": "/static/$1"
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
     },
     {
-      "src": "/(.*)",
-      "dest": "/api/index.py"
+      "source": "/(.*)",
+      "destination": "/api/index.py"
     }
-  ]
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{models/**,checkpoints/**,dataset/**,reports/**,EXP11_RealWorld_Domain_Adaptation/**,development/**,label_studio_data_real/**,label_studio_data_synthetic/**,tests/**,tools/**,scripts/**,docs/**,.venv*/**,storage/uploads/**,storage/annotated/**,storage/rag_index/**,storage/atmakur_demo_uploads/**,storage/civicfix.db,*.pt,*.pth,*.onnx,*.zip}"
+    }
+  }
 }

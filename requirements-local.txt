@@ -1,0 +1,40 @@
+# =====================================================================
+# Nagara OS (CivicFix AI) — Full Local ML / GPU Dependency Manifest
+# =====================================================================
+# NOTE: PyTorch wheels must be installed with the appropriate index URL:
+#   CUDA 12.8: pip install torch==2.11.0 torchvision==0.26.0 --extra-index-url https://download.pytorch.org/whl/cu128
+#   CPU-only:  pip install torch==2.11.0 torchvision==0.26.0 --extra-index-url https://download.pytorch.org/whl/cpu
+# =====================================================================
+
+# Web Framework & ASGI Server
+fastapi==0.142.2
+uvicorn==0.54.0
+starlette==1.7.0
+pydantic==2.13.5
+python-multipart==0.0.32
+httpx==0.28.1
+
+# Computer Vision & Deep Learning
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.171
+opencv-python==5.0.0.93
+pillow==12.3.0
+numpy==2.5.2
+
+# Utilities & Developer Tools
+requests==2.34.2
+gradio==6.29.0
+itsdangerous>=2.1.2
+
+# Cloud Infrastructure & Authentication (Firebase / JWT)
+firebase-admin==7.7.0
+PyJWT>=2.8.0
+cryptography>=42.0.0
+
+# Large Language Model & Intelligence (Groq API)
+groq==1.7.0
+python-dotenv==1.2.4
+
+# Local RAG Embeddings & Retrieval (Free / CPU-only ONNX)
+fastembed==0.9.1

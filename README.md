@@ -64,7 +64,7 @@ Nagara OS (C:\CivicFix_AI)
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-local.txt
 
 # Configure untracked .env with required local settings (never commit .env):
 # CIVICFIX_ENV=ATMAKUR_DEMO
@@ -89,7 +89,7 @@ python -m unittest tests.test_location_system tests.test_r05_resident_reporting_
 
 ## 4. Vercel Serverless Deployment
 
-Vercel builds directly from [api/index.py](api/index.py) and [vercel.json](vercel.json) using [requirements-vercel.txt](requirements-vercel.txt), excluding heavy local weights/datasets and seeding writable runtime storage in `/tmp`.
+Vercel builds directly from [api/index.py](api/index.py) and [vercel.json](vercel.json) using the lightweight [requirements.txt](requirements.txt) (with full local ML wheels preserved in [requirements-local.txt](requirements-local.txt)), excluding heavy local weights/datasets and seeding writable runtime storage in `/tmp`.
 
 1. **Install lightweight dependencies (for local serverless parity check):**
    ```bash
