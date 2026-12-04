@@ -1,6 +1,7 @@
 """
-Vercel Serverless Entrypoint for CivicFix AI (StrataCivic).
-Exports the ASGI FastAPI application `app` with writable `/tmp` storage fallback.
+Vercel Serverless Entrypoint for Nagara OS (CivicFix AI).
+Exports the ASGI FastAPI application `app` with writable `/tmp` storage fallback
+and explicit static/data directory anchoring for Vercel deployment bundling.
 """
 
 import os
@@ -9,6 +10,8 @@ import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+STATIC_DIR = ROOT_DIR / "static"
+DATA_DIR = ROOT_DIR / "data"
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 

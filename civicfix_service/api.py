@@ -4010,16 +4010,23 @@ def post_ai_guidance(
         raise HTTPException(status_code=status_code, detail=result.get("error", "AI guidance service unavailable"))
     return result
 
-# Serve Frontend static index
+# Serve Frontend static index across localhost and Vercel serverless rewrites
+@app.get("", include_in_schema=False)
 @app.get("/")
+@app.get("/api/index", include_in_schema=False)
+@app.get("/api/index.py", include_in_schema=False)
 def serve_index():
-    index_file = STATIC_DIR / "index.html"
-    if index_file.exists():
-        return FileResponse(index_file)
-    return {"message": "CivicFix AI API Running. Frontend is being assembled."}
+    resolved_static = (Path(__file__).resolve().parent.parent / "static").resolve()
+    index_file = resolved_static / "index.html"
+    if not index_file.is_file():
+        index_file = STATIC_DIR / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file), media_type="text/html")
+    return {"message": "Nagara OS API Running. Frontend is being assembled."}
 
-# Mount static directory for CSS, JS, Assets
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static_assets")
+# Mount static directory for CSS, JS, Assets using absolute resolved path
+_MOUNT_STATIC_DIR = (Path(__file__).resolve().parent.parent / "static").resolve()
+app.mount("/static", StaticFiles(directory=str(_MOUNT_STATIC_DIR), check_dir=False), name="static_assets")
 
 # Authenticated Hard-Negative Asset Retrieval (SEC-02 Remediation: No public static mount)
 @app.get("/api/hard-negatives/asset/{filepath:path}")
