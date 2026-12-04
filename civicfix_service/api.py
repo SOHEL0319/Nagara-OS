@@ -312,6 +312,38 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
+class _VercelRewritePathMiddleware:
+    """Restores original request path before Starlette routing when Vercel rewrites to /api/index.py."""
+
+    def __init__(self, asgi_app):
+        self.app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            path = scope.get("path", "")
+            if path in ("/api/index.py", "/api/index", ""):
+                orig_uri = ""
+                for hk, hv in scope.get("headers") or ():
+                    kl = hk.lower()
+                    if kl in (b"x-vercel-original-uri", b"x-forwarded-uri", b"x-original-url"):
+                        orig_uri = hv.decode("latin-1").strip()
+                        break
+                if orig_uri and orig_uri.startswith("/"):
+                    orig_path, _, orig_qs = orig_uri.partition("?")
+                    if orig_path and orig_path not in ("/api/index.py", "/api/index"):
+                        scope["path"] = orig_path
+                        scope["raw_path"] = orig_path.encode("utf-8")
+                        if orig_qs and not scope.get("query_string"):
+                            scope["query_string"] = orig_qs.encode("latin-1")
+                elif path == "":
+                    scope["path"] = "/"
+                    scope["raw_path"] = b"/"
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(_VercelRewritePathMiddleware)
+
 # CORS (SEC-04 & Release Blocker: Configurable origins via CORS_ALLOWED_ORIGINS with safe local defaults)
 DEFAULT_CORS_ORIGINS = [
     "http://127.0.0.1:8000",
@@ -3996,6 +4028,19 @@ def post_ai_summarize_report(
         raise HTTPException(status_code=status_code, detail=result.get("error", "AI report summary unavailable"))
     return result
 
+@app.post("/api/reports/{report_id}/summarize")
+@app.post("/api/v1/reports/{report_id}/summarize")
+def post_report_summarize_alias(
+    report_id: str,
+    req: Optional[AISummarizeReportRequest] = None,
+    current_user: Optional[AuthenticatedUser] = Depends(require_permission(Permission.AI_ASSIST, allow_anonymous=True))
+):
+    """Route alias for report-scoped AI Triage Summary generation."""
+    payload = req or AISummarizeReportRequest(report_id=report_id)
+    if not payload.report_id:
+        payload.report_id = report_id
+    return post_ai_summarize_report(payload, current_user=current_user)
+
 @app.post("/api/ai/guidance")
 def post_ai_guidance(
     req: AIGuidanceRequest,
@@ -4010,22 +4055,65 @@ def post_ai_guidance(
         raise HTTPException(status_code=status_code, detail=result.get("error", "AI guidance service unavailable"))
     return result
 
+_MOUNT_STATIC_DIR = (Path(__file__).resolve().parent.parent / "static").resolve()
+
+_STATIC_MIME_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".json": "application/manifest+json",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".html": "text/html; charset=utf-8",
+}
+
 # Serve Frontend static index across localhost and Vercel serverless rewrites
 @app.get("", include_in_schema=False)
 @app.get("/")
 @app.get("/api/index", include_in_schema=False)
 @app.get("/api/index.py", include_in_schema=False)
 def serve_index():
-    resolved_static = (Path(__file__).resolve().parent.parent / "static").resolve()
-    index_file = resolved_static / "index.html"
+    index_file = _MOUNT_STATIC_DIR / "index.html"
     if not index_file.is_file():
         index_file = STATIC_DIR / "index.html"
     if index_file.is_file():
-        return FileResponse(str(index_file), media_type="text/html")
+        return FileResponse(str(index_file), media_type="text/html; charset=utf-8")
     return {"message": "Nagara OS API Running. Frontend is being assembled."}
 
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon():
+    logo = _MOUNT_STATIC_DIR / "assets" / "stratacivic-unity-logo.png"
+    if logo.is_file():
+        return FileResponse(str(logo), media_type="image/png")
+    raise HTTPException(status_code=404, detail="Favicon not found.")
+
+@app.get("/manifest.json", include_in_schema=False)
+def serve_root_manifest():
+    manifest = _MOUNT_STATIC_DIR / "manifest.json"
+    if manifest.is_file():
+        return FileResponse(str(manifest), media_type="application/manifest+json")
+    raise HTTPException(status_code=404, detail="Manifest not found.")
+
+# Explicit static asset delivery route for Vercel/serverless compatibility
+@app.get("/static/{file_path:path}", include_in_schema=False)
+def serve_static_asset(file_path: str):
+    clean_rel = (file_path or "").replace("\\", "/").lstrip("/")
+    if not clean_rel or ".." in clean_rel.split("/"):
+        raise HTTPException(status_code=400, detail="Invalid static asset path.")
+    static_root = _MOUNT_STATIC_DIR.resolve()
+    candidate = (static_root / clean_rel).resolve()
+    if not candidate.is_file() and clean_rel == "styles.css":
+        candidate = (static_root / "style.css").resolve()
+    if not candidate.is_relative_to(static_root) or not candidate.is_file():
+        raise HTTPException(status_code=404, detail="Static asset not found.")
+    media_type = _STATIC_MIME_TYPES.get(candidate.suffix.lower())
+    return FileResponse(str(candidate), media_type=media_type)
+
 # Mount static directory for CSS, JS, Assets using absolute resolved path
-_MOUNT_STATIC_DIR = (Path(__file__).resolve().parent.parent / "static").resolve()
 app.mount("/static", StaticFiles(directory=str(_MOUNT_STATIC_DIR), check_dir=False), name="static_assets")
 
 # Authenticated Hard-Negative Asset Retrieval (SEC-02 Remediation: No public static mount)

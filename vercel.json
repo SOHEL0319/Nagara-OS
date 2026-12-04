@@ -3,15 +3,11 @@
   "version": 2,
   "rewrites": [
     {
-      "source": "/static/(.*)",
-      "destination": "/api/index.py"
-    },
-    {
       "source": "/api/(.*)",
       "destination": "/api/index.py"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!static/).*)",
       "destination": "/api/index.py"
     }
   ],
