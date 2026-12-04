@@ -25,12 +25,12 @@ numpy==2.5.2
 # Utilities & Developer Tools
 requests==2.34.2
 gradio==6.29.0
-itsdangerous>=2.1.2
+itsdangerous==2.2.0
 
 # Cloud Infrastructure & Authentication (Firebase / JWT)
 firebase-admin==7.7.0
-PyJWT>=2.8.0
-cryptography>=42.0.0
+PyJWT==2.15.1
+cryptography==50.0.2
 
 # Large Language Model & Intelligence (Groq API)
 groq==1.7.0

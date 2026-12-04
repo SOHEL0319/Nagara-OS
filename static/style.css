@@ -11559,3 +11559,228 @@ body.head-mode #municipal-head-view {
   box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
   flex-shrink: 0;
 }
+
+/* =====================================================================
+   MOBILE-FIRST RESPONSIVE UI OVERHAUL (360px - 768px)
+   ===================================================================== */
+#civic-chat-panel > div:first-child,
+#civic-chat-header-title {
+  color: #f8fafc !important;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    padding-bottom: 84px;
+  }
+
+  #staff-auth-modal,
+  .mustang-viewport-shell,
+  .mustang-cockpit-split,
+  .mustang-telemetry-col {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  .mustang-viewport-shell {
+    padding: 14px 12px 92px 12px !important;
+  }
+
+  /* 1. Single-Line Navbar Brand + Clean Wrapped Context Subtitle + Non-Overlapping Auth Status */
+  .mustang-top-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .mustang-brand-cluster {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .mustang-brand-title {
+    white-space: nowrap !important;
+    font-size: 1.05rem !important;
+    letter-spacing: 0.14em !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mustang-header-divider {
+    display: none !important;
+  }
+
+  .mustang-header-context {
+    flex-basis: 100% !important;
+    font-size: 0.68rem !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  .mustang-top-auth-wrap {
+    width: 100% !important;
+    align-items: stretch !important;
+  }
+
+  .btn-top-google-trigger {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 10px 14px !important;
+  }
+
+  .auth-status-pill {
+    position: static !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    text-align: center !important;
+    border-radius: 12px !important;
+    padding: 7px 12px !important;
+    line-height: 1.35 !important;
+    max-width: 100% !important;
+  }
+
+  /* 2. Hero Typography & SLA Donut Card Fit */
+  .mustang-headline {
+    font-size: clamp(1.55rem, 6.2vw, 2.35rem) !important;
+    line-height: 1.18 !important;
+    word-break: break-word !important;
+  }
+
+  .municipal-chart-card,
+  .telemetry-glass-card {
+    padding: 14px 12px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .echarts-pill-legend-row,
+  .mustang-donut-legend {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* 3. Field Teams Cards: High-Contrast 1-Column Vertical Stack */
+  .showcase-section-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  .municipal-cards-strip {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .municipal-team-card {
+    background: rgba(15, 23, 42, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  }
+
+  .team-card-media {
+    height: 140px !important;
+  }
+
+  .team-card-body {
+    padding: 12px 14px !important;
+  }
+
+  .team-card-title {
+    color: #f8fafc !important;
+    font-size: 0.96rem !important;
+  }
+
+  .team-card-quote {
+    color: #cbd5e1 !important;
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* 4. Nagara OS Assistant Mobile Drawer & FAB */
+  #civic-chat-toggle-btn,
+  .ai-assistant-fab-btn {
+    bottom: 14px !important;
+    right: 14px !important;
+    padding: 10px 14px !important;
+    z-index: 2147483001 !important;
+  }
+
+  #civic-chat-panel,
+  #civic-chat-window,
+  .civic-chat-drawer,
+  #civic-chat-panel[data-chat-open="true"] {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: auto !important;
+    max-height: 78dvh !important;
+    bottom: 12px !important;
+    right: 12px !important;
+  }
+
+  #civic-chat-input {
+    font-size: 16px !important;
+  }
+
+  /* 5. Responsive Mobile Modal Sheets & Portals */
+  .modal-overlay {
+    padding: 10px !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-overlay .modal-card,
+  #detail-modal .modal-card,
+  #user-profile-modal .modal-card,
+  #receipt-modal .modal-card {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+  }
+
+  .citizen-map-container,
+  #citizen-map,
+  #citizen-pin-map,
+  .leaflet-container {
+    max-width: 100% !important;
+  }
+
+  .table-responsive,
+  .rev-table-wrap,
+  .mh-table-wrap,
+  .vol-table-wrap,
+  table {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .mustang-brand-title {
+    font-size: 0.98rem !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  .mustang-headline {
+    font-size: clamp(1.45rem, 6.2vw, 2.05rem) !important;
+  }
+
+  .citizen-glass-title,
+  .volunteer-glass-title,
+  .reviewer-glass-title {
+    font-size: 0.85rem !important;
+    white-space: nowrap !important;
+  }
+}
