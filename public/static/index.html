@@ -443,6 +443,17 @@
                 </button>
               </div>
             </div>
+
+            <!-- Home Humanity + Mobile & Laptop Unity Visual Card (Home Only) -->
+            <div class="home-humanity-visual-card">
+              <img src="/static/assets/humanity-digital-unity.svg"
+                alt="Diverse hands and citizens connected through mobile phones and command laptops serving their community"
+                class="home-humanity-img" />
+              <div class="home-humanity-quote-wrap">
+                <span class="home-humanity-tag">HUMANITY FOR ALL • DIGITAL CIVIC UNITY</span>
+                <p class="home-humanity-quote">"Technology in every hand—from mobile phones on the street to laptops at command—uniting humanity to care for every neighbor and every ward."</p>
+              </div>
+            </div>
           </div>
 
           <!-- Public Track Report Widget (Pass 2) -->
@@ -668,121 +679,6 @@
             </div>
           </div>
 
-          <!-- Active Municipal Workforce & Report Progress Card (with Rounded-Segment SVG Donut) -->
-          <div class="card citizen-workforce-card" id="citizen-workforce-card">
-            <div class="citizen-workforce-header">
-              <div>
-                <div class="citizen-section-badge">MUNICIPAL OPERATIONS &bull; LIVE TELEMETRY</div>
-                <h3 class="citizen-workforce-title">Active Municipal Workforce &amp; Report Progress</h3>
-                <p class="citizen-workforce-desc">Real-time status of dedicated field response crews and active neighborhood grievances across Atmakur.</p>
-              </div>
-              <div class="citizen-workforce-status-badge">
-                <span class="live-dot-pulse"></span>
-                <span>Field Operations Online</span>
-              </div>
-            </div>
-
-            <div class="citizen-workforce-grid">
-              <!-- Left Column: Active Field Crews Working Today -->
-              <div class="citizen-crews-column">
-                <h4 class="citizen-column-heading">Active Field Crews Working Today</h4>
-                <div class="citizen-crew-cards">
-                  <!-- Crew 1: Road Restoration Crew -->
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box road-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 19L8 5m8 14l4-14M11 9h2m-2 4h2m-2 4h2"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Road Restoration Crew (Unit 01)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active on Site</span>
-                      </div>
-                      <div class="citizen-crew-task">Rapid Pothole Filling &amp; Surface Patching</div>
-                      <div class="citizen-crew-meta">Scope: Wards 01–16 &bull; 4 Rapid-Response Units Deployed</div>
-                    </div>
-                  </div>
-
-                  <!-- Crew 2: Dawn Sanitation Guardians -->
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box sanitation-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Dawn Sanitation Guardians (Unit 02)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active on Duty</span>
-                      </div>
-                      <div class="citizen-crew-task">Street Sanitation, Sweeping &amp; Drain Clearance</div>
-                      <div class="citizen-crew-meta">Scope: Commercial Corridors &bull; 6 Teams Operating</div>
-                    </div>
-                  </div>
-
-                  <!-- Crew 3: Solid Waste Clearance Unit -->
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box waste-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6m4-6v6"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Solid Waste Clearance Unit (Unit 03)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active in Transit</span>
-                      </div>
-                      <div class="citizen-crew-task">Grievance Bin Evacuation &amp; Overflow Mitigation</div>
-                      <div class="citizen-crew-meta">Scope: Wards 17–32 &bull; 3 Compactor Trucks in Motion</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Right Column: Rounded-Segment SVG Donut Chart -->
-              <div class="citizen-donut-column">
-                <h4 class="citizen-column-heading">Citizen Grievance Resolution Telemetry</h4>
-                <div class="citizen-donut-box">
-                  <div class="citizen-donut-chart-wrap">
-                    <svg class="citizen-donut-svg" viewBox="0 0 220 220">
-                      <!-- Background Track -->
-                      <circle class="citizen-donut-bg" cx="110" cy="110" r="80" fill="none" stroke="rgba(255, 255, 255, 0.12)" stroke-width="20"/>
-                      <!-- Resolved Segment (Emerald #10B981) -->
-                      <circle id="citizen-donut-seg-resolved" class="citizen-donut-slice slice-resolved" cx="110" cy="110" r="80"
-                        fill="none" stroke="#10B981" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 502.65" stroke-dashoffset="0"/>
-                      <!-- In Process Segment (Royal Sapphire #3B82F6) -->
-                      <circle id="citizen-donut-seg-process" class="citizen-donut-slice slice-process" cx="110" cy="110" r="80"
-                        fill="none" stroke="#3B82F6" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 502.65" stroke-dashoffset="0"/>
-                      <!-- Pending Review Segment (Warm Gold #F59E0B) -->
-                      <circle id="citizen-donut-seg-pending" class="citizen-donut-slice slice-pending" cx="110" cy="110" r="80"
-                        fill="none" stroke="#F59E0B" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 502.65" stroke-dashoffset="0"/>
-                    </svg>
-                    <!-- Donut Center Readout -->
-                    <div class="citizen-donut-center" id="citizen-donut-center-box">
-                      <span class="citizen-donut-count" id="citizen-donut-count">184</span>
-                      <span class="citizen-donut-label" id="citizen-donut-label">TOTAL REPORTS</span>
-                      <span class="citizen-donut-sla" id="citizen-donut-sla">94.2% Resolution</span>
-                    </div>
-                  </div>
-
-                  <!-- Clean Horizontal Rounded-Pill Legend -->
-                  <div class="citizen-donut-legend">
-                    <div class="citizen-legend-pill pill-resolved" id="citizen-pill-resolved">
-                      <span class="legend-dot dot-resolved"></span>
-                      <span class="legend-label">Resolved</span>
-                      <span class="legend-count" id="citizen-legend-resolved-count">142 (77.2%)</span>
-                    </div>
-                    <div class="citizen-legend-pill pill-process" id="citizen-pill-process">
-                      <span class="legend-dot dot-process"></span>
-                      <span class="legend-label">In Process / Assigned</span>
-                      <span class="legend-count" id="citizen-legend-process-count">28 (15.2%)</span>
-                    </div>
-                    <div class="citizen-legend-pill pill-pending" id="citizen-pill-pending">
-                      <span class="legend-dot dot-pending"></span>
-                      <span class="legend-label">Pending Review</span>
-                      <span class="legend-count" id="citizen-legend-pending-count">14 (7.6%)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <!-- Citizen Live Camera / GPS Report Submission Card -->
           <div class="card citizen-submit-card citizen-report-form-card" id="citizen-submit-section" data-legacy-id="citizen-report-form-card">
             <div class="citizen-form-header">
@@ -959,6 +855,70 @@
 
             <div id="citizen-reports-timeline-container" class="citizen-reports-container">
               <div class="loading-state-box">Loading your reports and live resolution timeline...</div>
+            </div>
+          </div>
+
+          <!-- Active Municipal Workforce & Field Crews (No Duplicate Donut Chart on Citizen Page) -->
+          <div class="card citizen-workforce-card" id="citizen-workforce-card">
+            <div class="citizen-workforce-header">
+              <div>
+                <div class="citizen-section-badge">MUNICIPAL OPERATIONS &bull; FIELD TEAMS</div>
+                <h3 class="citizen-workforce-title">Active Municipal Workforce</h3>
+                <p class="citizen-workforce-desc">Dedicated field response crews serving neighborhoods across Atmakur.</p>
+              </div>
+              <div class="citizen-workforce-status-badge">
+                <span class="live-dot-pulse"></span>
+                <span>Field Operations Online</span>
+              </div>
+            </div>
+
+            <div class="citizen-workforce-grid">
+              <div class="citizen-crews-column">
+                <h4 class="citizen-column-heading">Active Field Crews Working Today</h4>
+                <div class="citizen-crew-cards">
+                  <div class="citizen-crew-item crew-unit-card">
+                    <div class="citizen-crew-icon-box road-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 19L8 5m8 14l4-14M11 9h2m-2 4h2m-2 4h2"/></svg>
+                    </div>
+                    <div class="citizen-crew-details">
+                      <div class="citizen-crew-name-row">
+                        <span class="citizen-crew-name">Road Restoration Crew (Unit 01)</span>
+                        <span class="citizen-crew-status-pill pill-active">Active on Site</span>
+                      </div>
+                      <div class="citizen-crew-task">Rapid Pothole Filling &amp; Surface Patching</div>
+                      <div class="citizen-crew-meta">Scope: Wards 01–16 &bull; 4 Rapid-Response Units Deployed</div>
+                    </div>
+                  </div>
+
+                  <div class="citizen-crew-item crew-unit-card">
+                    <div class="citizen-crew-icon-box sanitation-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="citizen-crew-details">
+                      <div class="citizen-crew-name-row">
+                        <span class="citizen-crew-name">Dawn Sanitation Guardians (Unit 02)</span>
+                        <span class="citizen-crew-status-pill pill-active">Active on Duty</span>
+                      </div>
+                      <div class="citizen-crew-task">Street Sanitation, Sweeping &amp; Drain Clearance</div>
+                      <div class="citizen-crew-meta">Scope: Commercial Corridors &bull; 6 Teams Operating</div>
+                    </div>
+                  </div>
+
+                  <div class="citizen-crew-item crew-unit-card">
+                    <div class="citizen-crew-icon-box waste-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6m4-6v6"/></svg>
+                    </div>
+                    <div class="citizen-crew-details">
+                      <div class="citizen-crew-name-row">
+                        <span class="citizen-crew-name">Solid Waste Clearance Unit (Unit 03)</span>
+                        <span class="citizen-crew-status-pill pill-active">Active in Transit</span>
+                      </div>
+                      <div class="citizen-crew-task">Grievance Bin Evacuation &amp; Overflow Mitigation</div>
+                      <div class="citizen-crew-meta">Scope: Wards 17–32 &bull; 3 Compactor Trucks in Motion</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -4986,96 +4946,109 @@
         </div>
       </header>
 
-      <!-- Open Full-Bleed Cockpit Architecture -->
+      <!-- Open Full-Bleed Cockpit Architecture (Home / Landing Gateway Only) -->
       <div class="mustang-cockpit-split auth-gateway-grid mustang-split-grid">
-        <!-- Hero & Donut Left Cluster (max-width: 760px, open right side to reveal background photo) -->
-        <div class="mustang-telemetry-col gateway-telemetry-col">
-          <!-- Eyebrow & Display Headline -->
-          <div class="mustang-hero-header">
-            <span class="mustang-eyebrow">ATMAKUR MUNICIPALITY • 32 WARDS &amp; 20 GRAM PANCHAYATS</span>
-            <h1 class="mustang-headline">Precision Civic Command. Verified Resolution Across Every Ward.</h1>
-            <!-- Editorial Humanity & Partnership Quote -->
-            <div class="humanity-partnership-callout mustang-motivation-strip">
-              <p class="humanity-quote-text motivation-text">"You lead with awareness; we respond with heart—transforming our city together."</p>
+        <div class="mustang-hero-grid">
+          <!-- Hero & Donut Left Cluster -->
+          <div class="mustang-telemetry-col gateway-telemetry-col">
+            <!-- Eyebrow & Display Headline -->
+            <div class="mustang-hero-header">
+              <span class="mustang-eyebrow">ATMAKUR MUNICIPALITY • 32 WARDS &amp; 20 GRAM PANCHAYATS</span>
+              <h1 class="mustang-headline">Precision Civic Command. Verified Resolution Across Every Ward.</h1>
+              <!-- Editorial Humanity & Partnership Quote -->
+              <div class="humanity-partnership-callout mustang-motivation-strip">
+                <p class="humanity-quote-text motivation-text">"Technology in every hand—from mobile phones on the street to laptops at command—uniting humanity to care for every neighbor and every ward."</p>
+              </div>
+            </div>
+
+            <!-- Executive Municipal Resolution Unified Donut Chart Stage (Home Only) -->
+            <div class="municipal-telemetry-stage mustang-telemetry-stage">
+              <div class="municipal-chart-card telemetry-glass-card">
+                <!-- Donut Chart Top Area -->
+                <div class="mustang-donut-ring-wrap municipal-donut-wrap echarts-donut-wrap">
+                  <svg class="mustang-donut-svg municipal-donut-svg echarts-donut-svg" viewBox="0 0 210 210" width="210" height="210">
+                    <defs>
+                      <linearGradient id="donutEmeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#3B82F6"/>
+                        <stop offset="50%" stop-color="#10B981"/>
+                        <stop offset="100%" stop-color="#059669"/>
+                      </linearGradient>
+                      <linearGradient id="donutAmberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F59E0B"/>
+                        <stop offset="50%" stop-color="#D97706"/>
+                      </linearGradient>
+                      <linearGradient id="donutCrimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F43F5E"/>
+                        <stop offset="100%" stop-color="#DC2626"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Native Rotated Donut Group Locked at Center (105, 105) -->
+                    <g transform="rotate(-90 105 105)">
+                      <!-- Base Track Circle (Radius 82, Circumference ~515.22) -->
+                      <circle cx="105" cy="105" r="82" class="donut-track" stroke-linecap="round"/>
+                      <!-- Segment 1: Resolved (Emerald-Royal) -->
+                      <circle cx="105" cy="105" r="82" class="donut-seg seg-resolved" id="donut-seg-resolved"
+                        stroke="url(#donutEmeraldGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
+                        stroke-linecap="round"/>
+                      <!-- Segment 2: In Process (Warm Gold) -->
+                      <circle cx="105" cy="105" r="82" class="donut-seg seg-process" id="donut-seg-process"
+                        stroke="url(#donutAmberGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
+                        stroke-linecap="round"/>
+                      <!-- Segment 3: Pending Review (Coral Crimson) -->
+                      <circle cx="105" cy="105" r="82" class="donut-seg seg-pending" id="donut-seg-pending"
+                        stroke="url(#donutCrimsonGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
+                        stroke-linecap="round"/>
+                    </g>
+                  </svg>
+
+                  <!-- Center Hole Readout Badge -->
+                  <div class="mustang-donut-hole donut-center-readout" id="mustang-donut-center">
+                    <span class="donut-center-total" id="donut-total-count">184</span>
+                    <span class="donut-center-label" id="donut-center-label">TOTAL REPORTS</span>
+                    <span class="donut-center-sla" id="donut-sla-rate">94.2% SLA</span>
+                  </div>
+                </div>
+
+                <!-- Clean Bottom Pill Legend (Single Horizontal Row Directly Below Donut) -->
+                <div class="echarts-pill-legend-row municipal-telemetry-strip mustang-donut-legend" id="mustang-telemetry-strip">
+                  <div class="legend-pill pill-resolved" id="pill-resolved" title="Hover to inspect Resolved breakdown">
+                    <span class="pill-dot dot-emerald"></span>
+                    <span class="pill-label">Resolved</span>
+                    <span class="pill-sep">·</span>
+                    <span class="pill-metric"><span id="gauge-solved-count">142</span> (<span id="gauge-solved-pct">77.2%</span>)</span>
+                  </div>
+                  <div class="legend-pill pill-process" id="pill-process" title="Hover to inspect In Process breakdown">
+                    <span class="pill-dot dot-amber"></span>
+                    <span class="pill-label">In Process</span>
+                    <span class="pill-sep">·</span>
+                    <span class="pill-metric"><span id="gauge-process-count">28</span> (<span id="gauge-process-pct">15.2%</span>)</span>
+                  </div>
+                  <div class="legend-pill pill-pending" id="pill-pending" title="Hover to inspect Pending Review breakdown">
+                    <span class="pill-dot dot-crimson"></span>
+                    <span class="pill-label">Pending</span>
+                    <span class="pill-sep">·</span>
+                    <span class="pill-metric"><span id="gauge-pending-count">14</span> (<span id="gauge-pending-pct">7.6%</span>)</span>
+                  </div>
+                  <div class="legend-pill pill-sla" id="pill-sla" title="SLA Compliance Rate">
+                    <span class="pill-dot dot-cyan"></span>
+                    <span class="pill-label">SLA</span>
+                    <span class="pill-sep">·</span>
+                    <span class="pill-metric" id="strip-sla">94.2%</span>
+                  </div>
+                  <span id="strip-total" style="display: none;" aria-hidden="true">TOTAL: 184</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Executive Municipal Resolution Unified Donut Chart Stage -->
-          <div class="municipal-telemetry-stage mustang-telemetry-stage">
-            <div class="municipal-chart-card telemetry-glass-card">
-              <!-- Donut Chart Top Area -->
-              <div class="mustang-donut-ring-wrap municipal-donut-wrap echarts-donut-wrap">
-                <svg class="mustang-donut-svg municipal-donut-svg echarts-donut-svg" viewBox="0 0 210 210" width="210" height="210">
-                  <defs>
-                    <linearGradient id="donutEmeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#3B82F6"/>
-                      <stop offset="50%" stop-color="#10B981"/>
-                      <stop offset="100%" stop-color="#059669"/>
-                    </linearGradient>
-                    <linearGradient id="donutAmberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#F59E0B"/>
-                      <stop offset="50%" stop-color="#D97706"/>
-                    </linearGradient>
-                    <linearGradient id="donutCrimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#F43F5E"/>
-                      <stop offset="100%" stop-color="#DC2626"/>
-                    </linearGradient>
-                  </defs>
-                  <!-- Native Rotated Donut Group Locked at Center (105, 105) -->
-                  <g transform="rotate(-90 105 105)">
-                    <!-- Base Track Circle (Radius 82, Circumference ~515.22) -->
-                    <circle cx="105" cy="105" r="82" class="donut-track" stroke-linecap="round"/>
-                    <!-- Segment 1: Resolved (Emerald-Royal) -->
-                    <circle cx="105" cy="105" r="82" class="donut-seg seg-resolved" id="donut-seg-resolved"
-                      stroke="url(#donutEmeraldGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
-                      stroke-linecap="round"/>
-                    <!-- Segment 2: In Process (Warm Gold) -->
-                    <circle cx="105" cy="105" r="82" class="donut-seg seg-process" id="donut-seg-process"
-                      stroke="url(#donutAmberGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
-                      stroke-linecap="round"/>
-                    <!-- Segment 3: Pending Review (Coral Crimson) -->
-                    <circle cx="105" cy="105" r="82" class="donut-seg seg-pending" id="donut-seg-pending"
-                      stroke="url(#donutCrimsonGrad)" stroke-dasharray="0 515.22" stroke-dashoffset="0"
-                      stroke-linecap="round"/>
-                  </g>
-                </svg>
-
-                <!-- Center Hole Readout Badge -->
-                <div class="mustang-donut-hole donut-center-readout" id="mustang-donut-center">
-                  <span class="donut-center-total" id="donut-total-count">184</span>
-                  <span class="donut-center-label" id="donut-center-label">TOTAL REPORTS</span>
-                  <span class="donut-center-sla" id="donut-sla-rate">94.2% SLA</span>
-                </div>
-              </div>
-
-              <!-- Clean Bottom Pill Legend (Single Horizontal Row Directly Below Donut) -->
-              <div class="echarts-pill-legend-row municipal-telemetry-strip mustang-donut-legend" id="mustang-telemetry-strip">
-                <div class="legend-pill pill-resolved" id="pill-resolved" title="Hover to inspect Resolved breakdown">
-                  <span class="pill-dot dot-emerald"></span>
-                  <span class="pill-label">Resolved</span>
-                  <span class="pill-sep">·</span>
-                  <span class="pill-metric"><span id="gauge-solved-count">142</span> (<span id="gauge-solved-pct">77.2%</span>)</span>
-                </div>
-                <div class="legend-pill pill-process" id="pill-process" title="Hover to inspect In Process breakdown">
-                  <span class="pill-dot dot-amber"></span>
-                  <span class="pill-label">In Process</span>
-                  <span class="pill-sep">·</span>
-                  <span class="pill-metric"><span id="gauge-process-count">28</span> (<span id="gauge-process-pct">15.2%</span>)</span>
-                </div>
-                <div class="legend-pill pill-pending" id="pill-pending" title="Hover to inspect Pending Review breakdown">
-                  <span class="pill-dot dot-crimson"></span>
-                  <span class="pill-label">Pending</span>
-                  <span class="pill-sep">·</span>
-                  <span class="pill-metric"><span id="gauge-pending-count">14</span> (<span id="gauge-pending-pct">7.6%</span>)</span>
-                </div>
-                <div class="legend-pill pill-sla" id="pill-sla" title="SLA Compliance Rate">
-                  <span class="pill-dot dot-cyan"></span>
-                  <span class="pill-label">SLA</span>
-                  <span class="pill-sep">·</span>
-                  <span class="pill-metric" id="strip-sla">94.2%</span>
-                </div>
-                <span id="strip-total" style="display: none;" aria-hidden="true">TOTAL: 184</span>
-              </div>
+          <!-- Home Page Right Visual Column: Humanity + Mobile & Laptop Unity Card -->
+          <div class="home-humanity-visual-card mustang-humanity-card">
+            <img src="/static/assets/humanity-digital-unity.svg"
+              alt="Diverse hands and citizens connected with a mobile phone and laptop serving their community together"
+              class="home-humanity-img" />
+            <div class="home-humanity-quote-wrap">
+              <span class="home-humanity-tag">HUMANITY FOR ALL • COMMUNITY CARE</span>
+              <p class="home-humanity-quote">"Technology in every hand—from mobile phones on the street to laptops at command—uniting humanity to care for every neighbor and every ward."</p>
             </div>
           </div>
         </div>
@@ -6181,7 +6154,7 @@
   </div>
 
   <!-- =============================================================
-       CIVIC TECH MOBILE STICKY BOTTOM BAR (<= 768px)
+       CIVIC TECH MOBILE STICKY BOTTOM BAR (<= 768px) — 4 EVEN TABS
        ============================================================= -->
   <nav id="mobile-bottom-nav" class="mobile-bottom-bar" aria-label="Mobile Navigation">
     <button type="button" class="mobile-nav-btn active" data-target="home-view" id="mobile-nav-home">
@@ -6196,10 +6169,6 @@
       title="Report Issue">
       <span class="mobile-fab-circle">📝</span>
       <span class="mobile-nav-label">Report</span>
-    </button>
-    <button type="button" class="mobile-nav-btn" data-target="reports-view" id="mobile-nav-reports">
-      <span class="mobile-nav-icon">📋</span>
-      <span class="mobile-nav-label">Reports</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-target="profile-view" id="mobile-nav-profile">
       <span class="mobile-nav-icon">👤</span>

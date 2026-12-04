@@ -31,10 +31,15 @@ var reviewerSearchTerm = "";
 var reviewerActiveQueue = "queue_a";
 var reviewerLivePollTimer = null;
 var isMandatoryProfileOnboarding = false;
+let currentUserProfileCache = null;
+let pendingProfileAvatarUrl = null;
+let selectedProfileAvatarUrl = null;
 if (typeof window !== "undefined") {
   window.reviewerCachedReports = reviewerCachedReports;
   window.reviewerActiveTab = reviewerActiveTab;
   window.isMandatoryProfileOnboarding = false;
+  window.currentUserProfileCache = null;
+  window.selectedProfileAvatarUrl = null;
   window.openUserProfileModal = async function (showGateBanner = false, mandatory = false) {
     if (typeof window.__openUserProfileModalImpl === "function") {
       return await window.__openUserProfileModalImpl(showGateBanner, mandatory);
@@ -1220,11 +1225,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Mobile Bottom Navigation Click Handling
+  // Mobile Bottom Navigation Click Handling (4-Column Home | Map | Report | Profile)
   const mobileNavBtns = document.querySelectorAll(".mobile-nav-btn");
   mobileNavBtns.forEach(btn => {
     btn.addEventListener("click", () => {
+      mobileNavBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       const targetView = btn.getAttribute("data-target");
+      const inCitizenMode = document.body && document.body.classList.contains("citizen-mode");
+      if (btn.id === "mobile-nav-profile" || targetView === "profile-view") {
+        if (typeof window.openUserProfileModal === "function") {
+          window.openUserProfileModal(false, false);
+          return;
+        }
+      }
+      if (inCitizenMode) {
+        if (btn.id === "mobile-nav-home" || targetView === "home-view") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (btn.id === "mobile-nav-map" || targetView === "map-view") {
+          if (typeof window.openCitizenMapFallback === "function") {
+            window.openCitizenMapFallback();
+          }
+          return;
+        }
+        if (btn.id === "mobile-nav-report" || targetView === "wizard-view") {
+          if (typeof window.scrollToCitizenSection === "function") {
+            window.scrollToCitizenSection("citizen-submit-section");
+          }
+          return;
+        }
+      }
       if (targetView === "municipal-head-view") {
         if (state.user && (getCanonicalRole(state.user.role) === "MUNICIPAL_HEAD" || state.user.email === "sohelpersonal319@gmail.com")) {
           switchView("municipal-head-view");
@@ -14891,9 +14923,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // =============================================================
   // MODULE: UNIVERSAL DATABASE-PERSISTED USER PROFILE & DEMO GATEWAY SYSTEM
   // =============================================================
-  let currentUserProfileCache = null;
-  let pendingProfileAvatarUrl = null;
-  let selectedProfileAvatarUrl = null;
 
   const PRESET_AVATAR_SPECS = {
     citizen: { bg1: "#0284C7", bg2: "#10B981", ring: "#38BDF8", label: "CITIZEN", glyph: "🤖" },

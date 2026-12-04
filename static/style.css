@@ -1486,19 +1486,21 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  width: 100%;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
   background: var(--bg-card);
   border-top: 1px solid var(--border-color);
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.16);
   display: none;
-  justify-content: space-around;
+  grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  z-index: 1000;
+  z-index: 960;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
 }
 
 .mobile-nav-btn {
-  flex: 1;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1510,10 +1512,11 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   transition: all var(--ease-micro);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 4px;
+  padding: 4px 2px;
   min-height: 44px;
+  box-sizing: border-box;
 }
 
 .mobile-nav-btn:hover,
@@ -1528,21 +1531,21 @@ body {
 
 .mobile-nav-btn.mobile-nav-fab {
   position: relative;
-  top: -12px;
+  top: -6px;
 }
 
 .mobile-fab-circle {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--accent-blue);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   box-shadow: 0 4px 10px rgba(2, 132, 199, 0.4);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
   transition: transform var(--ease-micro);
 }
 
@@ -5342,13 +5345,15 @@ body.mh-glassy-active #municipal-head-view {
 #main-app-container.auth-locked,
 body.auth-locked #app-container,
 body.auth-locked .demo-safeguard-banner,
-body.auth-locked .mobile-nav-bar {
+body.auth-locked .mobile-nav-bar,
+body.auth-locked #mobile-bottom-nav,
+body.auth-locked .mobile-bottom-bar {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-/* Full-viewport StrataCivic Universal Login Page when unauthenticated */
+/* Full-viewport Nagara OS Landing Page when unauthenticated (Clean Slate + Humanity Card) */
 #staff-auth-modal.unauthenticated,
 body.auth-locked #staff-auth-modal {
   position: fixed !important;
@@ -5356,7 +5361,9 @@ body.auth-locked #staff-auth-modal {
   width: 100vw !important;
   height: 100vh !important;
   min-height: 100vh !important;
-  background: linear-gradient(135deg, rgba(10, 15, 28, 0.24) 0%, rgba(15, 23, 42, 0.16) 50%, rgba(10, 15, 28, 0.28) 100%), url('/static/assets/unity_hands_bg.jpg') center center / cover no-repeat fixed !important;
+  background: radial-gradient(circle at 18% 12%, rgba(20, 184, 166, 0.14) 0%, transparent 46%),
+              radial-gradient(circle at 82% 76%, rgba(245, 158, 11, 0.12) 0%, transparent 48%),
+              linear-gradient(155deg, #0b1120 0%, #0f172a 55%, #0b1120 100%) !important;
   z-index: 9999 !important;
   display: flex !important;
   align-items: stretch !important;
@@ -5584,6 +5591,88 @@ body:not(.auth-locked) .app-shell {
   flex-direction: column;
   gap: 16px;
   flex: 1;
+}
+
+.mustang-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.home-humanity-visual-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.92) 0%, rgba(11, 17, 32, 0.96) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+  box-sizing: border-box;
+  overflow: hidden;
+  gap: 14px;
+}
+
+.home-hero-container .home-humanity-visual-card {
+  margin-top: 22px;
+}
+
+.home-humanity-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 184, 166, 0.24);
+  background: #0b1120;
+  object-fit: cover;
+}
+
+.home-humanity-quote-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-left: 3.5px solid #F59E0B;
+  background: rgba(15, 23, 42, 0.65);
+  border-radius: 0 10px 10px 0;
+}
+
+.home-humanity-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #FBBF24;
+}
+
+.home-humanity-quote {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.5;
+  color: #F1F5F9;
+}
+
+/* Hide Home-only Humanity card when inside logged-in role portals */
+html.citizen-mode .home-humanity-visual-card,
+body.citizen-mode .home-humanity-visual-card,
+html.volunteer-mode .home-humanity-visual-card,
+body.volunteer-mode .home-humanity-visual-card,
+html.reviewer-mode .home-humanity-visual-card,
+body.reviewer-mode .home-humanity-visual-card,
+html.head-mode .home-humanity-visual-card,
+body.head-mode .home-humanity-visual-card {
+  display: none !important;
+}
+
+@media (max-width: 960px) {
+  .mustang-hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
 }
 
 /* Left Hero & Donut Cluster (max-width: 760px, open right side to reveal background photo) */
@@ -6607,29 +6696,30 @@ body.citizen-mode #civic-chat-panel[aria-hidden="false"] {
   #civic-chat-widget,
   #ai-assistant-fab,
   .ai-assistant-fab {
-    bottom: 20px !important;
-    right: 20px !important;
-    z-index: 2147483000 !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+    z-index: 900 !important;
   }
   #civic-chat-toggle-btn,
   .ai-assistant-fab-btn {
-    bottom: 20px !important;
-    right: 20px !important;
-    z-index: 2147483001 !important;
-    padding: 10px 18px !important;
-    gap: 8px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+    z-index: 900 !important;
+    padding: 9px 14px !important;
+    font-size: 0.84rem !important;
+    gap: 6px !important;
   }
   .ai-pill-label,
   #civic-chat-btn-label {
-    font-size: 14px !important;
+    font-size: 0.84rem !important;
   }
   #civic-chat-panel,
   #civic-chat-window,
   .civic-chat-drawer {
-    bottom: 78px !important;
-    right: 16px !important;
-    width: calc(100vw - 32px) !important;
-    max-height: calc(100vh - 98px) !important;
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 150px) !important;
     z-index: 2147483000 !important;
   }
 }
@@ -7954,11 +8044,11 @@ body.citizen-mode #civic-chat-panel[aria-hidden="false"] {
    EXECUTIVE CITIZEN DASHBOARD & ROLE ISOLATION STYLES (CITIZEN-MODE)
    ============================================================================= */
 
-/* 1. Full-Viewport Unity-Hands Background & Intermediate Container Transparency */
+/* 1. Clean Dark Slate Canvas & Container Transparency (No Distracting Photo Behind Forms) */
 html.citizen-mode,
 body.citizen-mode {
-  background: linear-gradient(135deg, rgba(10, 15, 28, 0.34) 0%, rgba(15, 23, 42, 0.24) 50%, rgba(10, 15, 28, 0.38) 100%),
-              url('/static/assets/unity_hands_bg.jpg') center center / cover no-repeat fixed !important;
+  background: radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+              linear-gradient(160deg, #0b1120 0%, #0f172a 100%) !important;
   color: #F8FAFC !important;
   min-height: 100vh !important;
 }
@@ -8398,17 +8488,19 @@ body.citizen-mode .citizen-workforce-status-badge {
 
 .citizen-workforce-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 32px;
-  margin-top: 24px;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 20px;
   align-items: stretch;
 }
 
-@media (max-width: 880px) {
-  .citizen-workforce-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
+/* Donut/Pie Chart belongs strictly to Home page; keep hidden in Citizen Portal */
+#citizen-view .citizen-donut-column,
+#citizen-view .citizen-donut-box,
+#citizen-view #citizen-telemetry-card,
+body.citizen-mode .citizen-donut-column,
+body.citizen-mode .citizen-donut-box {
+  display: none !important;
 }
 
 body.citizen-mode .citizen-column-heading {
@@ -9245,11 +9337,11 @@ html.citizen-mode body.citizen-mode #civic-chat-panel[data-chat-open="true"] {
    FIELD VOLUNTEER WORKSPACE & ROLE ISOLATION STYLES (VOLUNTEER-MODE)
    ============================================================================= */
 
-/* 1. Dedicated Civic Field Background Image & Container Transparency */
+/* 1. Clean High-Contrast Dark Slate Canvas for Field Volunteer Workspace */
 html.volunteer-mode,
 body.volunteer-mode {
-  background: linear-gradient(145deg, rgba(6, 15, 26, 0.62) 0%, rgba(10, 25, 41, 0.54) 50%, rgba(6, 18, 28, 0.66) 100%),
-              url('/static/assets/team_road_repair.jpg') center center / cover no-repeat fixed !important;
+  background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
+              linear-gradient(160deg, #0b1120 0%, #0f172a 100%) !important;
   color: #F8FAFC !important;
   min-height: 100vh !important;
 }
@@ -11711,13 +11803,55 @@ body.head-mode #municipal-head-view {
     line-height: 1.45 !important;
   }
 
-  /* 4. Nagara OS Assistant Mobile Drawer & FAB */
+  /* 4. 4-Column Bottom Navigation Bar + AI Assistant Pill Above It (Never Overlapping Profile) */
+  #citizen-mobile-dock,
+  html.citizen-mode #citizen-mobile-dock,
+  body.citizen-mode #citizen-mobile-dock {
+    display: none !important;
+  }
+
+  body.volunteer-mode #mobile-bottom-nav {
+    display: none !important;
+  }
+
+  #mobile-bottom-nav,
+  .mobile-bottom-bar {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    width: 100% !important;
+    height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-sizing: border-box !important;
+    z-index: 960 !important;
+  }
+
+  .mobile-nav-btn {
+    color: #94a3b8 !important;
+  }
+
+  .mobile-nav-btn.active {
+    color: #38bdf8 !important;
+  }
+
+  #civic-chat-widget,
+  #ai-assistant-fab,
+  .ai-assistant-fab {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+    z-index: 900 !important;
+  }
+
   #civic-chat-toggle-btn,
   .ai-assistant-fab-btn {
-    bottom: 14px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     right: 14px !important;
-    padding: 10px 14px !important;
-    z-index: 2147483001 !important;
+    padding: 9px 14px !important;
+    font-size: 0.84rem !important;
+    z-index: 900 !important;
   }
 
   #civic-chat-panel,
@@ -11727,13 +11861,38 @@ body.head-mode #municipal-head-view {
     width: calc(100vw - 24px) !important;
     max-width: calc(100vw - 24px) !important;
     height: auto !important;
-    max-height: 78dvh !important;
-    bottom: 12px !important;
+    max-height: calc(100dvh - 150px) !important;
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important;
     right: 12px !important;
+    z-index: 2147483000 !important;
   }
 
   #civic-chat-input {
     font-size: 16px !important;
+  }
+
+  /* 4B. Full-Width Citizen Forms & Bottom Clearance Above Nav + AI Pill */
+  #citizen-view,
+  #citizen-view .content-body {
+    padding-bottom: 140px !important;
+  }
+
+  #citizen-view input,
+  #citizen-view select,
+  #citizen-view textarea,
+  #citizen-category-select,
+  #citizen-gps-badge,
+  #citizen-btn-live-cam,
+  #citizen-btn-choose-file,
+  #citizen-btn-submit-report {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important;
+  }
+
+  #citizen-view .citizen-form-submit-row {
+    width: 100% !important;
   }
 
   /* 5. Responsive Mobile Modal Sheets, Profile Flex Scroll & Sticky Save Footer */
