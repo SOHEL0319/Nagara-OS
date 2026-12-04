@@ -635,7 +635,8 @@ class DatabaseManager:
                 p_dob = (row_dict.get("date_of_birth") or "").strip()
                 p_avatar = (row_dict.get("avatar_url") or "").strip()
                 p_digits = re.sub(r"\D", "", p_phone)
-                is_comp = bool(len(p_name) >= 2 and len(p_digits) >= 10 and p_dob and p_avatar)
+                valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+                is_comp = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
                 return {
                     "email": row_dict["user_email"],
                     "full_name": p_name,
@@ -650,6 +651,47 @@ class DatabaseManager:
                     "created_at": row_dict["created_at"],
                     "updated_at": row_dict["updated_at"]
                 }
+
+        # Check live Cloud Firestore mirror if SQLite ephemeral storage missed on serverless cold start
+        try:
+            from core.firestore_db import FirestoreRepository
+            fs_repo = FirestoreRepository.get_instance()
+            if fs_repo.is_live:
+                fs_prof = fs_repo.get_user_profile(clean_email)
+                if fs_prof:
+                    p_name = (fs_prof.get("full_name") or "").strip()
+                    p_phone = (fs_prof.get("phone") or "").strip()
+                    p_dob = (fs_prof.get("date_of_birth") or fs_prof.get("dob") or "").strip()
+                    p_avatar = (fs_prof.get("avatar_url") or "").strip()
+                    p_digits = re.sub(r"\D", "", p_phone)
+                    valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+                    is_comp = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
+                    if is_comp:
+                        self.upsert_user_profile(
+                            email=clean_email,
+                            full_name=p_name,
+                            phone=p_phone,
+                            date_of_birth=p_dob,
+                            avatar_url=p_avatar,
+                            role=fs_prof.get("role") or default_role,
+                            phone_verified=bool(fs_prof.get("phone_verified")),
+                        )
+                    return {
+                        "email": clean_email,
+                        "full_name": p_name or default_name,
+                        "phone": p_phone,
+                        "date_of_birth": p_dob,
+                        "dob": p_dob,
+                        "avatar_url": p_avatar,
+                        "role": fs_prof.get("role") or default_role,
+                        "phone_verified": bool(fs_prof.get("phone_verified")),
+                        "is_complete": is_comp,
+                        "is_profile_complete": is_comp,
+                        "created_at": fs_prof.get("created_at") or now_iso,
+                        "updated_at": fs_prof.get("updated_at") or now_iso
+                    }
+        except Exception:
+            pass
 
         # Check PersonnelStore for registered name/phone/role
         name = default_name
@@ -769,6 +811,29 @@ class DatabaseManager:
                 except Exception:
                     pass
                 raise
+
+        # Best-effort non-blocking mirror to Cloud Firestore when live credentials exist
+        try:
+            from core.firestore_db import FirestoreRepository
+            fs_repo = FirestoreRepository.get_instance()
+            if fs_repo.is_live:
+                p_digits = re.sub(r"\D", "", clean_phone)
+                valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+                fs_repo.upsert_user_profile({
+                    "email": clean_email,
+                    "full_name": clean_name,
+                    "phone": clean_phone,
+                    "date_of_birth": clean_dob,
+                    "dob": clean_dob,
+                    "avatar_url": final_avatar,
+                    "role": final_role,
+                    "phone_verified": bool(final_phone_verified),
+                    "is_complete": bool(len(clean_name) >= 2 and valid_phone_len and clean_dob and final_avatar),
+                    "created_at": created_at,
+                    "updated_at": now_iso,
+                })
+        except Exception:
+            pass
 
         # Sync full_name and phone into PersonnelStore if matching staff/volunteer record exists
         try:

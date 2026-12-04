@@ -18,6 +18,7 @@ logger = logging.getLogger("civicfix.firestore")
 COLLECTION_REPORTS = "reports"
 COLLECTION_FEEDBACK = "user_feedback"
 COLLECTION_METADATA = "metadata"
+COLLECTION_PROFILES = "user_profiles"
 
 
 class FirestoreRepository:
@@ -29,6 +30,7 @@ class FirestoreRepository:
         self._mock_data: Dict[str, Dict[str, Any]] = {
             COLLECTION_REPORTS: {},
             COLLECTION_FEEDBACK: {},
+            COLLECTION_PROFILES: {},
             COLLECTION_METADATA: {"analytics": {"total_reports": 0, "potholes": 0, "garbage_overflow": 0}}
         }
 
@@ -239,4 +241,47 @@ class FirestoreRepository:
         fid = f"fb_{len(self._mock_data[COLLECTION_FEEDBACK]) + 1}"
         self._mock_data[COLLECTION_FEEDBACK][fid] = clean_doc
         return fid
+
+    # --- User Profiles Repository Operations ---
+
+    @staticmethod
+    def _profile_doc_id(email: str) -> str:
+        clean = (email or "").strip().lower()
+        return clean.replace("/", "_").replace(" ", "_")
+
+    def get_user_profile(self, email: str) -> Optional[Dict[str, Any]]:
+        """Retrieves persisted user profile document keyed by lowercase email."""
+        clean_email = (email or "").strip().lower()
+        if not clean_email:
+            return None
+        doc_id = self._profile_doc_id(clean_email)
+        if self.is_live:
+            try:
+                snap = self._client.collection(COLLECTION_PROFILES).document(doc_id).get()
+                if snap.exists:
+                    data = snap.to_dict() or {}
+                    data.setdefault("email", clean_email)
+                    return data
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to read profile {clean_email}: {e}")
+            return None
+        return self._mock_data.get(COLLECTION_PROFILES, {}).get(clean_email)
+
+    def upsert_user_profile(self, profile_dict: Dict[str, Any]) -> bool:
+        """Persists user profile document keyed by lowercase email in Firestore (non-fatal if offline)."""
+        clean_email = (profile_dict.get("email") or "").strip().lower()
+        if not clean_email:
+            return False
+        doc = dict(profile_dict)
+        doc["email"] = clean_email
+        doc_id = self._profile_doc_id(clean_email)
+        if self.is_live:
+            try:
+                self._client.collection(COLLECTION_PROFILES).document(doc_id).set(doc, merge=True)
+                return True
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to mirror profile {clean_email}: {e}")
+                return False
+        self._mock_data.setdefault(COLLECTION_PROFILES, {})[clean_email] = doc
+        return True
 

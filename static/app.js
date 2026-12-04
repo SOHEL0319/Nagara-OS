@@ -4996,7 +4996,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         updateAuthStatus(`Step 3: Backend verified role=${userRole}, opening dashboard...`, "success");
         unlockAppAndRouteUser(
-          data.user || data,
+          data,
           data.token || data.access_token,
           data.role || data.user?.role,
           data.user?.email || data.email || authPayload.email
@@ -7621,6 +7621,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const uEmail = (actEmail || actUser?.email || actUser?.username || state.user?.email || "").trim().toLowerCase();
+    const serverProfile = (userData && typeof userData === "object" && userData.profile) ? userData.profile : null;
+    const serverIsComplete = (userData && typeof userData === "object" && typeof userData.is_complete === "boolean")
+      ? userData.is_complete
+      : undefined;
+    const prevCachedEmail = (currentUserProfileCache?.email || "").trim().toLowerCase();
+    if (uEmail && prevCachedEmail && uEmail !== prevCachedEmail) {
+      selectedProfileAvatarUrl = null;
+      pendingProfileAvatarUrl = null;
+      currentUserProfileCache = null;
+      if (typeof window !== "undefined") {
+        window.selectedProfileAvatarUrl = null;
+        window.currentUserProfileCache = null;
+      }
+    }
     let resolvedRole = (actRole || actUser?.role || "CITIZEN").toUpperCase();
 
     // Security hard-lock: ONLY sohelpersonal319@gmail.com can ever access municipal-head-view
@@ -7751,7 +7765,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     Promise.resolve().then(() => {
       if (typeof checkMandatoryProfileOnboarding === "function") {
-        checkMandatoryProfileOnboarding(state.user || actUser || { email: uEmail, role: resolvedRole }, actToken || state.token);
+        const baseUser = (state.user || actUser || {});
+        checkMandatoryProfileOnboarding(
+          {
+            ...baseUser,
+            email: uEmail,
+            role: resolvedRole,
+            ...(serverProfile ? { profile: serverProfile } : {}),
+            ...(typeof serverIsComplete === "boolean" ? { is_complete: serverIsComplete } : {})
+          },
+          actToken || state.token
+        );
       }
     });
 
@@ -7839,11 +7863,36 @@ document.addEventListener("DOMContentLoaded", () => {
     clearAllRoleModes();
     state.token = null;
     state.user = null;
+    selectedProfileAvatarUrl = null;
+    pendingProfileAvatarUrl = null;
+    currentUserProfileCache = null;
+    isMandatoryProfileOnboarding = false;
+    if (typeof window !== "undefined") {
+      window.selectedProfileAvatarUrl = null;
+      window.currentUserProfileCache = null;
+      window.isMandatoryProfileOnboarding = false;
+      window.currentUserEmail = "";
+    }
+    ["profile-full-name", "profile-phone", "profile-dob", "profile-email", "profile-selected-avatar-url"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    const pPrev = document.getElementById("profile-avatar-preview");
+    const pFall = document.getElementById("profile-avatar-fallback");
+    if (pPrev) {
+      pPrev.removeAttribute("src");
+      pPrev.dataset.hasCustomAvatar = "false";
+      pPrev.style.setProperty("display", "none", "important");
+    }
+    if (pFall) {
+      pFall.style.setProperty("display", "flex", "important");
+    }
     sessionStorage.removeItem("civicfix_token");
     sessionStorage.removeItem("civicfix_user");
     try {
       localStorage.removeItem("civicfix_token");
       localStorage.removeItem("civicfix_user");
+      localStorage.removeItem("civicfix_user_email");
     } catch (e) {}
     try {
       if (typeof firebase !== "undefined" && firebase.auth) {
@@ -8332,7 +8381,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let data = {};
             try { data = await resp.json(); } catch (_) {}
             if (resp.ok && data.status === "SUCCESS") {
-              unlockAppAndRouteUser(data.user || data, data.token || data.access_token, data.role || data.user?.role, email);
+              unlockAppAndRouteUser(data, data.token || data.access_token, data.role || data.user?.role, email);
               return;
             }
           } catch (exchErr) {
@@ -8531,7 +8580,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let data = {};
             try { data = await resp.json(); } catch (_) {}
             if (resp.ok && data.status === "SUCCESS") {
-              unlockAppAndRouteUser(data.user || data, data.token || data.access_token, data.role || data.user?.role, email);
+              unlockAppAndRouteUser(data, data.token || data.access_token, data.role || data.user?.role, email);
               return;
             }
           } catch (netErr) {
@@ -15140,11 +15189,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const fullName = (document.getElementById("profile-full-name")?.value || "").trim();
     if (fullName.length < 2 || fullName.length > 100) missing.push("Full Display Name");
 
-    const rawPhone = (document.getElementById("profile-phone")?.value || "").replace(/[\s+()-]+/g, "").trim();
-    const clean10Phone = (rawPhone.startsWith("91") && rawPhone.length === 12)
-      ? rawPhone.slice(2)
-      : (rawPhone.startsWith("0") && rawPhone.length === 11 ? rawPhone.slice(1) : rawPhone);
-    if (!/^\d{10}$/.test(clean10Phone)) missing.push("10-Digit Mobile Number");
+    const rawPhoneInput = (document.getElementById("profile-phone")?.value || "").replace(/[\s-]+/g, "").trim();
+    const isPhoneValid = /^[0-9]{10}$/.test(rawPhoneInput);
+    const phoneHintEl = document.getElementById("profile-phone-hint");
+    if (phoneHintEl) {
+      if (rawPhoneInput.length > 0 && !isPhoneValid) {
+        phoneHintEl.textContent = "Phone number must be exactly 10 digits";
+        phoneHintEl.style.display = "block";
+      } else {
+        phoneHintEl.style.display = "none";
+      }
+    }
+    if (!isPhoneValid) missing.push("10-Digit Mobile Number");
 
     const dobVal = (document.getElementById("profile-dob")?.value || "").trim();
     const hasDob = /^\d{4}-\d{2}-\d{2}$/.test(dobVal) && !Number.isNaN(Date.parse(dobVal));
@@ -15184,6 +15240,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return isComplete;
   }
   window.validateProfileModalCompleteness = validateProfileModalCompleteness;
+  window.validateProfileFormState = validateProfileModalCompleteness;
 
   window.selectAvatarPreset = function (presetUrl) {
     if (!presetUrl) return;
@@ -15202,8 +15259,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (avatarPreview && avatarFallback) {
       avatarPreview.src = resolvedSvgUrl;
       avatarPreview.dataset.hasCustomAvatar = "true";
-      avatarPreview.style.display = "block";
-      avatarFallback.style.display = "none";
+      avatarPreview.style.setProperty("display", "block", "important");
+      avatarFallback.style.setProperty("display", "none", "important");
     }
 
     const lowerPreset = String(presetUrl).toLowerCase();
@@ -15319,15 +15376,19 @@ document.addEventListener("DOMContentLoaded", () => {
       console.warn("Profile onboarding status check failed:", err);
     }
 
-    if (cachedLocal && (cachedLocal.is_complete || cachedLocal.is_profile_complete)) {
+    const fallbackProf = (userObj && userObj.profile && userObj.is_complete === true) ? userObj.profile : cachedLocal;
+    if (fallbackProf && (userObj?.is_complete === true || fallbackProf.is_complete || fallbackProf.is_profile_complete)) {
       isMandatoryProfileOnboarding = false;
       window.isMandatoryProfileOnboarding = false;
       setProfileOnboardingLockState(false);
-      currentUserProfileCache = cachedLocal;
-      window.currentUserProfileCache = cachedLocal;
-      updateHeaderUserProfile(cachedLocal);
-      populateUserProfileModal(cachedLocal);
-      updateCitizenAutofillContactStrip(cachedLocal);
+      currentUserProfileCache = fallbackProf;
+      window.currentUserProfileCache = fallbackProf;
+      if (fallbackProf.avatar_url) {
+        setSelectedProfileAvatarState(fallbackProf.avatar_url);
+      }
+      updateHeaderUserProfile(fallbackProf);
+      populateUserProfileModal(fallbackProf);
+      updateCitizenAutofillContactStrip(fallbackProf);
       if (typeof window.closeUserProfileModal === "function") {
         window.closeUserProfileModal(true);
       }
@@ -15512,13 +15573,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (effectiveAvatar) {
         avatarPreview.src = effectiveAvatar;
         avatarPreview.dataset.hasCustomAvatar = "true";
-        avatarPreview.style.display = "block";
-        avatarFallback.style.display = "none";
+        avatarPreview.style.setProperty("display", "block", "important");
+        avatarFallback.style.setProperty("display", "none", "important");
       } else if (!hasCustomAvatar) {
         avatarPreview.removeAttribute("src");
         avatarPreview.dataset.hasCustomAvatar = "false";
-        avatarPreview.style.display = "none";
-        avatarFallback.style.display = "flex";
+        avatarPreview.style.setProperty("display", "none", "important");
+        avatarFallback.style.setProperty("display", "flex", "important");
       }
     }
     validateProfileModalCompleteness();
@@ -15863,13 +15924,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const statusEl = document.getElementById("profile-avatar-status");
     const btn = document.getElementById("profile-btn-change-avatar");
     const fb = document.getElementById("profile-feedback");
-
-    let compressedDataUrl = "";
-    try {
-      compressedDataUrl = await compressImageToDataUrl(file, 160, 0.82);
-    } catch (eCompress) {
-      console.warn("Canvas compression fallback:", eCompress);
-    }
+    const avatarPreview = document.getElementById("profile-avatar-preview");
+    const avatarFallback = document.getElementById("profile-avatar-fallback");
 
     if (file.size > 2 * 1024 * 1024) {
       if (fb) {
@@ -15882,32 +15938,66 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const readFileDataUrl = (f) => new Promise((resolve) => {
+      try {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(f);
+      } catch (_) {
+        resolve("");
+      }
+    });
+
+    const rawDataUrl = await readFileDataUrl(file);
+    const immediatePreviewUrl = rawDataUrl || (typeof URL !== "undefined" && URL.createObjectURL ? URL.createObjectURL(file) : "");
+    const identUp = resolveActiveUserIdentity();
+    const userEmail = identUp.email;
+    const userId = (state.user?.employee_id || state.user?.id || "").trim();
+
+    if (immediatePreviewUrl) {
+      setSelectedProfileAvatarState(immediatePreviewUrl);
+      if (avatarPreview) {
+        avatarPreview.src = immediatePreviewUrl;
+        avatarPreview.dataset.hasCustomAvatar = "true";
+        avatarPreview.style.setProperty("display", "block", "important");
+      }
+      if (avatarFallback) {
+        avatarFallback.style.setProperty("display", "none", "important");
+      }
+      if (rawDataUrl) {
+        saveEmployeeAvatar(userEmail, userId, rawDataUrl);
+      }
+      validateProfileModalCompleteness();
+    }
+
+    let compressedDataUrl = "";
+    try {
+      compressedDataUrl = await compressImageToDataUrl(file, 200, 0.85);
+    } catch (eCompress) {
+      console.warn("Canvas compression fallback:", eCompress);
+    }
+
+    const targetUrl = compressedDataUrl || immediatePreviewUrl;
+    if (targetUrl && targetUrl !== immediatePreviewUrl) {
+      setSelectedProfileAvatarState(targetUrl);
+      if (avatarPreview) {
+        avatarPreview.src = targetUrl;
+        avatarPreview.dataset.hasCustomAvatar = "true";
+        avatarPreview.style.setProperty("display", "block", "important");
+      }
+      if (avatarFallback) {
+        avatarFallback.style.setProperty("display", "none", "important");
+      }
+      saveEmployeeAvatar(userEmail, userId, targetUrl);
+      validateProfileModalCompleteness();
+    }
+
     const formData = new FormData();
     formData.append("file", file);
 
     if (btn) btn.disabled = true;
     if (statusEl) statusEl.textContent = "Uploading avatar...";
-
-    const identUp = resolveActiveUserIdentity();
-    const userEmail = identUp.email;
-    const userId = (state.user?.employee_id || state.user?.id || "").trim();
-    const targetUrl = compressedDataUrl || (typeof URL !== "undefined" && URL.createObjectURL ? URL.createObjectURL(file) : "");
-    if (targetUrl) {
-      setSelectedProfileAvatarState(targetUrl);
-    }
-    if (compressedDataUrl) {
-      saveEmployeeAvatar(userEmail, userId, compressedDataUrl);
-    }
-
-    const avatarPreview = document.getElementById("profile-avatar-preview");
-    const avatarFallback = document.getElementById("profile-avatar-fallback");
-    if (avatarPreview && avatarFallback && targetUrl) {
-      avatarPreview.src = targetUrl;
-      avatarPreview.dataset.hasCustomAvatar = "true";
-      avatarPreview.style.display = "block";
-      avatarFallback.style.display = "none";
-    }
-    validateProfileModalCompleteness();
 
     try {
       const headers = {};
@@ -15923,13 +16013,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (csrf) {
         headers["X-CSRF-Token"] = csrf;
       }
-      const resp = await fetch("/api/v1/profile/avatar", {
+      const resp = await fetch("/api/profile/avatar", {
         method: "POST",
         headers: headers,
         credentials: "include",
         body: formData
       });
-      const data = await resp.json();
+      let data = {};
+      try { data = await resp.json(); } catch (_) {}
       if (resp.ok && (data.avatar_url || data.status === "SUCCESS")) {
         const newUrl = data.avatar_url || (data.profile && data.profile.avatar_url) || targetUrl;
         setSelectedProfileAvatarState(newUrl);
@@ -15939,10 +16030,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (avatarPreview) {
           avatarPreview.src = newUrl;
           avatarPreview.dataset.hasCustomAvatar = "true";
-          avatarPreview.style.display = "block";
+          avatarPreview.style.setProperty("display", "block", "important");
         }
         if (avatarFallback) {
-          avatarFallback.style.display = "none";
+          avatarFallback.style.setProperty("display", "none", "important");
         }
         updateHeaderUserProfile({
           ...(currentUserProfileCache || {}),
@@ -16002,10 +16093,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const fullName = document.getElementById("profile-full-name")?.value.trim();
-    const rawPhoneDigits = (document.getElementById("profile-phone")?.value || "").replace(/\D/g, "");
-    const phone = (rawPhoneDigits.startsWith("91") && rawPhoneDigits.length === 12)
-      ? rawPhoneDigits.slice(2)
-      : (rawPhoneDigits.startsWith("0") && rawPhoneDigits.length === 11 ? rawPhoneDigits.slice(1) : rawPhoneDigits);
+    const phone = (document.getElementById("profile-phone")?.value || "").replace(/[\s-]+/g, "").trim();
     const dob = document.getElementById("profile-dob")?.value.trim();
     const resolvedIdent = resolveActiveUserIdentity();
     const emailInputVal = (document.getElementById("profile-email")?.value || "").trim().toLowerCase();

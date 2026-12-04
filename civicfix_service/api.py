@@ -1137,6 +1137,22 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         path="/"
     )
 
+    login_email = (clean_email or email or "").strip().lower()
+    profile_data = None
+    profile_is_complete = False
+    if _is_valid_profile_email(login_email):
+        try:
+            profile_data = get_db().get_user_profile(
+                email=login_email,
+                default_name="",
+                default_role=role_name
+            )
+            profile_is_complete = bool(profile_data and profile_data.get("is_complete"))
+            if profile_data and not profile_data.get("role"):
+                profile_data["role"] = role_name
+        except Exception as e_prof:
+            logger.warning(f"[Firebase Login] Profile lookup error for {redact_email(login_email)}: {e_prof}")
+
     return {
         "status": "SUCCESS",
         "token": session_token,
@@ -1146,6 +1162,8 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         "name": display_name,
         "role": role_name,
         "redirect_view": redirect_view,
+        "is_complete": profile_is_complete,
+        "profile": profile_data,
         "user": user_dict
     }
 
@@ -6409,21 +6427,13 @@ def save_onboarding_profile(
         )
 
     phone_clean = (payload.phone or "").strip()
-    raw_digits = re.sub(r"\D", "", phone_clean)
-    if raw_digits.startswith("91") and len(raw_digits) == 12:
-        ten_digits = raw_digits[2:]
-    elif raw_digits.startswith("0") and len(raw_digits) == 11:
-        ten_digits = raw_digits[1:]
-    elif len(raw_digits) == 10:
-        ten_digits = raw_digits
-    else:
-        ten_digits = ""
-    if not ten_digits or not re.match(r"^\d{10}$", ten_digits):
+    cleaned_phone = re.sub(r"[\s-]+", "", phone_clean)
+    if not re.fullmatch(r"[0-9]{10}", cleaned_phone):
         raise HTTPException(
-            status_code=400,
-            detail="A valid 10-digit mobile phone number is required."
+            status_code=422,
+            detail="Phone number must be exactly 10 digits"
         )
-    normalized_phone = f"91{ten_digits}"
+    normalized_phone = cleaned_phone
 
     dob_clean = (payload.dob or payload.date_of_birth or "").strip()
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", dob_clean):
@@ -6506,22 +6516,29 @@ def get_authenticated_user_profile(
     db = get_db()
     default_role = current_user.canonical_role.value if hasattr(current_user.canonical_role, "value") else str(current_user.canonical_role)
     default_name = current_user.display_name or current_user.username or email.split("@")[0].capitalize()
-    profile = db.get_user_profile(email=email, default_name=default_name, default_role=default_role)
+    profile = db.get_user_profile(email=email, default_name="", default_role=default_role)
     enriched_profile = dict(profile)
     enriched_profile["display_name"] = profile.get("full_name") or default_name
     enriched_profile["dob"] = profile.get("date_of_birth") or ""
     enriched_profile["username"] = current_user.username
     enriched_profile["phone_verified"] = bool(profile.get("phone_verified"))
-    p_name = enriched_profile.get("display_name") or enriched_profile.get("full_name") or ""
+    p_name = (profile.get("full_name") or "").strip()
     p_phone = enriched_profile.get("phone") or ""
     p_verified = bool(enriched_profile.get("phone_verified"))
     p_avatar = enriched_profile.get("avatar_url") or ""
+    p_dob = enriched_profile.get("dob") or ""
+    p_digits = re.sub(r"\D", "", p_phone)
+    valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+    is_comp_full = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
     if is_phone_otp_enabled():
-        enriched_profile["is_profile_complete"] = bool(p_name and p_phone and p_verified and p_avatar)
+        enriched_profile["is_profile_complete"] = bool((p_name or enriched_profile.get("display_name")) and p_phone and p_verified and p_avatar)
+        is_comp_full = bool(is_comp_full and p_verified)
     else:
-        enriched_profile["is_profile_complete"] = bool(p_name and p_phone and p_avatar)
+        enriched_profile["is_profile_complete"] = bool((p_name or enriched_profile.get("display_name")) and p_phone and p_avatar)
+    enriched_profile["is_complete"] = is_comp_full
     return {
         "status": "SUCCESS",
+        "is_complete": is_comp_full,
         "profile": enriched_profile
     }
 
@@ -6548,25 +6565,22 @@ def update_authenticated_user_profile(
             detail="Full name must be between 2 and 100 characters."
         )
 
-    # Phone validation (optional or 10-digit Indian mobile starting with 6-9)
+    # Phone validation (optional or strict 10-digit Indian mobile starting with 6-9)
     phone_clean = (payload.phone or "").strip()
     normalized_phone = ""
     if phone_clean:
-        raw_digits = re.sub(r"\D", "", phone_clean)
-        if raw_digits.startswith("91") and len(raw_digits) == 12:
-            ten_digits = raw_digits[2:]
-        elif raw_digits.startswith("0") and len(raw_digits) == 11:
-            ten_digits = raw_digits[1:]
-        elif len(raw_digits) == 10:
-            ten_digits = raw_digits
-        else:
-            ten_digits = ""
-        if not ten_digits or not re.match(r"^[6-9]\d{9}$", ten_digits):
+        cleaned_phone = re.sub(r"[\s-]+", "", phone_clean)
+        if not re.fullmatch(r"[0-9]{10}", cleaned_phone):
+            raise HTTPException(
+                status_code=422,
+                detail="Phone number must be exactly 10 digits"
+            )
+        if not re.match(r"^[6-9]\d{9}$", cleaned_phone):
             raise HTTPException(
                 status_code=400,
                 detail="Invalid phone number. Must be a valid 10-digit Indian mobile number starting with 6-9."
             )
-        normalized_phone = f"91{ten_digits}"
+        normalized_phone = f"91{cleaned_phone}"
 
     # DOB validation (valid YYYY-MM-DD in past, age 13-120)
     dob_clean = (payload.date_of_birth or payload.dob or "").strip()

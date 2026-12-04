@@ -5609,7 +5609,8 @@
 
           <div class="profile-form-col">
             <label for="profile-phone">Phone Number (Mobile)</label>
-            <input type="tel" id="profile-phone" class="search-input" placeholder="10-digit mobile (e.g. 9876543210)" />
+            <input type="tel" id="profile-phone" class="search-input" inputmode="numeric" placeholder="10-digit mobile (e.g. 9876543210)" />
+            <div id="profile-phone-hint" class="profile-field-hint" style="display: none; font-size: 0.74rem; color: #f43f5e; margin-top: 4px; font-weight: 600;">Phone number must be exactly 10 digits</div>
             <div id="profile-phone-otp-row" style="display: none;">
               <button type="button" class="btn btn-secondary btn-sm" id="profile-btn-send-otp"
                 onclick="handleSendPhoneOtp()" style="display: none; padding: 4px 10px; font-size: 0.78rem;">📲 Send
