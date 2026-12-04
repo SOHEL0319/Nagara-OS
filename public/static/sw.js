@@ -1,5 +1,5 @@
 // Nagara OS • Service Worker (Offline-First Field Capture & Shell Caching)
-const CACHE_NAME = 'nagara-os-v38';
+const CACHE_NAME = 'nagara-os-v39';
 const SHELL_ASSETS = [
   '/',
   '/static/style.css',

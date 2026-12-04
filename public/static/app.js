@@ -4972,6 +4972,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let resp = await fetch(`${apiBase}/api/auth/firebase-login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(authPayload)
       });
       if (resp.status === 404 && !apiBase) {
@@ -4979,6 +4980,7 @@ document.addEventListener("DOMContentLoaded", () => {
           resp = await fetch("http://localhost:8000/api/auth/firebase-login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            credentials: "include",
             body: JSON.stringify(authPayload)
           });
         } catch (_) {}
@@ -4987,6 +4989,11 @@ document.addEventListener("DOMContentLoaded", () => {
       try { data = await resp.json(); } catch (_) {}
       if (resp.ok && data.status === "SUCCESS") {
         const userRole = data.role || data.user?.role || "Citizen";
+        const fbBanner = document.getElementById("profile-feedback");
+        if (fbBanner) {
+          fbBanner.textContent = "";
+          fbBanner.style.display = "none";
+        }
         updateAuthStatus(`Step 3: Backend verified role=${userRole}, opening dashboard...`, "success");
         unlockAppAndRouteUser(
           data.user || data,
@@ -5198,8 +5205,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- SEC-02 Authentication Helpers ---
   function getAuthHeaders() {
     const headers = { "Content-Type": "application/json" };
-    if (state.token) {
-      headers["Authorization"] = `Bearer ${state.token}`;
+    let tok = state.token || sessionStorage.getItem("civicfix_token") || sessionStorage.getItem("access_token");
+    if (!tok) {
+      try { tok = localStorage.getItem("civicfix_token") || localStorage.getItem("access_token") || ""; } catch (_) {}
+    }
+    if (tok && !state.token) state.token = tok;
+    if (tok) {
+      headers["Authorization"] = `Bearer ${tok}`;
+    }
+    const csrfTok = (typeof getCSRFToken === "function") ? getCSRFToken() : "";
+    if (csrfTok) {
+      headers["X-CSRF-Token"] = csrfTok;
     }
     const email = state.user?.email || state.user?.username;
     if (email) {
@@ -15248,11 +15264,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (raw) cachedLocal = JSON.parse(raw);
     } catch (_) {}
 
-    const reqHeaders = authTok ? { "Authorization": `Bearer ${authTok}` } : {};
+    const reqHeaders = authTok ? { "Authorization": `Bearer ${authTok}` } : getAuthHeaders();
 
     try {
       const resp = await fetch(`/api/profile?email=${encodeURIComponent(uEmail)}`, {
-        headers: reqHeaders
+        headers: reqHeaders,
+        credentials: "include"
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -15323,16 +15340,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const uEmail = ident.email;
     if (!state.token && !uEmail) return;
     try {
+      const authHeaders = getAuthHeaders();
       const url = uEmail ? `/api/profile?email=${encodeURIComponent(uEmail)}` : "/api/v1/profile/me";
       let resp = await fetch(url, {
-        headers: getAuthHeaders()
+        headers: authHeaders,
+        credentials: "include"
       });
-      if (!resp.ok && state.token) {
+      if (!resp.ok) {
         resp = await fetch("/api/v1/profile/me", {
-          headers: getAuthHeaders()
+          headers: authHeaders,
+          credentials: "include"
         });
       }
       if (resp.ok) {
+        const fbEl = document.getElementById("profile-feedback");
+        if (fbEl && /authentication required|bearer token/i.test(fbEl.textContent || "")) {
+          fbEl.textContent = "";
+          fbEl.style.display = "none";
+        }
         const data = await resp.json();
         const loadedProfile = data.profile || null;
         if (loadedProfile) {
@@ -15538,6 +15563,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.removeAttribute("aria-hidden");
     modal.style.setProperty("display", "flex", "important");
     modal.style.setProperty("z-index", "99999", "important");
+    if (document.body) document.body.classList.add("modal-open");
     validateProfileModalCompleteness();
     await loadUserProfile();
     syncProfileIdentityFields(currentUserProfileCache || ident);
@@ -15551,6 +15577,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Please complete your profile and click Save Profile to continue.", "warning");
       return;
     }
+    if (document.body) document.body.classList.remove("modal-open");
     const modal = document.getElementById("user-profile-modal") || document.getElementById("profile-editor-modal");
     if (modal) {
       modal.classList.remove("active", "open", "mandatory-onboarding");
@@ -15884,8 +15911,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const headers = {};
-      if (state.token) {
-        headers["Authorization"] = `Bearer ${state.token}`;
+      let activeTok = state.token || sessionStorage.getItem("civicfix_token") || sessionStorage.getItem("access_token");
+      if (!activeTok) {
+        try { activeTok = localStorage.getItem("civicfix_token") || localStorage.getItem("access_token") || ""; } catch (_) {}
+      }
+      if (activeTok && !state.token) state.token = activeTok;
+      if (activeTok) {
+        headers["Authorization"] = `Bearer ${activeTok}`;
       }
       const csrf = typeof getCSRFToken === "function" ? getCSRFToken() : "";
       if (csrf) {
@@ -15894,6 +15926,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const resp = await fetch("/api/v1/profile/avatar", {
         method: "POST",
         headers: headers,
+        credentials: "include",
         body: formData
       });
       const data = await resp.json();
@@ -16027,6 +16060,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const resp = await fetch("/api/profile", {
         method: "POST",
         headers,
+        credentials: "include",
         body: JSON.stringify(payload)
       });
       const data = await resp.json();

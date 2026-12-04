@@ -928,7 +928,7 @@ class GoogleDemoFallbackRequest(BaseModel):
 
 @app.post("/api/v1/auth/firebase-login")
 @app.post("/api/auth/firebase-login")
-def firebase_login(payload: FirebaseLoginRequest):
+def firebase_login(payload: FirebaseLoginRequest, response: Response, request: Request = None):
     """
     Exchanges and verifies a Firebase client ID token for a CivicFix backend session.
     Role assignment is strictly governed on the backend via Firebase Admin SDK and UNIVERSAL_ROLE_EMAIL_MAP.
@@ -1121,6 +1121,21 @@ def firebase_login(payload: FirebaseLoginRequest):
         user_dict["role"] = user.raw_role
     else:
         user_dict["role"] = role_name
+
+    is_https = bool(
+        request is not None and (
+            request.url.scheme == "https"
+            or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+        )
+    )
+    response.set_cookie(
+        key="civicfix_session",
+        value=session_token,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        path="/"
+    )
 
     return {
         "status": "SUCCESS",
@@ -6316,12 +6331,36 @@ def _resolve_profile_target(
     )
 
 
+def _resolve_profile_user_optional(request: Request) -> Optional[AuthenticatedUser]:
+    """Resolves authenticated user for profile endpoints from Bearer/X-API-Key OR HttpOnly civicfix_session cookie."""
+    user = get_current_user_optional(request)
+    if user:
+        return user
+    cookie_tok = (request.cookies.get("civicfix_session") or "").strip() if request else ""
+    if cookie_tok:
+        from core.auth import decode_access_token
+        return decode_access_token(cookie_tok)
+    return None
+
+
+def _resolve_profile_user(request: Request) -> AuthenticatedUser:
+    """Requires profile authentication via Bearer header OR signed HttpOnly civicfix_session cookie."""
+    user = _resolve_profile_user_optional(request)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required. Please provide a valid Bearer token or active session.",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    return user
+
+
 @app.get("/api/v1/profile")
 @app.get("/api/profile")
 def get_profile_status(
     request: Request,
     email: Optional[str] = Query(None, description="Target user email"),
-    current_user: Optional[AuthenticatedUser] = Depends(get_current_user_optional)
+    current_user: Optional[AuthenticatedUser] = Depends(_resolve_profile_user_optional)
 ):
     """
     Retrieves database-persisted profile & completeness status keyed by email.
@@ -6354,7 +6393,7 @@ def get_profile_status(
 def save_onboarding_profile(
     request: Request,
     payload: UserProfileUpdateRequest,
-    current_user: Optional[AuthenticatedUser] = Depends(get_current_user_optional)
+    current_user: Optional[AuthenticatedUser] = Depends(_resolve_profile_user_optional)
 ):
     """
     Validates full_name, 10-digit phone, dob, and avatar_url, saves permanently to user_profiles keyed by email,
@@ -6455,7 +6494,7 @@ def save_onboarding_profile(
 @app.get("/api/profile/me")
 def get_authenticated_user_profile(
     request: Request,
-    current_user: AuthenticatedUser = Depends(get_current_user)
+    current_user: AuthenticatedUser = Depends(_resolve_profile_user)
 ):
     """
     Retrieves database-persisted profile for the authenticated user.
@@ -6494,7 +6533,7 @@ def get_authenticated_user_profile(
 def update_authenticated_user_profile(
     request: Request,
     payload: UserProfileUpdateRequest,
-    current_user: AuthenticatedUser = Depends(get_current_user)
+    current_user: AuthenticatedUser = Depends(_resolve_profile_user)
 ):
     """
     Updates database-persisted profile for the authenticated user.
@@ -6869,7 +6908,7 @@ def verify_firebase_phone_auth(
 def upload_user_avatar(
     request: Request,
     file: Any = File(None),
-    current_user: AuthenticatedUser = Depends(get_current_user)
+    current_user: AuthenticatedUser = Depends(_resolve_profile_user)
 ):
     """
     Uploads and persists a profile avatar image for the authenticated user.
@@ -6936,23 +6975,32 @@ def upload_user_avatar(
     ext_map = {"JPEG": "jpg", "JPG": "jpg", "PNG": "png", "WEBP": "webp"}
     ext = ext_map.get(fmt, "jpg")
 
-    avatars_dir = STATIC_DIR / "uploads" / "avatars"
-    avatars_dir.mkdir(parents=True, exist_ok=True)
-
     email = _extract_verified_user_email(current_user)
     slug = re.sub(r"[^a-zA-Z0-9]", "_", email)
     avatar_filename = f"avatar_{slug}_{int(time.time())}_{secrets.token_hex(4)}.{ext}"
-    avatar_path = avatars_dir / avatar_filename
+    avatar_url = ""
 
-    with open(avatar_path, "wb") as f:
-        f.write(upload_bytes)
-        f.flush()
+    is_serverless = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or os.environ.get("CIVICFIX_SERVERLESS") == "1")
+    if not is_serverless:
         try:
-            os.fsync(f.fileno())
-        except Exception:
-            pass
+            avatars_dir = STATIC_DIR / "uploads" / "avatars"
+            avatars_dir.mkdir(parents=True, exist_ok=True)
+            avatar_path = avatars_dir / avatar_filename
+            with open(avatar_path, "wb") as f:
+                f.write(upload_bytes)
+                f.flush()
+                try:
+                    os.fsync(f.fileno())
+                except Exception:
+                    pass
+            avatar_url = f"/static/uploads/avatars/{avatar_filename}"
+        except OSError:
+            avatar_url = ""
 
-    avatar_url = f"/static/uploads/avatars/{avatar_filename}"
+    if not avatar_url:
+        mime_map = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+        b64_str = base64.b64encode(upload_bytes).decode("ascii")
+        avatar_url = f"data:{mime_map.get(ext, 'image/jpeg')};base64,{b64_str}"
 
     db = get_db()
     existing = db.get_user_profile(
