@@ -13,8 +13,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "maxDuration": 30,
-      "excludeFiles": "{models/**,checkpoints/**,dataset/**,reports/**,EXP11_RealWorld_Domain_Adaptation/**,development/**,label_studio_data_real/**,label_studio_data_synthetic/**,tests/**,tools/**,scripts/**,docs/**,.venv*/**,storage/uploads/**,storage/annotated/**,storage/rag_index/**,storage/atmakur_demo_uploads/**,storage/civicfix.db,*.pt,*.pth,*.onnx,*.zip}"
+      "maxDuration": 30
     }
   }
 }
