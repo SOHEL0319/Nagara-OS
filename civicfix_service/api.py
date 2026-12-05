@@ -81,7 +81,7 @@ if env_file.is_file():
 DESCRIPTOR = EnvironmentDescriptor.from_environment()
 
 from core.detector import CivicFixDetector, validate_image_clarity
-from core.database import DatabaseManager, VALID_STATUSES
+from core.database import DatabaseManager, VALID_STATUSES, generate_unique_citizen_id
 from core.quality_gate import MAX_FILE_SIZE_BYTES, ALLOWED_EXTENSIONS
 from core.location import extract_exif_gps, reverse_geocode, search_places
 from core.config import (
@@ -1138,6 +1138,7 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
     )
 
     login_email = (clean_email or email or "").strip().lower()
+    resolved_citizen_uid = generate_unique_citizen_id(login_email, firebase_uid=uid)
     profile_data = None
     profile_is_complete = False
     if _is_valid_profile_email(login_email):
@@ -1148,16 +1149,25 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
                 default_role=role_name
             )
             profile_is_complete = bool(profile_data and profile_data.get("is_complete"))
-            if profile_data and not profile_data.get("role"):
-                profile_data["role"] = role_name
+            if profile_data:
+                if not profile_data.get("role"):
+                    profile_data["role"] = role_name
+                if not profile_data.get("citizen_uid") and resolved_citizen_uid:
+                    profile_data["citizen_uid"] = resolved_citizen_uid
+                elif profile_data.get("citizen_uid"):
+                    resolved_citizen_uid = profile_data["citizen_uid"]
         except Exception as e_prof:
             logger.warning(f"[Firebase Login] Profile lookup error for {redact_email(login_email)}: {e_prof}")
+
+    if resolved_citizen_uid:
+        user_dict["citizen_uid"] = resolved_citizen_uid
 
     return {
         "status": "SUCCESS",
         "token": session_token,
         "access_token": session_token,
         "token_type": "bearer",
+        "citizen_uid": resolved_citizen_uid,
         "email": clean_email or email,
         "name": display_name,
         "role": role_name,
@@ -1225,8 +1235,10 @@ def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
     except Exception:
         pass
 
+    demo_citizen_uid = generate_unique_citizen_id(req_email, firebase_uid=demo_uid)
     user_dict = user.to_dict()
     user_dict["name"] = display_name
+    user_dict["citizen_uid"] = demo_citizen_uid
     if getattr(user, "raw_role", None) in ("citizen", "staff"):
         user_dict["role"] = user.raw_role
     else:
@@ -1237,6 +1249,7 @@ def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
         "token": session_token,
         "access_token": session_token,
         "token_type": "bearer",
+        "citizen_uid": demo_citizen_uid,
         "email": req_email,
         "role": role_name,
         "redirect_view": redirect_view,
@@ -2610,11 +2623,17 @@ def create_report(
             if current_user
             else (payload.citizen_email or "").strip().lower()
         )
+        resolved_cit_uid = generate_unique_citizen_id(
+            resolved_cit_email,
+            firebase_uid=(getattr(current_user, "uid", "") or "") if current_user else "",
+        )
         resolved_cit_name = (payload.citizen_name or "").strip()
         resolved_cit_phone = (payload.citizen_phone or "").strip()
-        if resolved_cit_email and (not resolved_cit_name or not resolved_cit_phone):
+        if resolved_cit_email and (not resolved_cit_name or not resolved_cit_phone or not resolved_cit_uid):
             try:
                 c_prof = get_db().get_user_profile(resolved_cit_email)
+                if not resolved_cit_uid:
+                    resolved_cit_uid = (c_prof.get("citizen_uid") or "").strip()
                 if not resolved_cit_name:
                     resolved_cit_name = (c_prof.get("full_name") or (current_user.display_name if current_user else "") or "").strip()
                 if not resolved_cit_phone:
@@ -2650,14 +2669,23 @@ def create_report(
             ai_summary=ai_summary,
             citizen_name=resolved_cit_name or None,
             citizen_phone=resolved_cit_phone or None,
-            citizen_email=resolved_cit_email or None
+            citizen_email=resolved_cit_email or None,
+            citizen_uid=resolved_cit_uid or None,
         )
+        if resolved_cit_uid and not report.get("citizen_uid"):
+            report["citizen_uid"] = resolved_cit_uid
         if resolved_cit_name and not report.get("citizen_name"):
             report["citizen_name"] = resolved_cit_name
         if resolved_cit_phone and not report.get("citizen_phone"):
             report["citizen_phone"] = resolved_cit_phone
         if resolved_cit_email and not report.get("citizen_email"):
             report["citizen_email"] = resolved_cit_email
+        if resolved_cit_email and not report.get("reporter_email"):
+            report["reporter_email"] = resolved_cit_email
+        if resolved_cit_name and not report.get("reporter_name"):
+            report["reporter_name"] = resolved_cit_name
+        if resolved_cit_phone and not report.get("reporter_phone"):
+            report["reporter_phone"] = resolved_cit_phone
         if "ai_summary" not in report:
             report["ai_summary"] = ai_summary
         if "ai_confidence" not in report:
@@ -2716,7 +2744,7 @@ def create_report(
         logger.exception("Failed to create report")
         raise HTTPException(status_code=500, detail="Internal server error: unable to create report.")
 
-def sanitize_report_for_public(report: Dict[str, Any], is_staff_or_admin: bool) -> Dict[str, Any]:
+def sanitize_report_for_public(report: Dict[str, Any], is_staff_or_admin: bool, is_owner: bool = False) -> Dict[str, Any]:
     """
     Sanitizes report fields. Excludes admin_notes, internal staff audit identities,
     and sensitive location coordinates/addresses unless the caller is authenticated
@@ -2752,6 +2780,11 @@ def sanitize_report_for_public(report: Dict[str, Any], is_staff_or_admin: bool) 
         clean.pop("location_timestamp", None)
         clean.pop("citizen_phone", None)
         clean.pop("citizen_email", None)
+        clean.pop("reporter_phone", None)
+        clean.pop("reporter_email", None)
+        if not is_owner:
+            clean.pop("citizen_uid", None)
+            clean.pop("reporter_name", None)
         clean.pop("google_maps_url", None)
         # Protect citizen photo privacy: public callers only receive annotated defect evidence
         if clean.get("annotated_image_path"):
@@ -2920,11 +2953,25 @@ def list_reports(
             reps = filtered
             data["total"] = len(reps)
 
-        data["reports"] = [sanitize_report_for_public(r, is_staff) for r in reps]
+        caller_uid = ""
+        if current_user is not None:
+            caller_email = _extract_verified_user_email(current_user) or current_user.username
+            caller_uid = generate_unique_citizen_id(caller_email, firebase_uid=getattr(current_user, "uid", "") or "")
+        data["reports"] = [
+            sanitize_report_for_public(
+                r,
+                is_staff,
+                is_owner=bool(caller_uid and r.get("citizen_uid") == caller_uid),
+            )
+            for r in reps
+        ]
+        if caller_uid:
+            data["citizen_uid"] = caller_uid
         return data
     except Exception as e:
         logger.exception("Failed to fetch reports")
         raise HTTPException(status_code=500, detail="Internal server error: unable to retrieve reports.")
+
 
 @app.get("/api/v1/reports/duplicate-check")
 @app.get("/api/reports/check-duplicate")
@@ -6428,7 +6475,9 @@ def get_profile_status(
 
     db = get_db()
     profile = db.get_user_profile(email=resolved_email, default_name=default_name, default_role=default_role)
+    resolved_uid = (profile.get("citizen_uid") or "").strip() or generate_unique_citizen_id(resolved_email)
     enriched_profile = dict(profile)
+    enriched_profile["citizen_uid"] = resolved_uid
     enriched_profile["display_name"] = profile.get("full_name") or default_name
     enriched_profile["dob"] = profile.get("date_of_birth") or ""
     p_name = (profile.get("full_name") or "").strip()
@@ -6442,6 +6491,7 @@ def get_profile_status(
     enriched_profile["is_complete"] = is_complete
     return {
         "status": "SUCCESS",
+        "citizen_uid": resolved_uid,
         "is_complete": is_complete,
         "profile": enriched_profile
     }
@@ -6531,15 +6581,58 @@ def save_onboarding_profile(
         pass
 
     saved_dict = dict(db.get_user_profile(email=email, default_name=full_name, default_role=role) or updated)
+    resolved_uid = (saved_dict.get("citizen_uid") or "").strip() or generate_unique_citizen_id(email)
+    saved_dict["citizen_uid"] = resolved_uid
     saved_dict["display_name"] = saved_dict.get("full_name") or full_name
     saved_dict["dob"] = saved_dict.get("date_of_birth") or dob_clean
     saved_dict["is_profile_complete"] = bool(saved_dict.get("is_complete", True))
     saved_dict["is_complete"] = bool(saved_dict.get("is_complete", True))
     return {
         "status": "SAVED",
+        "citizen_uid": resolved_uid,
         "is_complete": True,
         "message": "Profile saved permanently.",
         "profile": saved_dict
+    }
+
+
+@app.get("/api/v1/citizen/reports")
+@app.get("/api/citizen/reports")
+def list_my_citizen_reports(
+    request: Request,
+    status_filter: Optional[str] = Query(None, alias="status"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(_resolve_profile_user),
+):
+    """
+    Returns strictly the authenticated user's own submitted reports filtered by deterministic citizen_uid.
+    """
+    caller_email = _extract_verified_user_email(current_user) or current_user.username
+    caller_uid = generate_unique_citizen_id(caller_email, firebase_uid=getattr(current_user, "uid", "") or "")
+    scoped_citizen = AuthenticatedUser(
+        username=caller_email,
+        role=Role.RESIDENT,
+        display_name=current_user.display_name,
+        uid=current_user.uid,
+        email=caller_email,
+    )
+    scoped_citizen.citizen_uid = caller_uid
+    data = get_db().get_reports_for_user(
+        user=scoped_citizen,
+        status=status_filter,
+        limit=limit,
+        offset=offset,
+    )
+    reps = data.get("reports", [])
+    if not status_filter:
+        reps = [r for r in reps if r.get("status") not in ("REJECTED", "FLAGGED")]
+    sanitized = [sanitize_report_for_public(r, is_staff_or_admin=False, is_owner=True) for r in reps]
+    return {
+        "status": "SUCCESS",
+        "citizen_uid": caller_uid,
+        "total": len(sanitized),
+        "reports": sanitized,
     }
 
 
@@ -6560,7 +6653,9 @@ def get_authenticated_user_profile(
     default_role = current_user.canonical_role.value if hasattr(current_user.canonical_role, "value") else str(current_user.canonical_role)
     default_name = current_user.display_name or current_user.username or email.split("@")[0].capitalize()
     profile = db.get_user_profile(email=email, default_name="", default_role=default_role)
+    resolved_uid = (profile.get("citizen_uid") or "").strip() or generate_unique_citizen_id(email, firebase_uid=getattr(current_user, "uid", "") or "")
     enriched_profile = dict(profile)
+    enriched_profile["citizen_uid"] = resolved_uid
     enriched_profile["display_name"] = profile.get("full_name") or default_name
     enriched_profile["dob"] = profile.get("date_of_birth") or ""
     enriched_profile["username"] = current_user.username
@@ -6581,6 +6676,7 @@ def get_authenticated_user_profile(
     enriched_profile["is_complete"] = is_comp_full
     return {
         "status": "SUCCESS",
+        "citizen_uid": resolved_uid,
         "is_complete": is_comp_full,
         "profile": enriched_profile
     }
@@ -6687,7 +6783,9 @@ def update_authenticated_user_profile(
         except Exception as e_avatar:
             logger.warning(f"Failed to sync personnel avatar for {email}: {e_avatar}")
 
+    resolved_uid = (updated.get("citizen_uid") or "").strip() or generate_unique_citizen_id(email, firebase_uid=getattr(current_user, "uid", "") or "")
     enriched_updated = dict(updated)
+    enriched_updated["citizen_uid"] = resolved_uid
     enriched_updated["display_name"] = updated.get("full_name") or full_name
     enriched_updated["dob"] = updated.get("date_of_birth") or ""
     enriched_updated["username"] = current_user.username
@@ -6702,6 +6800,7 @@ def update_authenticated_user_profile(
         enriched_updated["is_profile_complete"] = bool(p_name and p_phone and p_avatar)
     return {
         "status": "SUCCESS",
+        "citizen_uid": resolved_uid,
         "message": "User profile updated successfully.",
         "profile": enriched_updated
     }

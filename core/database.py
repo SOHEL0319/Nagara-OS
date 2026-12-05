@@ -5,6 +5,8 @@ Provides persistence for reports, status lifecycle tracking, and decoupled user 
 
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
 import json
 import math
 import os
@@ -22,6 +24,30 @@ STORAGE_DIR = Path(os.environ.get("CIVICFIX_STORAGE_DIR", BASE_DIR / "storage"))
 DB_PATH = Path(os.environ.get("CIVICFIX_DB_PATH", STORAGE_DIR / "civicfix.db")).resolve()
 
 PROTECTED_DB_NAMES = frozenset({"civicfix.db", "atmakur_demo.db"})
+
+
+def generate_unique_citizen_id(email: str = "", firebase_uid: str = "") -> str:
+    """
+    Generates a permanent, deterministic, collision-proof citizen_uid
+    formatted as ATM-USR-<12-HEX-UPPER> (e.g. ATM-USR-8F3A91C04D2B)
+    keyed by normalized lowercase email (or firebase_uid fallback).
+    """
+    clean_email = (email or "").strip().lower()
+    clean_fuid = (firebase_uid or "").strip().lower()
+    if clean_email and "@" in clean_email:
+        canonical = f"email:{clean_email}"
+    elif clean_email:
+        canonical = f"user:{clean_email}"
+    elif clean_fuid:
+        canonical = f"uid:{clean_fuid}"
+    else:
+        return ""
+    digest = hmac.new(
+        b"NAGARA_OS_ATMAKUR_CITIZEN_UID_V1",
+        canonical.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()[:12].upper()
+    return f"ATM-USR-{digest}"
 
 _IDEMP_LOCK = threading.Lock()
 _IDEMP_CACHE: Dict[str, Tuple[float, Dict[str, Any]]] = {}
@@ -107,7 +133,8 @@ ALLOWED_REPORT_COLUMNS = frozenset({
     "resolution_photo_path", "duplicate_of_report_id", "feedback_rating", "feedback_text",
     "corroboration_count", "civic_priority_score", "sla_due_at", "sla_status",
     "after_photo_path", "closure_ai_verified",
-    "citizen_name", "citizen_phone", "citizen_email"
+    "citizen_uid", "citizen_name", "citizen_phone", "citizen_email",
+    "reporter_email", "reporter_name", "reporter_phone"
 })
 
 def haversine_distance_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -372,7 +399,14 @@ class DatabaseManager:
                     sla_due_at TEXT,
                     sla_status TEXT DEFAULT 'ON_TRACK',
                     after_photo_path TEXT,
-                    closure_ai_verified INTEGER DEFAULT 0
+                    closure_ai_verified INTEGER DEFAULT 0,
+                    citizen_uid TEXT,
+                    citizen_name TEXT,
+                    citizen_phone TEXT,
+                    citizen_email TEXT,
+                    reporter_email TEXT,
+                    reporter_name TEXT,
+                    reporter_phone TEXT
                 )
             """)
 
@@ -419,12 +453,21 @@ class DatabaseManager:
             if "closure_ai_verified" not in cols:
                 conn.execute("ALTER TABLE reports ADD COLUMN closure_ai_verified INTEGER DEFAULT 0")
             if not is_protected_db(self.db_path):
+                if "citizen_uid" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN citizen_uid TEXT")
                 if "citizen_name" not in cols:
                     conn.execute("ALTER TABLE reports ADD COLUMN citizen_name TEXT")
                 if "citizen_phone" not in cols:
                     conn.execute("ALTER TABLE reports ADD COLUMN citizen_phone TEXT")
                 if "citizen_email" not in cols:
                     conn.execute("ALTER TABLE reports ADD COLUMN citizen_email TEXT")
+                if "reporter_email" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN reporter_email TEXT")
+                if "reporter_name" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN reporter_name TEXT")
+                if "reporter_phone" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN reporter_phone TEXT")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_reports_citizen_uid ON reports(citizen_uid)")
 
             # 2. Status Lifecycle Audit Table
             conn.execute("""
@@ -539,6 +582,7 @@ class DatabaseManager:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS user_profiles (
                 user_email TEXT PRIMARY KEY,
+                citizen_uid TEXT,
                 full_name TEXT NOT NULL,
                 phone TEXT DEFAULT '',
                 date_of_birth TEXT DEFAULT '',
@@ -552,9 +596,12 @@ class DatabaseManager:
         cursor = conn.cursor()
         cursor.execute("PRAGMA table_info(user_profiles)")
         cols = [r[1] for r in cursor.fetchall()]
+        if "citizen_uid" not in cols:
+            conn.execute("ALTER TABLE user_profiles ADD COLUMN citizen_uid TEXT")
         if "phone_verified" not in cols:
             conn.execute("ALTER TABLE user_profiles ADD COLUMN phone_verified INTEGER DEFAULT 0")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_user_profiles_citizen_uid ON user_profiles(citizen_uid);")
 
     def _get_profile_db_path(self) -> Path:
         """
@@ -606,9 +653,11 @@ class DatabaseManager:
         or returns default values without failing.
         """
         clean_email = (email or "").strip().lower()
+        derived_uid = generate_unique_citizen_id(clean_email) if clean_email else ""
         now_iso = datetime.now(timezone.utc).isoformat()
         if not clean_email:
             return {
+                "citizen_uid": "",
                 "email": "",
                 "full_name": default_name,
                 "phone": "",
@@ -623,13 +672,22 @@ class DatabaseManager:
         with self._profile_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
-                SELECT user_email, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at
+                SELECT user_email, citizen_uid, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at
                 FROM user_profiles
-                WHERE user_email = ?
-            """, (clean_email,))
+                WHERE user_email = ? OR (citizen_uid IS NOT NULL AND citizen_uid = ?)
+            """, (clean_email, derived_uid))
             row = cursor.fetchone()
             if row:
                 row_dict = dict(row)
+                row_uid = (row_dict.get("citizen_uid") or "").strip() or derived_uid
+                if not row_dict.get("citizen_uid") and row_uid:
+                    try:
+                        conn.execute(
+                            "UPDATE user_profiles SET citizen_uid = ? WHERE user_email = ?",
+                            (row_uid, row_dict["user_email"]),
+                        )
+                    except Exception:
+                        pass
                 p_name = (row_dict["full_name"] or "").strip()
                 p_phone = (row_dict.get("phone") or "").strip()
                 p_dob = (row_dict.get("date_of_birth") or "").strip()
@@ -638,6 +696,7 @@ class DatabaseManager:
                 valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
                 is_comp = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
                 return {
+                    "citizen_uid": row_uid,
                     "email": row_dict["user_email"],
                     "full_name": p_name,
                     "phone": p_phone,
@@ -657,12 +716,13 @@ class DatabaseManager:
             from core.firestore_db import FirestoreRepository
             fs_repo = FirestoreRepository.get_instance()
             if fs_repo.is_live:
-                fs_prof = fs_repo.get_user_profile(clean_email)
+                fs_prof = fs_repo.get_user_profile(clean_email, citizen_uid=derived_uid)
                 if fs_prof:
                     p_name = (fs_prof.get("full_name") or "").strip()
                     p_phone = (fs_prof.get("phone") or "").strip()
                     p_dob = (fs_prof.get("date_of_birth") or fs_prof.get("dob") or "").strip()
                     p_avatar = (fs_prof.get("avatar_url") or "").strip()
+                    fs_uid = (fs_prof.get("citizen_uid") or "").strip() or derived_uid
                     p_digits = re.sub(r"\D", "", p_phone)
                     valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
                     is_comp = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
@@ -675,8 +735,10 @@ class DatabaseManager:
                             avatar_url=p_avatar,
                             role=fs_prof.get("role") or default_role,
                             phone_verified=bool(fs_prof.get("phone_verified")),
+                            citizen_uid=fs_uid,
                         )
                     return {
+                        "citizen_uid": fs_uid,
                         "email": clean_email,
                         "full_name": p_name or default_name,
                         "phone": p_phone,
@@ -716,6 +778,7 @@ class DatabaseManager:
             pass
 
         return {
+            "citizen_uid": derived_uid,
             "email": clean_email,
             "full_name": name,
             "phone": phone,
@@ -740,11 +803,12 @@ class DatabaseManager:
         avatar_url: Optional[str] = None,
         role: Optional[str] = None,
         phone_verified: Optional[bool] = None,
-        dob: Optional[str] = None
+        dob: Optional[str] = None,
+        citizen_uid: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Atomically upserts user profile into SQLite user_profiles using BEGIN IMMEDIATE / COMMIT.
-        Synchronizes full_name and phone to PersonnelStore when a matching staff/volunteer record exists.
+        Atomically upserts user profile into SQLite user_profiles keyed by user_email & citizen_uid
+        using BEGIN IMMEDIATE / COMMIT, and mirrors to Firestore under user_profiles/{citizen_uid}.
         """
         clean_email = (email or "").strip().lower()
         if not clean_email:
@@ -753,6 +817,7 @@ class DatabaseManager:
         clean_name = (full_name or "").strip()
         clean_phone = (phone or "").strip()
         clean_dob = (dob if dob is not None else (date_of_birth or "")).strip()
+        resolved_citizen_uid = (citizen_uid or "").strip() or generate_unique_citizen_id(clean_email)
         now_iso = datetime.now(timezone.utc).isoformat()
 
         with self._profile_connection() as conn:
@@ -760,10 +825,12 @@ class DatabaseManager:
             cursor.execute("BEGIN IMMEDIATE")
             try:
                 cursor.execute(
-                    "SELECT phone, avatar_url, role, phone_verified, created_at FROM user_profiles WHERE user_email = ?",
+                    "SELECT citizen_uid, phone, avatar_url, role, phone_verified, created_at FROM user_profiles WHERE user_email = ?",
                     (clean_email,)
                 )
                 existing = cursor.fetchone()
+                if existing and existing["citizen_uid"]:
+                    resolved_citizen_uid = existing["citizen_uid"]
 
                 final_avatar = avatar_url if avatar_url is not None else (existing["avatar_url"] if existing else "")
                 final_role = role if role is not None else (existing["role"] if existing else "CITIZEN")
@@ -781,9 +848,10 @@ class DatabaseManager:
                     final_phone_verified = 0
 
                 cursor.execute("""
-                    INSERT INTO user_profiles (user_email, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO user_profiles (user_email, citizen_uid, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(user_email) DO UPDATE SET
+                        citizen_uid = excluded.citizen_uid,
                         full_name = excluded.full_name,
                         phone = excluded.phone,
                         date_of_birth = excluded.date_of_birth,
@@ -791,11 +859,11 @@ class DatabaseManager:
                         role = excluded.role,
                         phone_verified = excluded.phone_verified,
                         updated_at = excluded.updated_at
-                """, (clean_email, clean_name, clean_phone, clean_dob, final_avatar, final_role, final_phone_verified, created_at, now_iso))
+                """, (clean_email, resolved_citizen_uid, clean_name, clean_phone, clean_dob, final_avatar, final_role, final_phone_verified, created_at, now_iso))
                 conn.execute("COMMIT")
                 cursor.execute(
                     """
-                    SELECT user_email, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at
+                    SELECT user_email, citizen_uid, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at, updated_at
                     FROM user_profiles
                     WHERE user_email = ?
                     """,
@@ -812,26 +880,26 @@ class DatabaseManager:
                     pass
                 raise
 
-        # Best-effort non-blocking mirror to Cloud Firestore when live credentials exist
+        # Mirror to Cloud Firestore (or mock repository in isolated tests) keyed by citizen_uid
         try:
             from core.firestore_db import FirestoreRepository
             fs_repo = FirestoreRepository.get_instance()
-            if fs_repo.is_live:
-                p_digits = re.sub(r"\D", "", clean_phone)
-                valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
-                fs_repo.upsert_user_profile({
-                    "email": clean_email,
-                    "full_name": clean_name,
-                    "phone": clean_phone,
-                    "date_of_birth": clean_dob,
-                    "dob": clean_dob,
-                    "avatar_url": final_avatar,
-                    "role": final_role,
-                    "phone_verified": bool(final_phone_verified),
-                    "is_complete": bool(len(clean_name) >= 2 and valid_phone_len and clean_dob and final_avatar),
-                    "created_at": created_at,
-                    "updated_at": now_iso,
-                })
+            p_digits = re.sub(r"\D", "", clean_phone)
+            valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+            fs_repo.upsert_user_profile({
+                "citizen_uid": persisted_row.get("citizen_uid") or resolved_citizen_uid,
+                "email": clean_email,
+                "full_name": clean_name,
+                "phone": clean_phone,
+                "date_of_birth": clean_dob,
+                "dob": clean_dob,
+                "avatar_url": final_avatar,
+                "role": final_role,
+                "phone_verified": bool(final_phone_verified),
+                "is_complete": bool(len(clean_name) >= 2 and valid_phone_len and clean_dob and final_avatar),
+                "created_at": created_at,
+                "updated_at": now_iso,
+            })
         except Exception:
             pass
 
@@ -862,6 +930,7 @@ class DatabaseManager:
         p_digits = re.sub(r"\D", "", saved_phone)
         is_comp = bool(len(saved_name) >= 2 and len(p_digits) >= 10 and saved_dob and saved_avatar)
         return {
+            "citizen_uid": persisted_row.get("citizen_uid") or resolved_citizen_uid,
             "email": persisted_row.get("user_email") or clean_email,
             "full_name": saved_name,
             "phone": saved_phone,
@@ -902,7 +971,8 @@ class DatabaseManager:
         cluster_duplicates: bool = True,
         citizen_name: Optional[str] = None,
         citizen_phone: Optional[str] = None,
-        citizen_email: Optional[str] = None
+        citizen_email: Optional[str] = None,
+        citizen_uid: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Creates a new civic incident report with an auto-incrementing CF-2026-XXXX ID.
@@ -946,14 +1016,16 @@ class DatabaseManager:
         seq_name = "report_demo_2026" if is_demo else "report_2026"
         prefix = "CF-DEMO-2026-" if is_demo else "CF-2026-"
 
-        # Resolve reporter profile outside the BEGIN IMMEDIATE write transaction
-        # to avoid opening a second SQLite connection to the same locked database file.
+        # Resolve reporter identity + deterministic citizen_uid outside BEGIN IMMEDIATE
         resolved_email = (citizen_email or (clean_created_by if "@" in clean_created_by else "")).strip().lower()
+        resolved_citizen_uid = (citizen_uid or "").strip() or (generate_unique_citizen_id(resolved_email) if resolved_email else "")
         resolved_name = (citizen_name or "").strip()
         resolved_phone = (citizen_phone or "").strip()
-        if resolved_email and (not resolved_name or not resolved_phone):
+        if resolved_email and (not resolved_name or not resolved_phone or not resolved_citizen_uid):
             try:
                 c_prof = self.get_user_profile(resolved_email)
+                if not resolved_citizen_uid:
+                    resolved_citizen_uid = (c_prof.get("citizen_uid") or "").strip()
                 if not resolved_name:
                     resolved_name = (c_prof.get("full_name") or "").strip()
                 if not resolved_phone:
@@ -1192,6 +1264,9 @@ class DatabaseManager:
                     insert_cols.append("closure_ai_verified")
                     insert_vals.append(0)
 
+                if "citizen_uid" in report_cols:
+                    insert_cols.append("citizen_uid")
+                    insert_vals.append(resolved_citizen_uid or None)
                 if "citizen_name" in report_cols:
                     insert_cols.append("citizen_name")
                     insert_vals.append(resolved_name or None)
@@ -1201,6 +1276,15 @@ class DatabaseManager:
                 if "citizen_email" in report_cols:
                     insert_cols.append("citizen_email")
                     insert_vals.append(resolved_email or None)
+                if "reporter_email" in report_cols:
+                    insert_cols.append("reporter_email")
+                    insert_vals.append(resolved_email or None)
+                if "reporter_name" in report_cols:
+                    insert_cols.append("reporter_name")
+                    insert_vals.append(resolved_name or None)
+                if "reporter_phone" in report_cols:
+                    insert_cols.append("reporter_phone")
+                    insert_vals.append(resolved_phone or None)
 
                 for col in insert_cols:
                     assert_safe_column_name(col)
@@ -1254,6 +1338,8 @@ class DatabaseManager:
             if sub_by:
                 try:
                     c_prof = self.get_user_profile(sub_by)
+                    if not report_data.get("citizen_uid"):
+                        report_data["citizen_uid"] = c_prof.get("citizen_uid") or (generate_unique_citizen_id(sub_by) if "@" in str(sub_by) else "")
                     if not report_data.get("citizen_name"):
                         report_data["citizen_name"] = c_prof.get("full_name") or sub_by
                     if not report_data.get("citizen_phone"):
@@ -1264,6 +1350,12 @@ class DatabaseManager:
                     report_data["citizen_avatar_url"] = c_prof.get("avatar_url") or ""
                 except Exception:
                     pass
+            if not report_data.get("reporter_email") and report_data.get("citizen_email"):
+                report_data["reporter_email"] = report_data["citizen_email"]
+            if not report_data.get("reporter_name") and report_data.get("citizen_name"):
+                report_data["reporter_name"] = report_data["citizen_name"]
+            if not report_data.get("reporter_phone") and report_data.get("citizen_phone"):
+                report_data["reporter_phone"] = report_data["citizen_phone"]
             if report_data.get("latitude") is not None and report_data.get("longitude") is not None:
                 report_data["google_maps_url"] = (
                     f"https://www.google.com/maps/dir/?api=1&destination="
@@ -1806,6 +1898,8 @@ class DatabaseManager:
                 if sub_by:
                     try:
                         c_prof = self.get_user_profile(sub_by)
+                        if not rd.get("citizen_uid"):
+                            rd["citizen_uid"] = c_prof.get("citizen_uid") or (generate_unique_citizen_id(sub_by) if "@" in str(sub_by) else "")
                         if not rd.get("citizen_name"):
                             rd["citizen_name"] = c_prof.get("full_name") or sub_by
                         if not rd.get("citizen_phone"):
@@ -1816,6 +1910,12 @@ class DatabaseManager:
                         rd["citizen_avatar_url"] = c_prof.get("avatar_url") or ""
                     except Exception:
                         pass
+                if not rd.get("reporter_email") and rd.get("citizen_email"):
+                    rd["reporter_email"] = rd["citizen_email"]
+                if not rd.get("reporter_name") and rd.get("citizen_name"):
+                    rd["reporter_name"] = rd["citizen_name"]
+                if not rd.get("reporter_phone") and rd.get("citizen_phone"):
+                    rd["reporter_phone"] = rd["citizen_phone"]
                 if rd.get("latitude") is not None and rd.get("longitude") is not None:
                     rd["google_maps_url"] = (
                         f"https://www.google.com/maps/dir/?api=1&destination="
@@ -1908,25 +2008,47 @@ class DatabaseManager:
                 user_email = getattr(user, "email", "") or (user.get("email", "") if isinstance(user, dict) else "")
                 assigned_ward = getattr(user, "assigned_ward", "") or (user.get("assigned_ward", "") if isinstance(user, dict) else "")
 
-            # Apply Row-Level Security filters
+            # Apply Row-Level Security filters (Strict citizen_uid isolation)
+            cursor.execute("PRAGMA table_info(reports)")
+            r_cols_rls = {r[1] for r in cursor.fetchall()}
+            has_citizen_uid_col = "citizen_uid" in r_cols_rls
+            has_citizen_email_col = "citizen_email" in r_cols_rls
+            has_reporter_email_col = "reporter_email" in r_cols_rls
+
             if user is None:
                 # Public unauthenticated caller: accessible reports sanitized for public consumption
                 pass
             elif "CITIZEN" in user_role or "RESIDENT" in user_role:
-                query += """ AND (
-                    report_id IN (
-                        SELECT report_id FROM status_history 
-                        WHERE old_status IS NULL AND (changed_by = ? OR changed_by = ?)
-                    )
-                    OR admin_notes LIKE ?
-                    OR admin_notes LIKE ?
-                )"""
-                params.extend([
-                    user_ident or "anonymous",
-                    user_email or user_ident or "anonymous",
-                    f"%{user_ident}%" if user_ident else "%___none___%",
-                    f"%{user_email}%" if user_email else "%___none___%"
-                ])
+                clean_u_email = (user_email or (user_ident if "@" in str(user_ident) else "") or "").strip().lower()
+                clean_u_ident = (user_ident or "").strip().lower()
+                user_citizen_uid = (
+                    (getattr(user, "citizen_uid", None) or (user.get("citizen_uid") if isinstance(user, dict) else None) or "").strip()
+                    or (generate_unique_citizen_id(clean_u_email or clean_u_ident) if (clean_u_email or clean_u_ident) else "")
+                )
+
+                legacy_clauses = [
+                    "report_id IN (SELECT report_id FROM status_history WHERE old_status IS NULL AND LOWER(changed_by) IN (?, ?))"
+                ]
+                legacy_params: List[Any] = [
+                    clean_u_ident or "__none__",
+                    clean_u_email or clean_u_ident or "__none__",
+                ]
+                if clean_u_email:
+                    if has_citizen_email_col:
+                        legacy_clauses.append("LOWER(COALESCE(citizen_email, '')) = ?")
+                        legacy_params.append(clean_u_email)
+                    if has_reporter_email_col:
+                        legacy_clauses.append("LOWER(COALESCE(reporter_email, '')) = ?")
+                        legacy_params.append(clean_u_email)
+                legacy_sql = "(" + " OR ".join(legacy_clauses) + ")"
+
+                if has_citizen_uid_col and user_citizen_uid:
+                    query += f" AND (citizen_uid = ? OR ((citizen_uid IS NULL OR citizen_uid = '') AND {legacy_sql}))"
+                    params.append(user_citizen_uid)
+                    params.extend(legacy_params)
+                else:
+                    query += f" AND {legacy_sql}"
+                    params.extend(legacy_params)
             elif "VOLUNTEER" in user_role:
                 # Ward-Free Mandal-Wide Open Volunteer Pool:
                 # Reports verified/accepted by reviewers ('REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED')
@@ -1993,6 +2115,8 @@ class DatabaseManager:
                 if sub_by:
                     try:
                         c_prof = self.get_user_profile(sub_by)
+                        if not rd.get("citizen_uid"):
+                            rd["citizen_uid"] = c_prof.get("citizen_uid") or (generate_unique_citizen_id(sub_by) if "@" in str(sub_by) else "")
                         if not rd.get("citizen_name"):
                             rd["citizen_name"] = c_prof.get("full_name") or sub_by
                         if not rd.get("citizen_phone"):
@@ -2003,6 +2127,12 @@ class DatabaseManager:
                         rd["citizen_avatar_url"] = c_prof.get("avatar_url") or ""
                     except Exception:
                         pass
+                if not rd.get("reporter_email") and rd.get("citizen_email"):
+                    rd["reporter_email"] = rd["citizen_email"]
+                if not rd.get("reporter_name") and rd.get("citizen_name"):
+                    rd["reporter_name"] = rd["citizen_name"]
+                if not rd.get("reporter_phone") and rd.get("citizen_phone"):
+                    rd["reporter_phone"] = rd["citizen_phone"]
                 if rd.get("latitude") is not None and rd.get("longitude") is not None:
                     rd["google_maps_url"] = (
                         f"https://www.google.com/maps/dir/?api=1&destination="

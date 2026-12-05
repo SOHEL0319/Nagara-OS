@@ -90,6 +90,28 @@ class FirestoreRepository:
         clean_doc.setdefault("updated_at", now_iso)
         clean_doc.setdefault("status", "NEW")
 
+        r_email = (clean_doc.get("reporter_email") or clean_doc.get("citizen_email") or "").strip().lower()
+        r_name = (clean_doc.get("reporter_name") or clean_doc.get("citizen_name") or "").strip()
+        r_phone = (clean_doc.get("reporter_phone") or clean_doc.get("citizen_phone") or "").strip()
+        r_uid = (clean_doc.get("citizen_uid") or "").strip()
+        if not r_uid and r_email:
+            try:
+                from core.database import generate_unique_citizen_id
+                r_uid = generate_unique_citizen_id(r_email)
+            except Exception:
+                pass
+        if r_uid:
+            clean_doc["citizen_uid"] = r_uid
+        if r_email:
+            clean_doc["reporter_email"] = r_email
+            clean_doc.setdefault("citizen_email", r_email)
+        if r_name:
+            clean_doc["reporter_name"] = r_name
+            clean_doc.setdefault("citizen_name", r_name)
+        if r_phone:
+            clean_doc["reporter_phone"] = r_phone
+            clean_doc.setdefault("citizen_phone", r_phone)
+
         if self.is_live:
             try:
                 doc_ref = self._client.collection(COLLECTION_REPORTS).document(report_id)
@@ -245,43 +267,112 @@ class FirestoreRepository:
     # --- User Profiles Repository Operations ---
 
     @staticmethod
-    def _profile_doc_id(email: str) -> str:
-        clean = (email or "").strip().lower()
-        return clean.replace("/", "_").replace(" ", "_")
-
-    def get_user_profile(self, email: str) -> Optional[Dict[str, Any]]:
-        """Retrieves persisted user profile document keyed by lowercase email."""
+    def _profile_doc_id(email: str = "", citizen_uid: str = "") -> str:
+        clean_uid = (citizen_uid or "").strip()
+        if clean_uid:
+            return clean_uid.replace("/", "_").replace(" ", "_")
         clean_email = (email or "").strip().lower()
-        if not clean_email:
+        if clean_email:
+            try:
+                from core.database import generate_unique_citizen_id
+                uid = generate_unique_citizen_id(clean_email)
+                if uid:
+                    return uid
+            except Exception:
+                pass
+        return clean_email.replace("/", "_").replace(" ", "_")
+
+    @staticmethod
+    def _legacy_email_doc_id(email: str) -> str:
+        return (email or "").strip().lower().replace("/", "_").replace(" ", "_")
+
+    def get_user_profile(self, email: str = "", citizen_uid: str = "") -> Optional[Dict[str, Any]]:
+        """Retrieves persisted user profile document keyed by citizen_uid (with seamless legacy email fallback)."""
+        clean_email = (email or "").strip().lower()
+        resolved_uid = (citizen_uid or "").strip()
+        if not resolved_uid and clean_email:
+            try:
+                from core.database import generate_unique_citizen_id
+                resolved_uid = generate_unique_citizen_id(clean_email)
+            except Exception:
+                pass
+        if not resolved_uid and not clean_email:
             return None
-        doc_id = self._profile_doc_id(clean_email)
+
+        uid_doc_id = self._profile_doc_id(clean_email, resolved_uid)
+        legacy_doc_id = self._legacy_email_doc_id(clean_email) if clean_email else ""
+
         if self.is_live:
             try:
-                snap = self._client.collection(COLLECTION_PROFILES).document(doc_id).get()
+                snap = self._client.collection(COLLECTION_PROFILES).document(uid_doc_id).get()
                 if snap.exists:
                     data = snap.to_dict() or {}
-                    data.setdefault("email", clean_email)
+                    if clean_email:
+                        data.setdefault("email", clean_email)
+                    if resolved_uid:
+                        data.setdefault("citizen_uid", resolved_uid)
                     return data
+                # Legacy migration lookup by old email document key
+                if legacy_doc_id and legacy_doc_id != uid_doc_id:
+                    leg_snap = self._client.collection(COLLECTION_PROFILES).document(legacy_doc_id).get()
+                    if leg_snap.exists:
+                        data = leg_snap.to_dict() or {}
+                        data.setdefault("email", clean_email)
+                        if resolved_uid:
+                            data["citizen_uid"] = resolved_uid
+                            try:
+                                self._client.collection(COLLECTION_PROFILES).document(uid_doc_id).set(data, merge=True)
+                            except Exception:
+                                pass
+                        return data
+                if clean_email:
+                    matches = list(self._client.collection(COLLECTION_PROFILES).where("email", "==", clean_email).limit(1).stream())
+                    if matches:
+                        data = matches[0].to_dict() or {}
+                        data.setdefault("email", clean_email)
+                        if resolved_uid:
+                            data.setdefault("citizen_uid", resolved_uid)
+                        return data
             except Exception as e:
-                logger.warning(f"[Firestore] Failed to read profile {clean_email}: {e}")
+                logger.warning(f"[Firestore] Failed to read profile {uid_doc_id or clean_email}: {e}")
             return None
-        return self._mock_data.get(COLLECTION_PROFILES, {}).get(clean_email)
+
+        profiles_map = self._mock_data.get(COLLECTION_PROFILES, {})
+        if uid_doc_id and uid_doc_id in profiles_map:
+            return profiles_map[uid_doc_id]
+        if clean_email and clean_email in profiles_map:
+            return profiles_map[clean_email]
+        for v in profiles_map.values():
+            if isinstance(v, dict) and ((clean_email and v.get("email") == clean_email) or (resolved_uid and v.get("citizen_uid") == resolved_uid)):
+                return v
+        return None
 
     def upsert_user_profile(self, profile_dict: Dict[str, Any]) -> bool:
-        """Persists user profile document keyed by lowercase email in Firestore (non-fatal if offline)."""
+        """Persists unified user profile document keyed by citizen_uid in Firestore."""
         clean_email = (profile_dict.get("email") or "").strip().lower()
-        if not clean_email:
+        resolved_uid = (profile_dict.get("citizen_uid") or "").strip()
+        if not resolved_uid and clean_email:
+            try:
+                from core.database import generate_unique_citizen_id
+                resolved_uid = generate_unique_citizen_id(clean_email)
+            except Exception:
+                pass
+        if not clean_email and not resolved_uid:
             return False
+
         doc = dict(profile_dict)
-        doc["email"] = clean_email
-        doc_id = self._profile_doc_id(clean_email)
+        if clean_email:
+            doc["email"] = clean_email
+        if resolved_uid:
+            doc["citizen_uid"] = resolved_uid
+        doc_id = self._profile_doc_id(clean_email, resolved_uid)
         if self.is_live:
             try:
                 self._client.collection(COLLECTION_PROFILES).document(doc_id).set(doc, merge=True)
                 return True
             except Exception as e:
-                logger.warning(f"[Firestore] Failed to mirror profile {clean_email}: {e}")
+                logger.warning(f"[Firestore] Failed to mirror profile {doc_id}: {e}")
                 return False
-        self._mock_data.setdefault(COLLECTION_PROFILES, {})[clean_email] = doc
+        self._mock_data.setdefault(COLLECTION_PROFILES, {})[doc_id] = doc
         return True
 

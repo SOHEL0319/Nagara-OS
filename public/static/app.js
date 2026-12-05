@@ -6343,9 +6343,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const citNameVal = (prof?.full_name || prof?.display_name || state?.user?.display_name || "").trim();
     const citPhoneVal = (prof?.phone || "").trim();
     const citEmailVal = (prof?.email || activeIdent.email || state?.user?.email || "").trim().toLowerCase();
+    const citUidVal = (prof?.citizen_uid || state?.user?.citizen_uid || "").trim();
     if (citNameVal) formData.append("citizen_name", citNameVal);
     if (citPhoneVal) formData.append("citizen_phone", citPhoneVal);
     if (citEmailVal) formData.append("citizen_email", citEmailVal);
+    if (citUidVal) formData.append("citizen_uid", citUidVal);
 
     if (uploadFile) {
       formData.append("file", uploadFile, uploadFile.name || "live_capture.jpg");
@@ -7185,11 +7187,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // Ownership Filtering: include citizen_email, submitted_by, reporter_email, citizen_name, and local submitted IDs; newest first
+      // Strict Ownership Filtering: isolated by citizen_uid (with exact email legacy fallback + tracked local IDs; zero cross-user leakage)
       if (timelineContainer) {
         let userReports = [];
         const currentEmail = (activeIdent.email || state?.user?.email || state?.user?.username || "").trim().toLowerCase();
-        const savedFullName = (currentUserProfileCache?.full_name || currentUserProfileCache?.display_name || state?.user?.display_name || "").trim().toLowerCase();
+        const currentCitizenUid = (
+          currentUserProfileCache?.citizen_uid ||
+          state?.user?.citizen_uid ||
+          data?.citizen_uid ||
+          (typeof localStorage !== "undefined" ? localStorage.getItem("nagara_active_citizen_uid") : "") ||
+          ""
+        ).trim();
+        let scopedReports = reports;
+        if (state?.token) {
+          try {
+            const citResp = await fetch("/api/citizen/reports?limit=50", {
+              headers: hdrs,
+              credentials: "include"
+            });
+            if (citResp.ok) {
+              const citData = await citResp.json();
+              if (Array.isArray(citData?.reports)) {
+                scopedReports = citData.reports;
+              }
+            }
+          } catch (_) {}
+        }
+
         let trackedIds = [];
         try {
           if (currentEmail) {
@@ -7197,36 +7221,20 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } catch (_) {}
 
-        if (currentEmail || savedFullName || trackedIds.length > 0) {
-          userReports = reports.filter(r => {
+        if (currentCitizenUid || currentEmail || trackedIds.length > 0) {
+          userReports = scopedReports.filter(r => {
             const rId = r?.report_id || r?.id || "";
-            if (trackedIds.includes(rId)) return true;
-            const sub = (r?.citizen_email || r?.submitted_by || r?.reporter_email || r?.user_email || r?.email || "").toLowerCase();
-            const uid = (r?.user_id || r?.uid || "").toLowerCase();
-            const cName = (r?.citizen_name || "").trim().toLowerCase();
-            if (currentEmail && (sub === currentEmail || uid === currentEmail || (currentEmail.includes("@") && sub.includes(currentEmail.split("@")[0])))) {
-              return true;
+            const rUid = (r?.citizen_uid || "").trim();
+            if (rUid && currentCitizenUid) {
+              return rUid === currentCitizenUid;
             }
-            if (savedFullName && savedFullName.length >= 2 && cName === savedFullName) {
+            if (trackedIds.includes(rId)) return true;
+            const sub = (r?.citizen_email || r?.reporter_email || r?.submitted_by || r?.user_email || r?.email || "").trim().toLowerCase();
+            if (currentEmail && sub && sub === currentEmail) {
               return true;
             }
             return false;
           });
-        }
-
-        if (userReports.length === 0) {
-          const citizenCandidates = reports.filter(r => {
-            const s = (r?.citizen_email || r?.submitted_by || "").toLowerCase();
-            return s.includes("resident") || s.includes("citizen");
-          });
-          if (citizenCandidates.length > 0) {
-            userReports = citizenCandidates;
-          } else {
-            const res = reports.filter(r => ["RESOLVED", "VERIFIED", "COMPLETED"].includes((r?.status || "").toUpperCase()));
-            const prog = reports.filter(r => ["IN_PROGRESS", "ASSIGNED", "UNDER_REVIEW"].includes((r?.status || "").toUpperCase()));
-            userReports = [...res.slice(0, 2), ...prog.slice(0, 2)];
-            if (userReports.length === 0) userReports = reports.slice(0, 4);
-          }
         }
 
         userReports.sort((a, b) => new Date(b?.created_at || 0).getTime() - new Date(a?.created_at || 0).getTime());
@@ -7729,6 +7737,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const uEmail = (actEmail || actUser?.email || actUser?.username || state.user?.email || "").trim().toLowerCase();
     const serverProfile = (userData && typeof userData === "object" && userData.profile) ? userData.profile : null;
+    const resolvedCitizenUid = (
+      userData?.citizen_uid ||
+      actUser?.citizen_uid ||
+      serverProfile?.citizen_uid ||
+      ""
+    ).trim();
     const serverIsComplete = (userData && typeof userData === "object" && typeof userData.is_complete === "boolean")
       ? userData.is_complete
       : undefined;
@@ -7781,6 +7795,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typeof state.user === "object") {
         state.user.role = resolvedRole;
         if (!state.user.email && uEmail) state.user.email = uEmail;
+        if (resolvedCitizenUid) state.user.citizen_uid = resolvedCitizenUid;
       }
       const userJson = JSON.stringify(state.user);
       sessionStorage.setItem("civicfix_user", userJson);
@@ -7788,6 +7803,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         localStorage.setItem("civicfix_user", userJson);
         localStorage.setItem("civicfix_role", resolvedRole);
+        if (resolvedCitizenUid) {
+          localStorage.setItem("nagara_active_citizen_uid", resolvedCitizenUid);
+        }
         if (uEmail && uEmail !== "user@atmakur.gov.in" && uEmail.includes("@")) {
           localStorage.setItem("civicfix_user_email", uEmail);
         }
@@ -15256,8 +15274,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (heroRole) heroRole.textContent = activeRole;
 
-    return { email: activeEmail, role: activeRole };
+    const uidPill = document.getElementById("profile-citizen-uid-pill");
+    const uidText = document.getElementById("profile-citizen-uid-text");
+    const activeCitizenUid = (
+      profile?.citizen_uid ||
+      currentUserProfileCache?.citizen_uid ||
+      state?.user?.citizen_uid ||
+      ""
+    ).trim();
+    if (uidPill && uidText) {
+      if (activeCitizenUid) {
+        uidText.textContent = "ID: " + activeCitizenUid;
+        uidPill.dataset.citizenUid = activeCitizenUid;
+        uidPill.style.display = "inline-flex";
+      } else {
+        uidPill.style.display = "none";
+      }
+    }
+
+    return { email: activeEmail, role: activeRole, citizen_uid: activeCitizenUid };
   }
+
+  window.copyCitizenUniqueId = async function () {
+    const uidPill = document.getElementById("profile-citizen-uid-pill");
+    const rawUid = (
+      uidPill?.dataset?.citizenUid ||
+      currentUserProfileCache?.citizen_uid ||
+      state?.user?.citizen_uid ||
+      ""
+    ).trim();
+    if (!rawUid) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(rawUid);
+      }
+      if (typeof window.showToast === "function") {
+        window.showToast(`Citizen ID copied: ${rawUid}`, "success");
+      }
+    } catch (_) {
+      if (typeof window.showToast === "function") {
+        window.showToast(`Citizen ID: ${rawUid}`, "info");
+      }
+    }
+  };
 
   function getProfileMissingFields() {
     const missing = [];
@@ -15427,6 +15486,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "nagara_profile_v2_" + cleanEmail,
       "civicfix_saved_profile_" + cleanEmail
     ];
+    const knownUid = (state?.user?.citizen_uid || "").trim();
+    if (knownUid) {
+      keys.unshift("nagara_uid_" + knownUid);
+    }
     for (const k of keys) {
       for (const store of [localStorage, sessionStorage]) {
         try {
@@ -15446,15 +15509,29 @@ document.addEventListener("DOMContentLoaded", () => {
   function persistLocalProfile(email, prof) {
     const cleanEmail = String(email || "").trim().toLowerCase();
     if (!cleanEmail || isPlaceholderEmail(cleanEmail) || !prof) return;
-    const normalized = { ...prof, email: cleanEmail, is_complete: true, is_profile_complete: true };
+    const resolvedUid = (prof.citizen_uid || state?.user?.citizen_uid || "").trim();
+    const normalized = {
+      ...prof,
+      email: cleanEmail,
+      ...(resolvedUid ? { citizen_uid: resolvedUid } : {}),
+      is_complete: true,
+      is_profile_complete: true
+    };
     const serialized = JSON.stringify(normalized);
     try {
       localStorage.setItem("nagara_profile_v2_" + cleanEmail, serialized);
       localStorage.setItem("civicfix_saved_profile_" + cleanEmail, serialized);
       localStorage.setItem("civicfix_profile_complete_" + cleanEmail, "1");
+      if (resolvedUid) {
+        localStorage.setItem("nagara_uid_" + resolvedUid, serialized);
+        localStorage.setItem("nagara_active_citizen_uid", resolvedUid);
+      }
     } catch (_) {}
     try {
       sessionStorage.setItem("nagara_profile_v2_" + cleanEmail, serialized);
+      if (resolvedUid) {
+        sessionStorage.setItem("nagara_uid_" + resolvedUid, serialized);
+      }
     } catch (_) {}
   }
 
@@ -16363,6 +16440,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       const data = await resp.json();
       if (resp.ok && data.is_complete === true && data.profile) {
+        const savedCitizenUid = (data.citizen_uid || data.profile?.citizen_uid || state?.user?.citizen_uid || "").trim();
+        if (savedCitizenUid) {
+          data.profile.citizen_uid = savedCitizenUid;
+        }
         currentUserProfileCache = data.profile;
         window.currentUserProfileCache = data.profile;
         setSelectedProfileAvatarState(data.profile.avatar_url || effectiveAvatar);
@@ -16388,6 +16469,7 @@ document.addEventListener("DOMContentLoaded", () => {
           state.user.display_name = data.profile.full_name || data.profile.display_name || fullName;
           if (!state.user.email && savedEmail) state.user.email = savedEmail;
           if (!state.user.role) state.user.role = resolvedPostSaveRole;
+          if (savedCitizenUid) state.user.citizen_uid = savedCitizenUid;
         }
         try {
           if (savedEmail) {
