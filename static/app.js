@@ -6131,7 +6131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnSubmit) {
       if (btnSubmit.disabled) return;
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = `<span>⏳</span> <span>Verifying image &amp; submitting...</span>`;
+      btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>⏳</span> <span class="hold-btn-label">Verifying image &amp; submitting...</span></span>`;
     }
 
     if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
@@ -6173,7 +6173,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typeof window.showToast === "function") window.showToast(msg, "warning");
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>🚀</span> <span>Submit Municipal Report</span>`;
+        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
       }
       return;
     }
@@ -6208,7 +6208,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>🚀</span> <span>Submit Municipal Report</span>`;
+        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
       }
       return;
     }
@@ -6355,7 +6355,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (descInput) descInput.value = "";
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>🚀</span> <span>Submit Municipal Report</span>`;
+        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
       }
       return;
     }
@@ -6516,10 +6516,11 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>🚀</span> <span>Submit Municipal Report</span>`;
+        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
       }
     }
   };
+  window.submitMunicipalReport = window.submitCitizenDirectReport;
 
   window.selectCsatStar = function (reportId, starNumber) {
     citizenCsatRatings[reportId] = starNumber;
@@ -15259,7 +15260,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function validateProfileModalCompleteness() {
     const missing = getProfileMissingFields();
     const isComplete = missing.length === 0;
-    const btn = document.getElementById("profile-btn-submit");
+    const btn = document.getElementById("user-profile-save-btn") || document.getElementById("profile-btn-submit");
     const gateBanner = document.getElementById("profile-gate-banner");
 
     if (btn) {
@@ -16248,9 +16249,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const emailInputVal = (document.getElementById("profile-email")?.value || "").trim().toLowerCase();
     const emailVal = (!isPlaceholderEmail(emailInputVal) ? emailInputVal : resolvedIdent.email).trim().toLowerCase();
     const fb = document.getElementById("profile-feedback");
-    const btn = document.getElementById("profile-btn-submit");
+    const btn = document.getElementById("user-profile-save-btn") || document.getElementById("profile-btn-submit");
     const spinner = document.getElementById("profile-btn-spinner");
-    const btnTextSpan = btn ? btn.querySelector("span:last-child") : null;
+    const btnTextSpan = btn ? (btn.querySelector(".hold-btn-label") || btn.querySelector("span:last-child")) : null;
 
     if (!emailVal || isPlaceholderEmail(emailVal)) {
       const msg = "Please sign in with a valid email before saving your profile.";
@@ -16419,11 +16420,165 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Network error: " + err.message, "error");
     } finally {
       if (spinner) spinner.style.display = "none";
-      if (btnTextSpan) btnTextSpan.textContent = "Save Profile";
+      if (btnTextSpan) btnTextSpan.textContent = "Hold to Save Profile";
       validateProfileModalCompleteness();
     }
   }
   window.submitUserProfile = submitUserProfile;
+
+  function attachHoldToConfirmButton(buttonEl, options = {}) {
+    if (!buttonEl || buttonEl._hasHoldConfirmBound) return;
+    buttonEl._hasHoldConfirmBound = true;
+
+    const durationMs = Number(options.durationMs) > 0 ? Number(options.durationMs) : 1200;
+    const holdLabel = options.holdLabel || "Hold";
+    const defaultLabel = options.defaultLabel || "Hold to Confirm";
+    const successLabel = options.successLabel || "Confirmed!";
+    const onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : () => {};
+
+    let rafId = null;
+    let startTs = 0;
+    let isHolding = false;
+    let keyActive = false;
+
+    const getLabelEl = () => buttonEl.querySelector(".hold-btn-label") || buttonEl.querySelector("span:last-child");
+
+    const setProgress = (pct) => {
+      const clamped = Math.max(0, Math.min(100, pct));
+      buttonEl.style.setProperty("--hold-progress", clamped.toFixed(1) + "%");
+      const labelEl = getLabelEl();
+      if (labelEl && isHolding) {
+        labelEl.textContent = `${holdLabel}... ${Math.round(clamped)}%`;
+      }
+    };
+
+    const cancelHold = (restoreText = true) => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      isHolding = false;
+      keyActive = false;
+      buttonEl.classList.remove("is-holding");
+      buttonEl.style.setProperty("--hold-progress", "0%");
+      if (restoreText) {
+        const labelEl = getLabelEl();
+        if (labelEl && !buttonEl.disabled) {
+          labelEl.textContent = defaultLabel;
+        }
+      }
+    };
+
+    const completeHold = async (triggerEvent) => {
+      cancelHold(false);
+      buttonEl.classList.add("is-confirmed");
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate([25, 30, 40]);
+        }
+      } catch (_) {}
+      const labelEl = getLabelEl();
+      if (labelEl) labelEl.textContent = successLabel;
+      setTimeout(() => buttonEl.classList.remove("is-confirmed"), 600);
+      buttonEl._allowProgrammaticSubmit = true;
+      try {
+        await onConfirm(triggerEvent);
+      } finally {
+        buttonEl._allowProgrammaticSubmit = false;
+      }
+    };
+
+    const startHold = (triggerEvent) => {
+      if (buttonEl.disabled || isHolding) return;
+      isHolding = true;
+      startTs = performance.now();
+      buttonEl.classList.add("is-holding");
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(18);
+        }
+      } catch (_) {}
+      setProgress(0);
+
+      const step = (now) => {
+        if (!isHolding) return;
+        const elapsed = now - startTs;
+        const pct = (elapsed / durationMs) * 100;
+        if (elapsed >= durationMs) {
+          completeHold(triggerEvent);
+          return;
+        }
+        setProgress(pct);
+        rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    if (typeof window !== "undefined" && "PointerEvent" in window) {
+      buttonEl.addEventListener("pointerdown", (e) => {
+        if (e.button && e.button !== 0) return;
+        startHold(e);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(ev => {
+        buttonEl.addEventListener(ev, () => {
+          if (isHolding) cancelHold(true);
+        });
+      });
+    } else {
+      buttonEl.addEventListener("touchstart", (e) => startHold(e), { passive: true });
+      ["touchend", "touchcancel"].forEach(ev => {
+        buttonEl.addEventListener(ev, () => {
+          if (isHolding) cancelHold(true);
+        });
+      });
+      buttonEl.addEventListener("mousedown", (e) => {
+        if (e.button === 0) startHold(e);
+      });
+      ["mouseup", "mouseleave"].forEach(ev => {
+        buttonEl.addEventListener(ev, () => {
+          if (isHolding) cancelHold(true);
+        });
+      });
+    }
+
+    buttonEl.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+        e.preventDefault();
+        if (!keyActive) {
+          keyActive = true;
+          startHold(e);
+        }
+      }
+    });
+    buttonEl.addEventListener("keyup", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        if (isHolding) cancelHold(true);
+      }
+    });
+    buttonEl.addEventListener("blur", () => {
+      if (isHolding) cancelHold(true);
+    });
+
+    buttonEl.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (buttonEl.disabled) return;
+      const allowBypass = (e.isTrusted === false) ||
+        buttonEl.dataset.holdBypass === "1" ||
+        buttonEl._allowProgrammaticSubmit === true;
+      if (allowBypass) {
+        buttonEl._allowProgrammaticSubmit = false;
+        onConfirm(e);
+        return;
+      }
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      const labelEl = getLabelEl();
+      if (labelEl && !isHolding && !buttonEl.disabled) {
+        labelEl.textContent = defaultLabel;
+      }
+    });
+  }
+  window.attachHoldToConfirmButton = attachHoldToConfirmButton;
 
   function setupUserProfileEvents() {
     const profileBtns = document.querySelectorAll("#topbar-btn-profile, #topbar-profile-btn, [data-testid='topbar-profile-btn']");
@@ -16443,16 +16598,27 @@ document.addEventListener("DOMContentLoaded", () => {
       profileForm._hasSubmitListener = true;
       profileForm.onsubmit = function (e) {
         if (e && typeof e.preventDefault === "function") e.preventDefault();
-        submitUserProfile(e);
       };
     }
-    const btnProfileSubmit = document.getElementById("profile-btn-submit");
-    if (btnProfileSubmit && !btnProfileSubmit._hasSubmitListener) {
-      btnProfileSubmit._hasSubmitListener = true;
-      btnProfileSubmit.onclick = function (e) {
-        if (e && typeof e.preventDefault === "function") e.preventDefault();
-        submitUserProfile(e);
-      };
+    const btnProfileSubmit = document.getElementById("user-profile-save-btn") || document.getElementById("profile-btn-submit");
+    if (btnProfileSubmit) {
+      attachHoldToConfirmButton(btnProfileSubmit, {
+        durationMs: 1200,
+        holdLabel: "Hold to Save",
+        defaultLabel: "Hold to Save Profile",
+        successLabel: "Saving Profile...",
+        onConfirm: (e) => submitUserProfile(e)
+      });
+    }
+    const btnCitizenSubmit = document.getElementById("citizen-btn-submit-report");
+    if (btnCitizenSubmit) {
+      attachHoldToConfirmButton(btnCitizenSubmit, {
+        durationMs: 1200,
+        holdLabel: "Hold to Submit",
+        defaultLabel: "Hold to Submit Report",
+        successLabel: "Submitting Report...",
+        onConfirm: () => window.submitMunicipalReport ? window.submitMunicipalReport() : window.submitCitizenDirectReport()
+      });
     }
     ["profile-full-name", "profile-phone", "profile-dob"].forEach(fieldId => {
       const el = document.getElementById(fieldId);

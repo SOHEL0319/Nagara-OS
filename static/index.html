@@ -145,7 +145,6 @@
         <nav class="citizen-glass-links" aria-label="Citizen Page Links">
           <button type="button" class="citizen-glass-nav-btn" id="btn-citizen-nav-submit" onclick="scrollToCitizenSection('citizen-submit-section')">Submit Report</button>
           <button type="button" class="citizen-glass-nav-btn" id="btn-citizen-nav-reports" onclick="scrollToCitizenSection('citizen-reports-section')">My Reports</button>
-          <button type="button" class="citizen-glass-nav-btn" id="btn-citizen-nav-crews" onclick="scrollToCitizenSection('citizen-workforce-card')">Active Crews &amp; Progress</button>
         </nav>
         <div class="citizen-glass-actions">
           <button type="button" class="citizen-glass-pill-btn" id="btn-citizen-nav-lang" onclick="toggleCitizenLanguage()" title="Toggle Language / భాషను మార్చండి">
@@ -659,7 +658,7 @@
             </div>
           </div>
 
-          <!-- Classy Motivational Citizen Hero -->
+          <!-- Classy Motivational Citizen Hero (Clean, Zero Duplicate Jump Buttons) -->
           <div class="card citizen-hero-card citizen-hero-banner" id="citizen-hero-card">
             <div class="citizen-hero-content">
               <div class="citizen-hero-tag">CIVIC PRIDE &bull; ATMAKUR CITIZEN EMPOWERMENT</div>
@@ -667,15 +666,6 @@
               <p class="citizen-hero-subtitle">
                 Every report you share guides our municipal road, sanitation, and waste clearance crews straight to where your neighborhood needs care—turning citizen awareness into shared civic pride.
               </p>
-              <div class="citizen-hero-actions">
-                <button type="button" class="btn btn-citizen-hero-action" id="btn-citizen-hero-report" onclick="scrollToCitizenSection('citizen-submit-section')">
-                  <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
-                  <span>Submit Civic Report</span>
-                </button>
-                <button type="button" class="btn btn-citizen-hero-secondary" id="btn-citizen-hero-reports" onclick="scrollToCitizenSection('citizen-reports-section')">
-                  <span>View My Reports</span>
-                </button>
-              </div>
             </div>
           </div>
 
@@ -696,7 +686,7 @@
               </div>
             </div>
 
-            <form id="citizen-direct-report-form" onsubmit="event.preventDefault(); submitCitizenDirectReport();">
+            <form id="citizen-direct-report-form" onsubmit="event.preventDefault();">
               <div class="citizen-form-grid">
                 <!-- Left Column: Photo Evidence & Live Camera Capture -->
                 <div>
@@ -828,9 +818,11 @@
               <div id="citizen-form-success" class="citizen-form-alert alert-success" style="display: none;" role="status"></div>
 
               <div class="citizen-form-submit-row">
-                <button type="submit" class="btn btn-citizen-primary btn-submit-large" id="citizen-btn-submit-report">
-                  <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                  <span>Submit Municipal Report</span>
+                <button type="submit" class="btn btn-citizen-primary btn-submit-large btn-hold-confirm" id="citizen-btn-submit-report" aria-label="Press and hold 1.2 seconds to submit municipal report">
+                  <span class="btn-hold-inner">
+                    <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <span class="hold-btn-label">Hold to Submit Report</span>
+                  </span>
                 </button>
               </div>
             </form>
@@ -855,70 +847,6 @@
 
             <div id="citizen-reports-timeline-container" class="citizen-reports-container">
               <div class="loading-state-box">Loading your reports and live resolution timeline...</div>
-            </div>
-          </div>
-
-          <!-- Active Municipal Workforce & Field Crews (No Duplicate Donut Chart on Citizen Page) -->
-          <div class="card citizen-workforce-card" id="citizen-workforce-card">
-            <div class="citizen-workforce-header">
-              <div>
-                <div class="citizen-section-badge">MUNICIPAL OPERATIONS &bull; FIELD TEAMS</div>
-                <h3 class="citizen-workforce-title">Active Municipal Workforce</h3>
-                <p class="citizen-workforce-desc">Dedicated field response crews serving neighborhoods across Atmakur.</p>
-              </div>
-              <div class="citizen-workforce-status-badge">
-                <span class="live-dot-pulse"></span>
-                <span>Field Operations Online</span>
-              </div>
-            </div>
-
-            <div class="citizen-workforce-grid">
-              <div class="citizen-crews-column">
-                <h4 class="citizen-column-heading">Active Field Crews Working Today</h4>
-                <div class="citizen-crew-cards">
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box road-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 19L8 5m8 14l4-14M11 9h2m-2 4h2m-2 4h2"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Road Restoration Crew (Unit 01)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active on Site</span>
-                      </div>
-                      <div class="citizen-crew-task">Rapid Pothole Filling &amp; Surface Patching</div>
-                      <div class="citizen-crew-meta">Scope: Wards 01–16 &bull; 4 Rapid-Response Units Deployed</div>
-                    </div>
-                  </div>
-
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box sanitation-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Dawn Sanitation Guardians (Unit 02)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active on Duty</span>
-                      </div>
-                      <div class="citizen-crew-task">Street Sanitation, Sweeping &amp; Drain Clearance</div>
-                      <div class="citizen-crew-meta">Scope: Commercial Corridors &bull; 6 Teams Operating</div>
-                    </div>
-                  </div>
-
-                  <div class="citizen-crew-item crew-unit-card">
-                    <div class="citizen-crew-icon-box waste-icon">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6m4-6v6"/></svg>
-                    </div>
-                    <div class="citizen-crew-details">
-                      <div class="citizen-crew-name-row">
-                        <span class="citizen-crew-name">Solid Waste Clearance Unit (Unit 03)</span>
-                        <span class="citizen-crew-status-pill pill-active">Active in Transit</span>
-                      </div>
-                      <div class="citizen-crew-task">Grievance Bin Evacuation &amp; Overflow Mitigation</div>
-                      <div class="citizen-crew-meta">Scope: Wards 17–32 &bull; 3 Compactor Trucks in Motion</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -5566,7 +5494,7 @@
       <div id="profile-feedback" class="profile-feedback-banner" style="display: none;" role="status"></div>
 
       <!-- Profile Edit Form (2-Column Grid) -->
-      <form id="user-profile-form" onsubmit="submitUserProfile(event)">
+      <form id="user-profile-form" onsubmit="event.preventDefault();">
         <div class="profile-form-grid">
           <div class="profile-form-col">
             <label for="profile-full-name">Full Display Name *</label>
@@ -5621,9 +5549,11 @@
 
         <div class="profile-form-actions">
           <button type="button" class="btn btn-secondary" id="profile-btn-cancel" onclick="closeUserProfileModal()">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="profile-btn-submit" disabled aria-disabled="true">
-            <span class="btn-spinner" id="profile-btn-spinner" style="display: none;">⏳</span>
-            <span>Save Profile</span>
+          <button type="submit" class="btn btn-primary btn-hold-confirm" id="user-profile-save-btn" disabled aria-disabled="true" aria-label="Press and hold 1.2 seconds to save profile">
+            <span class="btn-hold-inner">
+              <span class="btn-spinner" id="profile-btn-spinner" style="display: none;">⏳</span>
+              <span class="hold-btn-label">Hold to Save Profile</span>
+            </span>
           </button>
         </div>
       </form>

@@ -6696,22 +6696,22 @@ body.citizen-mode #civic-chat-panel[aria-hidden="false"] {
   #civic-chat-widget,
   #ai-assistant-fab,
   .ai-assistant-fab {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 14px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
     z-index: 900 !important;
   }
   #civic-chat-toggle-btn,
   .ai-assistant-fab-btn {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 14px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
     z-index: 900 !important;
-    padding: 9px 14px !important;
-    font-size: 0.84rem !important;
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
     gap: 6px !important;
   }
   .ai-pill-label,
   #civic-chat-btn-label {
-    font-size: 0.84rem !important;
+    font-size: 0.8rem !important;
   }
   #civic-chat-panel,
   #civic-chat-window,
@@ -8494,10 +8494,12 @@ body.citizen-mode .citizen-workforce-status-badge {
   align-items: stretch;
 }
 
-/* Donut/Pie Chart belongs strictly to Home page; keep hidden in Citizen Portal */
+/* Donut/Pie Chart & Duplicate Workforce Cards belong strictly to Home page; keep hidden in Citizen Portal */
 #citizen-view .citizen-donut-column,
 #citizen-view .citizen-donut-box,
 #citizen-view #citizen-telemetry-card,
+#citizen-view #citizen-workforce-card,
+body.citizen-mode #citizen-workforce-card,
 body.citizen-mode .citizen-donut-column,
 body.citizen-mode .citizen-donut-box {
   display: none !important;
@@ -10080,19 +10082,33 @@ body.volunteer-mode {
     box-sizing: border-box !important;
   }
 
-  /* 2. Compact Mobile Top Bar */
+  /* 2. Compact Mobile Top Bar (Zero Right-Edge Clipping on 360px Phones) */
   html.citizen-mode #citizen-glass-navbar,
   body.citizen-mode #citizen-glass-navbar,
   html.volunteer-mode #volunteer-glass-navbar,
   body.volunteer-mode #volunteer-glass-navbar {
-    height: 56px !important;
-    padding: 0 14px !important;
+    height: 54px !important;
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .citizen-glass-brand,
+  .volunteer-glass-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 6px !important;
+    overflow: hidden !important;
   }
 
   .citizen-glass-title,
   .volunteer-glass-title {
-    font-size: 0.95rem !important;
-    max-width: 140px !important;
+    font-size: 0.82rem !important;
+    max-width: none !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
@@ -10107,6 +10123,8 @@ body.volunteer-mode {
   .volunteer-glass-actions {
     gap: 6px !important;
     flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    align-items: center !important;
   }
 
   .citizen-glass-actions .nav-btn-text,
@@ -10120,16 +10138,27 @@ body.volunteer-mode {
   .volunteer-glass-pill-btn,
   .citizen-glass-logout-btn,
   .volunteer-glass-logout-btn {
-    min-width: 40px !important;
-    min-height: 40px !important;
-    padding: 6px 8px !important;
+    min-width: 34px !important;
+    min-height: 36px !important;
+    padding: 5px 7px !important;
+    font-size: 0.74rem !important;
     justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  #btn-citizen-nav-lang,
+  #btn-vol-nav-lang {
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    padding: 4px 7px !important;
   }
 
   .citizen-glass-role-badge,
   .volunteer-glass-role-badge {
-    font-size: 0.65rem !important;
+    font-size: 0.62rem !important;
     padding: 3px 6px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   /* 3. Dedicated Frosted-Glass Mobile Bottom Docks */
@@ -11864,17 +11893,17 @@ body.head-mode #municipal-head-view {
   #civic-chat-widget,
   #ai-assistant-fab,
   .ai-assistant-fab {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 14px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
     z-index: 900 !important;
   }
 
   #civic-chat-toggle-btn,
   .ai-assistant-fab-btn {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 14px !important;
-    padding: 9px 14px !important;
-    font-size: 0.84rem !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
     z-index: 900 !important;
   }
 
@@ -11898,7 +11927,7 @@ body.head-mode #municipal-head-view {
   /* 4B. Full-Width Citizen Forms & Bottom Clearance Above Nav + AI Pill */
   #citizen-view,
   #citizen-view .content-body {
-    padding-bottom: 140px !important;
+    padding-bottom: 130px !important;
   }
 
   #citizen-view input,
@@ -12049,12 +12078,77 @@ body.head-mode #municipal-head-view {
     font-size: clamp(1.45rem, 6.2vw, 2.05rem) !important;
   }
 
+  html.citizen-mode #citizen-glass-navbar,
+  body.citizen-mode #citizen-glass-navbar,
+  html.volunteer-mode #volunteer-glass-navbar,
+  body.volunteer-mode #volunteer-glass-navbar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
   .citizen-glass-title,
   .volunteer-glass-title,
   .reviewer-glass-title {
-    font-size: 0.85rem !important;
+    font-size: 0.82rem !important;
     white-space: nowrap !important;
   }
+
+  .brand-unity-logo,
+  .citizen-glass-logo {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+/* =====================================================================
+   PRESS-AND-HOLD (1.2s) INTERACTIVE ANIMATED ACTION BUTTONS
+   ===================================================================== */
+.btn-hold-confirm {
+  position: relative !important;
+  overflow: hidden !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  touch-action: manipulation !important;
+  --hold-progress: 0%;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.btn-hold-confirm::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--hold-progress, 0%);
+  background: linear-gradient(90deg, rgba(6, 230, 210, 0.42) 0%, rgba(16, 185, 129, 0.68) 65%, rgba(251, 191, 36, 0.55) 100%);
+  z-index: 1;
+  pointer-events: none;
+  transition: width 0.26s ease-out;
+}
+
+.btn-hold-confirm.is-holding::before {
+  transition: none !important;
+}
+
+.btn-hold-confirm.is-holding {
+  transform: scale(0.98) !important;
+  border-color: rgba(6, 230, 210, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(6, 230, 210, 0.3), 0 8px 24px rgba(16, 185, 129, 0.45) !important;
+}
+
+.btn-hold-confirm.is-confirmed {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.65) !important;
+}
+
+.btn-hold-confirm .btn-hold-inner {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 /* =====================================================================
@@ -12202,12 +12296,14 @@ body.head-mode {
 }
 .btn-top-google-trigger,
 #citizen-btn-submit-report,
+#user-profile-save-btn,
 #profile-btn-submit {
   position: relative;
   overflow: hidden;
 }
 .btn-top-google-trigger::after,
 #citizen-btn-submit-report::after,
+#user-profile-save-btn:not(:disabled)::after,
 #profile-btn-submit:not(:disabled)::after {
   content: "";
   position: absolute;
@@ -12323,6 +12419,7 @@ body.head-mode {
   .pilot-status-live-dot,
   .btn-top-google-trigger::after,
   #citizen-btn-submit-report::after,
+  #user-profile-save-btn::after,
   #profile-btn-submit::after,
   #citizen-gps-badge,
   .citizen-photo-placeholder,
