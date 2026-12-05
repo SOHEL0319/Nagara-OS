@@ -140,7 +140,7 @@
       <header id="citizen-glass-navbar" class="citizen-glass-navbar" style="display: none;" aria-label="Citizen Top Navigation">
         <div class="citizen-glass-brand">
           <img src="/static/assets/stratacivic-unity-logo.png" alt="Nagara OS Unity Logo" class="brand-unity-logo">
-          <span class="citizen-glass-title">Nagara OS | Atmakur Citizen Portal</span>
+          <span class="citizen-glass-title"><span class="brand-short">NAGARA OS</span><span class="brand-full-suffix"> | Atmakur Citizen Portal</span></span>
         </div>
         <nav class="citizen-glass-links" aria-label="Citizen Page Links">
           <button type="button" class="citizen-glass-nav-btn" id="btn-citizen-nav-submit" onclick="scrollToCitizenSection('citizen-submit-section')">Submit Report</button>
@@ -148,17 +148,17 @@
         </nav>
         <div class="citizen-glass-actions">
           <button type="button" class="citizen-glass-pill-btn" id="btn-citizen-nav-lang" onclick="toggleCitizenLanguage()" title="Toggle Language / భాషను మార్చండి">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M4.083 9h11.834a8 8 0 01-11.834 0zm-.083 2c.516 3.01 2.924 5.345 6 5.86V11H4zm7.5 5.86c3.076-.515 5.484-2.85 6-5.86h-6v5.86zM11 9V3.14c3.076.515 5.484 2.85 6 5.86h-6zm-1.5-5.86C6.424 3.655 4.016 5.99 3.5 9h6V3.14z" clip-rule="evenodd"/></svg>
-            <span id="citizen-nav-lang-label">తెలుగు / EN</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="citizen-nav-lang-label">EN / తెలుగు</span>
           </button>
           <span class="citizen-glass-role-badge">CITIZEN</span>
           <span class="citizen-glass-email" id="citizen-nav-email">user@atmakur.gov.in</span>
           <button type="button" class="citizen-glass-pill-btn btn-my-profile" id="btn-citizen-nav-profile" data-action="open-profile" onclick="openCitizenProfileModal()" title="Open My Profile">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span class="nav-btn-text">My Profile</span>
           </button>
           <button type="button" class="citizen-glass-logout-btn" id="btn-citizen-nav-logout" onclick="handleCitizenLogout()" title="Sign out of Nagara OS">
-            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             <span class="nav-btn-text">Logout</span>
           </button>
         </div>
@@ -818,10 +818,10 @@
               <div id="citizen-form-success" class="citizen-form-alert alert-success" style="display: none;" role="status"></div>
 
               <div class="citizen-form-submit-row">
-                <button type="submit" class="btn btn-citizen-primary btn-submit-large btn-hold-confirm" id="citizen-btn-submit-report" aria-label="Press and hold 1.2 seconds to submit municipal report">
+                <button type="submit" class="btn btn-citizen-primary btn-submit-large btn-hold-confirm photo-locked" id="citizen-btn-submit-report" disabled aria-disabled="true" aria-label="Attach photo to unlock submit, then press and hold 1.2 seconds">
                   <span class="btn-hold-inner">
-                    <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                    <span class="hold-btn-label">Hold to Submit Report</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                    <span class="hold-btn-label">Attach Photo to Unlock Submit</span>
                   </span>
                 </button>
               </div>
@@ -5444,18 +5444,22 @@
     <div class="modal-box profile-editor-box" id="profile-editor-modal" style="max-width: 620px; width: 94%;">
       <!-- Hero Header Banner -->
       <div class="profile-hero-banner">
-        <div class="profile-hero-seal">🏛️ AP_KRN_ATM • Atmakur Municipal Command</div>
+        <div class="profile-hero-seal">AP_KRN_ATM • Atmakur Municipal Command</div>
         <button type="button" class="btn-close-modal profile-hero-close" onclick="closeUserProfileModal()"
           aria-label="Close profile">✕</button>
         <div class="profile-hero-body">
           <div class="profile-avatar-circle-wrap">
             <img id="profile-avatar-preview" src="" alt="Avatar" class="profile-avatar-img" style="display: none;" />
-            <div id="profile-avatar-fallback" class="profile-avatar-fallback">👤</div>
+            <div id="profile-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
             <input type="hidden" id="profile-selected-avatar-url" value="" />
             <input type="file" id="profile-avatar-input" accept="image/*" style="display: none;"
               onchange="handleProfileAvatarUpload(event)" />
             <button type="button" class="btn-avatar-camera" id="profile-btn-change-avatar"
-              onclick="document.getElementById('profile-avatar-input').click()" title="Upload Custom Photo">📷</button>
+              onclick="document.getElementById('profile-avatar-input').click()" title="Upload Custom Photo" aria-label="Upload profile photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
           </div>
           <div class="profile-hero-info">
             <h3 id="profile-hero-name" class="profile-hero-name">My Profile</h3>
@@ -5463,33 +5467,14 @@
               <span id="profile-hero-role" class="badge user-role-pill">CITIZEN</span>
               <span id="profile-hero-email" class="profile-hero-email">user@atmakur.gov.in</span>
             </div>
+            <span id="profile-avatar-status" class="profile-avatar-status" style="margin-top: 4px; display: block;">Tap camera to upload photo (JPG, PNG, WEBP)</span>
           </div>
         </div>
       </div>
 
-      <!-- Quick Avatar Preset Selector -->
-      <div class="profile-preset-picker">
-        <span class="preset-label">Quick Presets:</span>
-        <div class="preset-avatars-row">
-          <button type="button" class="profile-preset-btn" data-preset="citizen"
-            onclick="selectAvatarPreset('preset:citizen')"
-            title="Citizen Bot">🤖 Citizen</button>
-          <button type="button" class="profile-preset-btn" data-preset="officer"
-            onclick="selectAvatarPreset('preset:officer')"
-            title="Municipal Officer">👨‍💼 Officer</button>
-          <button type="button" class="profile-preset-btn" data-preset="inspector"
-            onclick="selectAvatarPreset('preset:inspector')"
-            title="Field Inspector">👷 Inspector</button>
-          <button type="button" class="profile-preset-btn" data-preset="volunteer"
-            onclick="selectAvatarPreset('preset:volunteer')"
-            title="Volunteer">🦺 Volunteer</button>
-          <span id="profile-avatar-status" class="profile-avatar-status">Max 2 MB (JPG, PNG, WEBP)</span>
-        </div>
-      </div>
-
       <div id="profile-gate-banner" class="profile-gate-banner"
-        style="display: flex; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 14px; color: #F59E0B; font-size: 0.82rem; font-weight: 600;">
-        ⚠️ Welcome! Complete your profile once (Photo, Full Name, 10-Digit Mobile &amp; DOB) to unlock direct problem reporting.</div>
+        style="display: flex; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 12px; color: #F59E0B; font-size: 0.8rem; font-weight: 600;">
+        Complete your photo, name, 10-digit mobile &amp; DOB to continue.</div>
 
       <div id="profile-feedback" class="profile-feedback-banner" style="display: none;" role="status"></div>
 
@@ -6088,20 +6073,28 @@
        ============================================================= -->
   <nav id="mobile-bottom-nav" class="mobile-bottom-bar" aria-label="Mobile Navigation">
     <button type="button" class="mobile-nav-btn active" data-target="home-view" id="mobile-nav-home">
-      <span class="mobile-nav-icon">🏠</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      </span>
       <span class="mobile-nav-label">Home</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-target="map-view" id="mobile-nav-map">
-      <span class="mobile-nav-icon">🗺️</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      </span>
       <span class="mobile-nav-label">Map</span>
     </button>
     <button type="button" class="mobile-nav-btn mobile-nav-fab" data-target="wizard-view" id="mobile-nav-report"
       title="Report Issue">
-      <span class="mobile-fab-circle">📝</span>
+      <span class="mobile-fab-circle" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </span>
       <span class="mobile-nav-label">Report</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-target="profile-view" id="mobile-nav-profile">
-      <span class="mobile-nav-icon">👤</span>
+      <span class="mobile-nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
       <span class="mobile-nav-label">Profile</span>
     </button>
   </nav>

@@ -2100,14 +2100,44 @@ def _validate_and_save_image_bytes(raw_bytes: bytes, original_filename: str = ""
 
     ext = allowed_map[detected_format]
     unique_name = f"capture_{int(time.time())}_{secrets.token_hex(4)}{ext}"
+    is_serverless = bool(
+        os.environ.get("VERCEL")
+        or os.environ.get("VERCEL_ENV")
+        or os.environ.get("CIVICFIX_SERVERLESS") == "1"
+    )
     target_path = UPLOADS_DIR / unique_name
-    try:
-        target_path.write_bytes(raw_bytes)
-    except Exception as io_err:
-        logger.error(f"Failed to write uploaded image to {target_path}: {io_err}")
-        raise HTTPException(status_code=500, detail="Failed to save image attachment.")
+    if not is_serverless:
+        try:
+            UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+            target_path.write_bytes(raw_bytes)
+            return f"/uploads/{unique_name}"
+        except OSError as io_err:
+            logger.warning(f"Primary uploads dir write failed ({target_path}), using temp/data-URI fallback: {io_err}")
 
-    return f"/uploads/{unique_name}"
+    # Serverless / read-only filesystem fallback: stage to temp and return compact data URI for persistent rendering
+    try:
+        import tempfile
+        tmp_dir = Path(tempfile.gettempdir()) / "nagara_uploads"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        (tmp_dir / unique_name).write_bytes(raw_bytes)
+    except Exception:
+        pass
+
+    final_bytes = raw_bytes
+    final_mime = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg")
+    if len(raw_bytes) > 350_000:
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                rgb_img = img.convert("RGB")
+                rgb_img.thumbnail((1024, 1024))
+                out_buf = io.BytesIO()
+                rgb_img.save(out_buf, format="JPEG", quality=78, optimize=True)
+                final_bytes = out_buf.getvalue()
+                final_mime = "image/jpeg"
+        except Exception:
+            pass
+    b64_str = base64.b64encode(final_bytes).decode("ascii")
+    return f"data:{final_mime};base64,{b64_str}"
 
 
 @app.post("/api/v1/reports")
@@ -2279,6 +2309,11 @@ def create_report(
             else:
                 upload_bytes, orig_fname, _ = _extract_upload_file(file)
 
+        has_uploaded_photo = bool(upload_bytes) or bool(
+            (payload.image_path and str(payload.image_path).startswith("data:"))
+            or (payload.image_data and str(payload.image_data).startswith("data:"))
+        )
+
         if upload_bytes:
             saved_file_url = _validate_and_save_image_bytes(upload_bytes, orig_fname)
             payload.image_path = saved_file_url
@@ -2440,13 +2475,16 @@ def create_report(
                     )
 
         # Canonical Atmakur Mandal Spatial Bounding & Out-of-Jurisdiction Rejection
+        jurisdiction_note = None
         if payload.latitude is not None and payload.longitude is not None:
             in_mandal = is_within_atmakur_mandal(payload.latitude, payload.longitude)
-            if not in_mandal and (not is_test_bypass or force_gps_gate or is_citizen_submission):
-                raise HTTPException(
-                    status_code=422,
-                    detail="Your live GPS location is outside Atmakur Mandal jurisdiction. Move inside Atmakur Mandal and click Refresh Live GPS."
-                )
+            if not in_mandal:
+                if force_gps_gate or (not has_uploaded_photo and (not is_test_bypass or is_citizen_submission)):
+                    raise HTTPException(
+                        status_code=422,
+                        detail="Your live GPS location is outside Atmakur Mandal jurisdiction. Move inside Atmakur Mandal and click Refresh Live GPS."
+                    )
+                jurisdiction_note = "GPS coordinates are outside Atmakur Mandal jurisdiction; accepted with photo attachment."
 
             # Canonical Spatial Enrichment & Anti-Mismatch Guard
             if in_mandal:
@@ -2667,6 +2705,8 @@ def create_report(
             "clustered_into_parent": bool(report.get("clustered_into_parent")),
             "report": report
         }
+        if jurisdiction_note:
+            ret_dict["jurisdiction_note"] = jurisdiction_note
         if report.get("clustered_into_parent"):
             ret_dict["message"] = f"Report corroborated and clustered into existing ticket {report['report_id']} within 25m."
         return ret_dict
@@ -6409,6 +6449,8 @@ def get_profile_status(
 
 @app.post("/api/v1/profile")
 @app.post("/api/profile")
+@app.put("/api/v1/profile")
+@app.put("/api/profile")
 def save_onboarding_profile(
     request: Request,
     payload: UserProfileUpdateRequest,

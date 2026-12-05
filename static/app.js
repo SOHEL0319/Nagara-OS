@@ -5509,8 +5509,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (readyPill) readyPill.style.display = "inline-flex";
 
     window.closeCitizenCamera();
+    if (typeof window.updateCitizenSubmitGate === "function") {
+      window.updateCitizenSubmitGate();
+    }
     if (typeof window.showToast === "function") {
-      window.showToast("Live photo captured — ready for AI verification!", "success");
+      window.showToast("Live photo captured — Submit button unlocked!", "success");
     }
   };
 
@@ -5675,6 +5678,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     citizenCapturedPhotoFile = file;
+    if (typeof window.updateCitizenSubmitGate === "function") {
+      window.updateCitizenSubmitGate();
+    }
     if (typeof acquireCitizenLiveGPS === "function") {
       acquireCitizenLiveGPS(false);
     }
@@ -5693,11 +5699,41 @@ document.addEventListener("DOMContentLoaded", () => {
       if (emptyBox) emptyBox.style.display = "none";
       if (meta) meta.textContent = `Attached: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
       if (readyPill) readyPill.style.display = "inline-flex";
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
+      }
       if (typeof window.showToast === "function") {
-        window.showToast("Photo ready for AI verification!", "success");
+        window.showToast("Photo attached — Submit button unlocked!", "success");
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  window.updateCitizenSubmitGate = function () {
+    const btn = document.getElementById("citizen-btn-submit-report");
+    if (!btn) return false;
+    const fi = document.getElementById("citizen-file-input");
+    const hasPhoto = Boolean(
+      citizenCapturedPhotoFile ||
+      (citizenCapturedPhotoData && citizenCapturedPhotoData.length > 20) ||
+      (fi && fi.files && fi.files.length > 0)
+    );
+    const labelEl = btn.querySelector(".hold-btn-label");
+    if (!hasPhoto) {
+      btn.disabled = true;
+      btn.setAttribute("aria-disabled", "true");
+      btn.classList.add("photo-locked");
+      btn.classList.remove("is-holding", "is-confirmed");
+      if (labelEl) labelEl.textContent = "Attach Photo to Unlock Submit";
+    } else {
+      btn.disabled = false;
+      btn.setAttribute("aria-disabled", "false");
+      btn.classList.remove("photo-locked");
+      if (labelEl && !btn.classList.contains("is-holding") && !btn.classList.contains("is-confirmed")) {
+        labelEl.textContent = "Hold to Submit Report";
+      }
+    }
+    return hasPhoto;
   };
 
   window.clearCitizenPhoto = function () {
@@ -5713,6 +5749,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (readyPill) readyPill.style.display = "none";
     const emptyBox = document.getElementById("citizen-photo-empty-box");
     if (emptyBox) emptyBox.style.display = "block";
+    if (typeof window.updateCitizenSubmitGate === "function") {
+      window.updateCitizenSubmitGate();
+    }
   };
 
   // --- SCREEN 2: CASCADING RESIDENT LOCATION WORKFLOW & REPORTING ---
@@ -6172,8 +6211,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (typeof window.showToast === "function") window.showToast(msg, "warning");
       if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
+        if (typeof window.updateCitizenSubmitGate === "function") {
+          window.updateCitizenSubmitGate();
+        } else {
+          btnSubmit.disabled = false;
+        }
       }
       return;
     }
@@ -6206,9 +6248,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typeof window.showToast === "function") {
         window.showToast("Photo evidence is required to submit a grievance.", "warning");
       }
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
       }
       return;
     }
@@ -6220,9 +6261,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!category) {
       if (errEl) { errEl.textContent = "Please select an issue category."; errEl.style.display = "block"; }
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span>🚀</span> <span>Submit Municipal Report</span>`;
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
       }
       return;
     }
@@ -6242,9 +6282,8 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     if (!isLocationValid) {
-      if (btnSubmit) {
-        btnSubmit.innerHTML = `<span>⏳</span> <span>Acquiring Location...</span>`;
-      }
+      const lbl = btnSubmit ? btnSubmit.querySelector(".hold-btn-label") : null;
+      if (lbl) lbl.textContent = "Acquiring Location...";
       await acquireCitizenLiveGPS(false);
     }
 
@@ -6316,7 +6355,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (btnSubmit) {
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = `<span>⏳</span> <span>Verifying image &amp; submitting...</span>`;
+      const lbl = btnSubmit.querySelector(".hold-btn-label");
+      if (lbl) lbl.textContent = "Verifying & Submitting...";
     }
 
     // Check offline mode prior to network dispatch
@@ -6353,9 +6393,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       window.clearCitizenPhoto();
       if (descInput) descInput.value = "";
-      if (btnSubmit) {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
       }
       return;
     }
@@ -6373,6 +6412,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const resp = await fetch("/api/reports", {
         method: "POST",
         headers: authHeaders,
+        credentials: "include",
         body: formData
       });
       let res = {};
@@ -6384,7 +6424,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const repId = res.report_id || res.id || (res.report && (res.report.report_id || res.report.id));
 
-      if (resp.ok && (res.status === "CREATED" || repId)) {
+      if (resp.ok && (res.status === "CREATED" || res.status === "CLUSTERED" || repId)) {
         if (repId) {
           try {
             const ownerEmail = (citEmailVal || activeIdent.email || "guest").toLowerCase();
@@ -6395,6 +6435,27 @@ document.addEventListener("DOMContentLoaded", () => {
               localStorage.setItem(key, JSON.stringify(prevIds.slice(0, 50)));
             }
           } catch (_) {}
+        }
+        const receiptPayload = res.report || {
+          report_id: repId,
+          id: repId,
+          status: "NEW",
+          category: category,
+          issue_type: category,
+          sla_due_at: (res.report && res.report.sla_due_at) || null,
+          address: liveAddr,
+          latitude: lat,
+          longitude: lng,
+          created_at: new Date().toISOString()
+        };
+        const timelineEl = document.getElementById("citizen-reports-timeline-container");
+        if (timelineEl && typeof renderCitizenReportCard === "function") {
+          const newCardHtml = renderCitizenReportCard(receiptPayload);
+          if (timelineEl.querySelector(".timeline-report-card") || timelineEl.querySelector(".citizen-report-card")) {
+            timelineEl.insertAdjacentHTML("afterbegin", newCardHtml);
+          } else {
+            timelineEl.innerHTML = newCardHtml;
+          }
         }
         if (succEl) {
           succEl.className = "citizen-form-alert alert-success";
@@ -6412,17 +6473,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Open Printable QR Tracking Receipt Card
         if (typeof openTrackingReceipt === "function") {
-          const receiptPayload = res.report || {
-            report_id: repId,
-            id: repId,
-            status: "SUBMITTED",
-            category: category,
-            issue_type: category,
-            sla_due_at: (res.report && res.report.sla_due_at) || null,
-            address: liveAddr,
-            latitude: lat,
-            longitude: lng
-          };
           openTrackingReceipt(receiptPayload);
         }
 
@@ -6514,9 +6564,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof window.showToast === "function") window.showToast("Error submitting report.", "error");
       }
     } finally {
-      if (btnSubmit) {
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
+      } else if (btnSubmit) {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<span class="btn-hold-inner"><span>🚀</span> <span class="hold-btn-label">Hold to Submit Report</span></span>`;
       }
     }
   };
@@ -7066,6 +7117,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadCitizenView() {
+    if (typeof window.updateCitizenSubmitGate === "function") {
+      window.updateCitizenSubmitGate();
+    }
     if (typeof acquireCitizenLiveGPS === "function") {
       acquireCitizenLiveGPS(false);
     }
@@ -16224,12 +16278,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.handleProfileAvatarUpload = handleProfileAvatarUpload;
 
+  let isSubmittingProfile = false;
+
   async function submitUserProfile(event) {
     if (event && typeof event.preventDefault === "function") {
       event.preventDefault();
     }
+    if (isSubmittingProfile) return;
+    isSubmittingProfile = true;
     const missing = getProfileMissingFields();
     if (!validateProfileModalCompleteness()) {
+      isSubmittingProfile = false;
       const msg = `Please complete all required profile details: ${missing.join(", ")}.`;
       const fbEl = document.getElementById("profile-feedback");
       if (fbEl) {
@@ -16254,6 +16313,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnTextSpan = btn ? (btn.querySelector(".hold-btn-label") || btn.querySelector("span:last-child")) : null;
 
     if (!emailVal || isPlaceholderEmail(emailVal)) {
+      isSubmittingProfile = false;
       const msg = "Please sign in with a valid email before saving your profile.";
       if (fb) {
         fb.style.display = "block";
@@ -16419,6 +16479,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       showToast("Network error: " + err.message, "error");
     } finally {
+      isSubmittingProfile = false;
       if (spinner) spinner.style.display = "none";
       if (btnTextSpan) btnTextSpan.textContent = "Hold to Save Profile";
       validateProfileModalCompleteness();
@@ -16431,15 +16492,28 @@ document.addEventListener("DOMContentLoaded", () => {
     buttonEl._hasHoldConfirmBound = true;
 
     const durationMs = Number(options.durationMs) > 0 ? Number(options.durationMs) : 1200;
-    const holdLabel = options.holdLabel || "Hold";
-    const defaultLabel = options.defaultLabel || "Hold to Confirm";
-    const successLabel = options.successLabel || "Confirmed!";
+    const holdLabel = options.holdLabel || "Hold to Confirm";
+    const defaultLabel = typeof options.getDefaultLabel === "function"
+      ? () => options.getDefaultLabel()
+      : () => (options.defaultLabel || "Hold to Confirm");
+    const successLabel = options.successLabel || "✓ Confirmed";
+    const allowQuickTapFallback = Boolean(options.allowQuickTapFallback);
     const onConfirm = typeof options.onConfirm === "function" ? options.onConfirm : () => {};
 
     let rafId = null;
     let startTs = 0;
     let isHolding = false;
     let keyActive = false;
+    let isExecutingConfirm = false;
+    let lastConfirmTs = 0;
+
+    if (!buttonEl.querySelector(".btn-hold-sparks")) {
+      const sparkLayer = document.createElement("span");
+      sparkLayer.className = "btn-hold-sparks";
+      sparkLayer.setAttribute("aria-hidden", "true");
+      sparkLayer.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
+      buttonEl.appendChild(sparkLayer);
+    }
 
     const getLabelEl = () => buttonEl.querySelector(".hold-btn-label") || buttonEl.querySelector("span:last-child");
 
@@ -16448,7 +16522,7 @@ document.addEventListener("DOMContentLoaded", () => {
       buttonEl.style.setProperty("--hold-progress", clamped.toFixed(1) + "%");
       const labelEl = getLabelEl();
       if (labelEl && isHolding) {
-        labelEl.textContent = `${holdLabel}... ${Math.round(clamped)}%`;
+        labelEl.textContent = `${holdLabel} • ${Math.round(clamped)}%`;
       }
     };
 
@@ -16461,16 +16535,20 @@ document.addEventListener("DOMContentLoaded", () => {
       keyActive = false;
       buttonEl.classList.remove("is-holding");
       buttonEl.style.setProperty("--hold-progress", "0%");
-      if (restoreText) {
+      if (restoreText && !buttonEl.classList.contains("is-confirmed")) {
         const labelEl = getLabelEl();
-        if (labelEl && !buttonEl.disabled) {
-          labelEl.textContent = defaultLabel;
+        if (labelEl) {
+          labelEl.textContent = defaultLabel();
         }
       }
     };
 
     const completeHold = async (triggerEvent) => {
+      if (isExecutingConfirm) return;
+      isExecutingConfirm = true;
+      lastConfirmTs = Date.now();
       cancelHold(false);
+      buttonEl.style.setProperty("--hold-progress", "100%");
       buttonEl.classList.add("is-confirmed");
       try {
         if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
@@ -16479,12 +16557,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (_) {}
       const labelEl = getLabelEl();
       if (labelEl) labelEl.textContent = successLabel;
-      setTimeout(() => buttonEl.classList.remove("is-confirmed"), 600);
+      setTimeout(() => {
+        buttonEl.classList.remove("is-confirmed");
+        buttonEl.style.setProperty("--hold-progress", "0%");
+        if (labelEl && !isHolding) labelEl.textContent = defaultLabel();
+      }, 950);
       buttonEl._allowProgrammaticSubmit = true;
       try {
         await onConfirm(triggerEvent);
       } finally {
         buttonEl._allowProgrammaticSubmit = false;
+        isExecutingConfirm = false;
       }
     };
 
@@ -16561,20 +16644,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     buttonEl.addEventListener("click", (e) => {
       e.preventDefault();
-      if (buttonEl.disabled) return;
+      if (buttonEl.disabled || isExecutingConfirm) return;
+      if (Date.now() - lastConfirmTs < 700) return;
       const allowBypass = (e.isTrusted === false) ||
         buttonEl.dataset.holdBypass === "1" ||
-        buttonEl._allowProgrammaticSubmit === true;
+        buttonEl._allowProgrammaticSubmit === true ||
+        allowQuickTapFallback;
       if (allowBypass) {
         buttonEl._allowProgrammaticSubmit = false;
-        onConfirm(e);
+        completeHold(e);
         return;
       }
       e.stopPropagation();
       if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
       const labelEl = getLabelEl();
       if (labelEl && !isHolding && !buttonEl.disabled) {
-        labelEl.textContent = defaultLabel;
+        labelEl.textContent = defaultLabel();
       }
     });
   }
@@ -16606,7 +16691,8 @@ document.addEventListener("DOMContentLoaded", () => {
         durationMs: 1200,
         holdLabel: "Hold to Save",
         defaultLabel: "Hold to Save Profile",
-        successLabel: "Saving Profile...",
+        successLabel: "✓ Profile Saved",
+        allowQuickTapFallback: true,
         onConfirm: (e) => submitUserProfile(e)
       });
     }
@@ -16615,10 +16701,16 @@ document.addEventListener("DOMContentLoaded", () => {
       attachHoldToConfirmButton(btnCitizenSubmit, {
         durationMs: 1200,
         holdLabel: "Hold to Submit",
-        defaultLabel: "Hold to Submit Report",
-        successLabel: "Submitting Report...",
+        getDefaultLabel: () => btnCitizenSubmit.classList.contains("photo-locked")
+          ? "Attach Photo to Unlock Submit"
+          : "Hold to Submit Report",
+        successLabel: "✓ Report Submitted",
+        allowQuickTapFallback: false,
         onConfirm: () => window.submitMunicipalReport ? window.submitMunicipalReport() : window.submitCitizenDirectReport()
       });
+      if (typeof window.updateCitizenSubmitGate === "function") {
+        window.updateCitizenSubmitGate();
+      }
     }
     ["profile-full-name", "profile-phone", "profile-dob"].forEach(fieldId => {
       const el = document.getElementById(fieldId);
