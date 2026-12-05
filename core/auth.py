@@ -920,6 +920,26 @@ def get_or_create_secret_key() -> str:
         except Exception:
             pass
 
+    # On Vercel serverless (non-PRODUCTION demo/preview), derive a deterministic deployment-scoped
+    # signing secret from runtime Vercel/Firebase environment metadata so sibling containers validate
+    # each other's session tokens without triggering 401 bounces across warm/cold starts.
+    if env_mode != "PRODUCTION" and (os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV")):
+        seed_parts = [
+            os.environ.get("VERCEL_PROJECT_ID", ""),
+            os.environ.get("VERCEL_ORG_ID", ""),
+            os.environ.get("VERCEL_GIT_REPO_ID", ""),
+            os.environ.get("VERCEL_GIT_REPO_SLUG", ""),
+            os.environ.get("FIREBASE_PROJECT_ID", ""),
+            "nagara-os-serverless-jwt-kdf-v1",
+        ]
+        if any(seed_parts[:-1]):
+            derived = hashlib.sha256("|".join(seed_parts).encode("utf-8")).hexdigest()
+            try:
+                SECRET_FILE.write_text(derived, encoding="utf-8")
+            except Exception:
+                pass
+            return derived
+
     # Generate cryptographically secure random 384-bit secret
     new_secret = secrets.token_urlsafe(48)
     try:

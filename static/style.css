@@ -11682,8 +11682,32 @@ body.head-mode #municipal-head-view {
     box-sizing: border-box !important;
   }
 
+  #staff-auth-modal.unauthenticated,
+  body.auth-locked #staff-auth-modal {
+    height: auto !important;
+    min-height: 100dvh !important;
+    align-items: flex-start !important;
+  }
+
   .mustang-viewport-shell {
-    padding: 14px 12px 92px 12px !important;
+    padding: max(18px, env(safe-area-inset-top, 18px)) 12px 96px 12px !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .mustang-cockpit-split,
+  .mustang-hero-grid,
+  .mustang-hero-copy,
+  .mustang-hero-header,
+  .mustang-telemetry-col {
+    overflow: visible !important;
+  }
+
+  .mustang-hero-grid,
+  .mustang-hero-copy {
+    padding-top: 16px !important;
+    margin-top: 8px !important;
   }
 
   /* 1. Single-Line Navbar Brand + Clean Wrapped Context Subtitle + Non-Overlapping Auth Status */
@@ -12030,5 +12054,289 @@ body.head-mode #municipal-head-view {
   .reviewer-glass-title {
     font-size: 0.85rem !important;
     white-space: nowrap !important;
+  }
+}
+
+/* =====================================================================
+   NAGARA OS — 17 GPU-ACCELERATED COLOR & UI ANIMATIONS (60 FPS)
+   ===================================================================== */
+
+/* 1. Ambient shifting multi-color aurora gradient backdrop */
+@keyframes nagaraAuroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+#staff-auth-modal.unauthenticated,
+body.citizen-mode,
+body.volunteer-mode,
+body.reviewer-mode,
+body.head-mode {
+  background-size: 180% 180% !important;
+  animation: nagaraAuroraShift 18s ease infinite;
+}
+
+/* 2. Soft gold-and-teal radial glow pulse around NAGARA OS emblem */
+@keyframes nagaraEmblemPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(20, 184, 166, 0.35), 0 0 18px rgba(245, 158, 11, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(20, 184, 166, 0.6), 0 0 26px rgba(245, 158, 11, 0.42);
+    transform: scale(1.04);
+  }
+}
+.brand-unity-logo,
+.citizen-glass-logo {
+  will-change: transform, box-shadow;
+  animation: nagaraEmblemPulse 4.5s ease-in-out infinite;
+}
+
+/* 3. Animated gold-to-cyan-to-white gradient text shimmer on hero headlines */
+@keyframes nagaraTitleShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.mustang-headline,
+.citizen-hero-headline {
+  background: linear-gradient(95deg, #ffffff 0%, #fcd34d 28%, #38bdf8 62%, #ffffff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: nagaraTitleShimmer 8s linear infinite;
+}
+
+/* 4. Staggered smooth fade-and-rise entrance for Home & Dashboard cards */
+@keyframes nagaraCardFloatUp {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.telemetry-glass-card,
+.municipal-team-card,
+#citizen-view .card,
+.home-humanity-visual-card {
+  will-change: transform, opacity;
+  animation: nagaraCardFloatUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.municipal-team-card:nth-child(2),
+#citizen-view .card:nth-of-type(2) {
+  animation-delay: 0.08s;
+}
+.municipal-team-card:nth-child(3),
+#citizen-view .card:nth-of-type(3) {
+  animation-delay: 0.16s;
+}
+
+/* 5. Animated iridescent border glow on hero quote & humanity unity cards */
+@keyframes nagaraGlassBorderFlow {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.32);
+    box-shadow: 0 12px 32px rgba(14, 165, 233, 0.12), inset 0 0 0 1px rgba(20, 184, 166, 0.12);
+  }
+  50% {
+    border-color: rgba(20, 184, 166, 0.55);
+    box-shadow: 0 16px 40px rgba(245, 158, 11, 0.18), inset 0 0 0 1px rgba(245, 158, 11, 0.22);
+  }
+}
+.humanity-partnership-callout,
+.home-humanity-visual-card {
+  animation: nagaraGlassBorderFlow 6s ease-in-out infinite;
+}
+
+/* 6. Gentle breathing scale & warm halo on Humanity + Mobile & Laptop illustration */
+@keyframes nagaraHumanityBreath {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 6px 16px rgba(245, 158, 11, 0.15)); }
+  50% { transform: scale(1.015); filter: drop-shadow(0 10px 24px rgba(20, 184, 166, 0.26)); }
+}
+.home-humanity-img {
+  will-change: transform, filter;
+  animation: nagaraHumanityBreath 7s ease-in-out infinite;
+}
+
+/* 7. Smooth radial glow pulse & ring sweep highlight around Home SLA Donut chart */
+@keyframes nagaraDonutSweep {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.22)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.42)); transform: scale(1.018); }
+}
+.mustang-donut-ring-wrap {
+  will-change: transform, filter;
+  animation: nagaraDonutSweep 5.5s ease-in-out infinite;
+}
+
+/* 8. Live concentric radar pulse on status dots */
+@keyframes nagaraStatusDotBeacon {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.pill-dot,
+.live-dot-pulse,
+.pilot-status-live-dot {
+  animation: nagaraStatusDotBeacon 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* 9. Interactive hover/tap lift and accent border glow on Field Team & Crew cards */
+@keyframes nagaraTeamCardLift {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+.municipal-team-card,
+.citizen-crew-item {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, box-shadow 0.24s ease !important;
+}
+.municipal-team-card:hover,
+.citizen-crew-item:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22) !important;
+}
+
+/* 10. Diagonal light-sheen sweep across primary action buttons */
+@keyframes nagaraBtnSheenSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  35%, 100% { transform: translateX(240%) skewX(-22deg); }
+}
+.btn-top-google-trigger,
+#citizen-btn-submit-report,
+#profile-btn-submit {
+  position: relative;
+  overflow: hidden;
+}
+.btn-top-google-trigger::after,
+#citizen-btn-submit-report::after,
+#profile-btn-submit:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  pointer-events: none;
+  animation: nagaraBtnSheenSweep 4.8s ease-in-out infinite;
+}
+
+/* 11. Animated emerald sonar ping on Citizen GPS badge */
+@keyframes nagaraGpsRadarPing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+#citizen-gps-badge {
+  animation: nagaraGpsRadarPing 2.6s ease-out infinite;
+}
+
+/* 12. Animated border transition & subtle lift on Citizen photo dropzone */
+@keyframes nagaraDropzoneDashGlow {
+  0%, 100% { border-color: rgba(56, 189, 248, 0.34); }
+  50% { border-color: rgba(20, 184, 166, 0.72); }
+}
+.citizen-photo-placeholder {
+  animation: nagaraDropzoneDashGlow 3.6s ease-in-out infinite;
+}
+
+/* 13. Flowing multi-color progress shimmer ribbon across active lifecycle stages */
+@keyframes nagaraProgressRibbon {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.citizen-timeline-stepper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #0ea5e9, #10b981, #f59e0b, #0ea5e9);
+  background-size: 200% 100%;
+  animation: nagaraProgressRibbon 3.5s linear infinite;
+}
+
+/* 14. Crisp spring pop-in animation for KPI numbers and report counts */
+@keyframes nagaraStatCounterPop {
+  0% { opacity: 0.4; transform: scale(0.88); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.donut-center-total,
+.vol-metric-val,
+.metric-val {
+  animation: nagaraStatCounterPop 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 15. Smooth active-pill indicator & icon bounce on 4-column bottom nav */
+@keyframes nagaraNavTabIndicator {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.mobile-nav-btn.active .mobile-nav-icon,
+.mobile-nav-btn.active .mobile-fab-circle {
+  animation: nagaraNavTabIndicator 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 16. Subtle cyan-violet aura pulse on floating AI Assistant button + slide-up drawer */
+@keyframes nagaraAiFabPulse {
+  0%, 100% { box-shadow: 0 6px 20px rgba(6, 230, 210, 0.25), 0 0 0 0 rgba(59, 130, 246, 0.38); }
+  50% { box-shadow: 0 8px 26px rgba(147, 51, 234, 0.35), 0 0 0 6px rgba(59, 130, 246, 0); }
+}
+#civic-chat-toggle-btn,
+.ai-assistant-fab-btn {
+  animation: nagaraAiFabPulse 3.8s ease-in-out infinite;
+}
+
+/* 17. Spring-physics slide-in on notifications and status banners */
+@keyframes nagaraToastSlideSpring {
+  0% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.97); }
+  65% { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.01); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.gov-toast.visible,
+#profile-feedback,
+#citizen-form-success {
+  animation: nagaraToastSlideSpring 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #staff-auth-modal.unauthenticated,
+  body.citizen-mode,
+  body.volunteer-mode,
+  body.reviewer-mode,
+  body.head-mode,
+  .brand-unity-logo,
+  .citizen-glass-logo,
+  .mustang-headline,
+  .citizen-hero-headline,
+  .telemetry-glass-card,
+  .municipal-team-card,
+  #citizen-view .card,
+  .home-humanity-visual-card,
+  .humanity-partnership-callout,
+  .home-humanity-img,
+  .mustang-donut-ring-wrap,
+  .pill-dot,
+  .live-dot-pulse,
+  .pilot-status-live-dot,
+  .btn-top-google-trigger::after,
+  #citizen-btn-submit-report::after,
+  #profile-btn-submit::after,
+  #citizen-gps-badge,
+  .citizen-photo-placeholder,
+  .citizen-timeline-stepper::before,
+  .donut-center-total,
+  .vol-metric-val,
+  .metric-val,
+  .mobile-nav-btn.active .mobile-nav-icon,
+  .mobile-nav-btn.active .mobile-fab-circle,
+  #civic-chat-toggle-btn,
+  .ai-assistant-fab-btn,
+  .gov-toast.visible,
+  #profile-feedback,
+  #citizen-form-success {
+    animation: none !important;
   }
 }

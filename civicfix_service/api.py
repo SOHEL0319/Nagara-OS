@@ -6396,7 +6396,8 @@ def get_profile_status(
     p_dob = (profile.get("date_of_birth") or "").strip()
     p_avatar = (profile.get("avatar_url") or "").strip()
     p_digits = re.sub(r"\D", "", p_phone)
-    is_complete = bool(len(p_name) >= 2 and len(p_digits) >= 10 and p_dob and p_avatar)
+    valid_phone_len = (len(p_digits) == 10) or (p_digits.startswith("91") and len(p_digits) == 12)
+    is_complete = bool(len(p_name) >= 2 and valid_phone_len and p_dob and p_avatar)
     enriched_profile["is_profile_complete"] = is_complete
     enriched_profile["is_complete"] = is_complete
     return {

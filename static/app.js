@@ -261,12 +261,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const response = await originalFetch.call(this, resource, opts);
     if (response && response.status === 401) {
       const url = typeof resource === "string" ? resource : (resource && resource.url ? resource.url : "");
-      const isAuthEndpoint = url.includes("/api/auth/verify-otp") || 
-                             url.includes("/api/auth/login") || 
-                             url.includes("/api/auth/demo-login") || 
+      const isAuthOrBackgroundEndpoint = url.includes("/api/auth/verify-otp") ||
+                             url.includes("/api/auth/login") ||
+                             url.includes("/api/auth/demo-login") ||
                              url.includes("/api/auth/firebase-login") ||
-                             url.includes("/api/auth/request-otp");
-      if (!isAuthEndpoint) {
+                             url.includes("/api/auth/request-otp") ||
+                             url.includes("/api/profile") ||
+                             url.includes("/api/v1/profile") ||
+                             url.includes("/api/reports") ||
+                             url.includes("/api/analytics") ||
+                             url.includes("/api/ai/chat");
+      if (!isAuthOrBackgroundEndpoint) {
         state.token = null;
         state.user = null;
         sessionStorage.removeItem("civicfix_token");
@@ -1019,7 +1024,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function switchView(targetViewId) {
     const savedToken = state?.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-    const isAuthenticated = Boolean(savedToken && !isTokenExpiredOrInvalid(savedToken));
+    const hasValidToken = Boolean(savedToken && !isTokenExpiredOrInvalid(savedToken));
+    const hasActiveSession = Boolean(state?.user && (state.user.email || state.user.username) && document.body && !document.body.classList.contains("auth-locked"));
+    const isAuthenticated = hasValidToken || hasActiveSession;
 
     // If unauthenticated, force login gate immediately and block view switch
     if (!isAuthenticated) {
@@ -5021,6 +5028,19 @@ document.addEventListener("DOMContentLoaded", () => {
       try { data = await resp.json(); } catch (_) {}
       if (resp.ok && data.status === "SUCCESS") {
         const userRole = data.role || data.user?.role || "Citizen";
+        const resolvedLoginEmail = (data.user?.email || data.email || authPayload.email || "").trim().toLowerCase();
+        if (resolvedLoginEmail && typeof getSavedLocalProfile === "function") {
+          const cachedLocalProf = getSavedLocalProfile(resolvedLoginEmail);
+          if (data.is_complete === true && data.profile && typeof persistLocalProfile === "function") {
+            persistLocalProfile(resolvedLoginEmail, data.profile);
+          } else if (data.is_complete !== true && cachedLocalProf) {
+            data.is_complete = true;
+            data.profile = cachedLocalProf;
+            if (typeof resyncProfileToBackendIfNeeded === "function") {
+              resyncProfileToBackendIfNeeded(resolvedLoginEmail, cachedLocalProf, data.token || data.access_token);
+            }
+          }
+        }
         const fbBanner = document.getElementById("profile-feedback");
         if (fbBanner) {
           fbBanner.textContent = "";
@@ -5031,7 +5051,7 @@ document.addEventListener("DOMContentLoaded", () => {
           data,
           data.token || data.access_token,
           data.role || data.user?.role,
-          data.user?.email || data.email || authPayload.email
+          resolvedLoginEmail || data.user?.email || data.email || authPayload.email
         );
         initWizard();
         loadHomeShowcase();
@@ -7701,6 +7721,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {}
     }
     if (actUser) {
+      state.role = resolvedRole;
       state.user = actUser;
       if (typeof state.user === "object") {
         state.user.role = resolvedRole;
@@ -7719,18 +7740,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (uEmail && uEmail !== "user@atmakur.gov.in" && uEmail.includes("@")) {
       if (typeof window !== "undefined") window.currentUserEmail = uEmail;
-      try {
-        const cachedRaw = localStorage.getItem("civicfix_saved_profile_" + uEmail);
-        if (cachedRaw) {
-          const cachedProf = JSON.parse(cachedRaw);
-          if (cachedProf && (cachedProf.is_complete || cachedProf.is_profile_complete)) {
-            currentUserProfileCache = cachedProf;
-            window.currentUserProfileCache = cachedProf;
-            if (typeof updateHeaderUserProfile === "function") updateHeaderUserProfile(cachedProf);
-            if (typeof updateCitizenAutofillContactStrip === "function") updateCitizenAutofillContactStrip(cachedProf);
-          }
-        }
-      } catch (_) {}
+      const cachedProf = (typeof getSavedLocalProfile === "function") ? getSavedLocalProfile(uEmail) : null;
+      if (cachedProf) {
+        currentUserProfileCache = cachedProf;
+        window.currentUserProfileCache = cachedProf;
+        if (typeof updateHeaderUserProfile === "function") updateHeaderUserProfile(cachedProf);
+        if (typeof updateCitizenAutofillContactStrip === "function") updateCitizenAutofillContactStrip(cachedProf);
+      }
     }
 
     // Stop cluster poll timer
@@ -7795,21 +7811,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const finalRole = resolvedRole || "Citizen";
     showToast(`Signed in as ${displayName} (${finalRole})`, "success");
 
-    Promise.resolve().then(() => {
-      if (typeof checkMandatoryProfileOnboarding === "function") {
-        const baseUser = (state.user || actUser || {});
-        checkMandatoryProfileOnboarding(
-          {
-            ...baseUser,
-            email: uEmail,
-            role: resolvedRole,
-            ...(serverProfile ? { profile: serverProfile } : {}),
-            ...(typeof serverIsComplete === "boolean" ? { is_complete: serverIsComplete } : {})
-          },
-          actToken || state.token
-        );
-      }
-    });
+    if (!(userData && typeof userData === "object" && userData.skipOnboardingCheck)) {
+      Promise.resolve().then(() => {
+        if (typeof checkMandatoryProfileOnboarding === "function") {
+          const baseUser = (state.user || actUser || {});
+          checkMandatoryProfileOnboarding(
+            {
+              ...baseUser,
+              email: uEmail,
+              role: resolvedRole,
+              ...(serverProfile ? { profile: serverProfile } : {}),
+              ...(typeof serverIsComplete === "boolean" ? { is_complete: serverIsComplete } : {})
+            },
+            actToken || state.token
+          );
+        }
+      });
+    }
 
     if (state.onAuthSuccessCallback) {
       state.onAuthSuccessCallback();
@@ -15337,6 +15355,87 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.updateCitizenAutofillContactStrip = updateCitizenAutofillContactStrip;
 
+  function isSavedProfileCompleteRecord(prof) {
+    if (!prof || typeof prof !== "object") return false;
+    const pName = String(prof.full_name || prof.display_name || "").trim();
+    const pDigits = String(prof.phone || "").replace(/\D/g, "");
+    const validPhone = pDigits.length === 10 || (pDigits.startsWith("91") && pDigits.length === 12);
+    const pDob = String(prof.date_of_birth || prof.dob || "").trim();
+    const pAvatar = String(prof.avatar_url || "").trim();
+    return Boolean(pName.length >= 2 && validPhone && /^\d{4}-\d{2}-\d{2}$/.test(pDob) && pAvatar && pAvatar !== "about:blank");
+  }
+
+  function getSavedLocalProfile(email) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || isPlaceholderEmail(cleanEmail)) return null;
+    const keys = [
+      "nagara_profile_v2_" + cleanEmail,
+      "civicfix_saved_profile_" + cleanEmail
+    ];
+    for (const k of keys) {
+      for (const store of [localStorage, sessionStorage]) {
+        try {
+          const raw = store.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (isSavedProfileCompleteRecord(parsed)) {
+              return { ...parsed, email: cleanEmail, is_complete: true, is_profile_complete: true };
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  function persistLocalProfile(email, prof) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || isPlaceholderEmail(cleanEmail) || !prof) return;
+    const normalized = { ...prof, email: cleanEmail, is_complete: true, is_profile_complete: true };
+    const serialized = JSON.stringify(normalized);
+    try {
+      localStorage.setItem("nagara_profile_v2_" + cleanEmail, serialized);
+      localStorage.setItem("civicfix_saved_profile_" + cleanEmail, serialized);
+      localStorage.setItem("civicfix_profile_complete_" + cleanEmail, "1");
+    } catch (_) {}
+    try {
+      sessionStorage.setItem("nagara_profile_v2_" + cleanEmail, serialized);
+    } catch (_) {}
+  }
+
+  async function resyncProfileToBackendIfNeeded(email, localProf, authTok) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || !isSavedProfileCompleteRecord(localProf)) return false;
+    const digits = String(localProf.phone || "").replace(/\D/g, "");
+    const phone10 = (digits.startsWith("91") && digits.length === 12) ? digits.slice(2) : digits;
+    if (!/^[0-9]{10}$/.test(phone10)) return false;
+    try {
+      const tok = authTok || state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
+      const headers = { "Content-Type": "application/json" };
+      if (tok) headers["Authorization"] = `Bearer ${tok}`;
+      const csrf = typeof getCSRFToken === "function" ? getCSRFToken() : "";
+      if (csrf) headers["X-CSRF-Token"] = csrf;
+      const syncResp = await fetch("/api/profile", {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          email: cleanEmail,
+          full_name: localProf.full_name || localProf.display_name,
+          display_name: localProf.full_name || localProf.display_name,
+          phone: phone10,
+          date_of_birth: localProf.date_of_birth || localProf.dob,
+          dob: localProf.date_of_birth || localProf.dob,
+          avatar_url: localProf.avatar_url,
+          role: localProf.role || "CITIZEN"
+        })
+      });
+      return Boolean(syncResp && syncResp.ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function checkMandatoryProfileOnboarding(userObj, token) {
     const ident = resolveActiveUserIdentity();
     const rawEmail = (userObj?.email || userObj?.username || state.user?.email || ident.email || "").trim().toLowerCase();
@@ -15344,12 +15443,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const authTok = token || state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
     if (!uEmail || isPlaceholderEmail(uEmail)) return;
 
-    let cachedLocal = null;
-    try {
-      const raw = localStorage.getItem("civicfix_saved_profile_" + uEmail);
-      if (raw) cachedLocal = JSON.parse(raw);
-    } catch (_) {}
-
+    const cachedLocal = getSavedLocalProfile(uEmail);
     const reqHeaders = authTok ? { "Authorization": `Bearer ${authTok}` } : getAuthHeaders();
 
     try {
@@ -15359,7 +15453,13 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (resp.ok) {
         const data = await resp.json();
-        const prof = data.profile || null;
+        let prof = data.profile || null;
+        let resolvedComplete = Boolean(data.is_complete === true && prof);
+        if (!resolvedComplete && cachedLocal) {
+          prof = cachedLocal;
+          resolvedComplete = true;
+          resyncProfileToBackendIfNeeded(uEmail, cachedLocal, authTok);
+        }
         if (prof) {
           currentUserProfileCache = prof;
           window.currentUserProfileCache = prof;
@@ -15370,14 +15470,11 @@ document.addEventListener("DOMContentLoaded", () => {
           populateUserProfileModal(prof);
           updateCitizenAutofillContactStrip(prof);
         }
-        if (data.is_complete === true && prof) {
+        if (resolvedComplete && prof) {
           isMandatoryProfileOnboarding = false;
           window.isMandatoryProfileOnboarding = false;
           setProfileOnboardingLockState(false);
-          try {
-            localStorage.setItem("civicfix_profile_complete_" + uEmail, "1");
-            localStorage.setItem("civicfix_saved_profile_" + uEmail, JSON.stringify(prof));
-          } catch (_) {}
+          persistLocalProfile(uEmail, prof);
           if (typeof window.closeUserProfileModal === "function") {
             window.closeUserProfileModal(true);
           }
@@ -15410,6 +15507,7 @@ document.addEventListener("DOMContentLoaded", () => {
       isMandatoryProfileOnboarding = false;
       window.isMandatoryProfileOnboarding = false;
       setProfileOnboardingLockState(false);
+      persistLocalProfile(uEmail, fallbackProf);
       currentUserProfileCache = fallbackProf;
       window.currentUserProfileCache = fallbackProf;
       if (fallbackProf.avatar_url) {
@@ -15449,9 +15547,15 @@ document.addEventListener("DOMContentLoaded", () => {
           fbEl.style.display = "none";
         }
         const data = await resp.json();
-        const loadedProfile = data.profile || null;
+        let loadedProfile = data.profile || null;
+        let isComplete = Boolean(data.is_complete || (loadedProfile && (loadedProfile.is_complete || loadedProfile.is_profile_complete)));
+        const localSaved = uEmail ? getSavedLocalProfile(uEmail) : null;
+        if (!isComplete && localSaved) {
+          loadedProfile = localSaved;
+          isComplete = true;
+          resyncProfileToBackendIfNeeded(uEmail, localSaved);
+        }
         if (loadedProfile) {
-          const isComplete = Boolean(data.is_complete || loadedProfile.is_complete || loadedProfile.is_profile_complete);
           loadedProfile.is_complete = isComplete;
           loadedProfile.is_profile_complete = isComplete;
           currentUserProfileCache = loadedProfile;
@@ -15463,16 +15567,32 @@ document.addEventListener("DOMContentLoaded", () => {
             setProfileOnboardingLockState(false);
             const pEmail = (!isPlaceholderEmail(loadedProfile.email) ? loadedProfile.email : uEmail).trim().toLowerCase();
             if (pEmail) {
-              try {
-                localStorage.setItem("civicfix_profile_complete_" + pEmail, "1");
-                localStorage.setItem("civicfix_saved_profile_" + pEmail, JSON.stringify(loadedProfile));
-              } catch (_) {}
+              persistLocalProfile(pEmail, loadedProfile);
             }
           }
+        }
+      } else if (uEmail) {
+        const localSaved = getSavedLocalProfile(uEmail);
+        if (localSaved) {
+          currentUserProfileCache = localSaved;
+          window.currentUserProfileCache = localSaved;
+          updateHeaderUserProfile(localSaved);
+          populateUserProfileModal(localSaved);
+          updateCitizenAutofillContactStrip(localSaved);
         }
       }
     } catch (e) {
       console.warn("Load user profile failed:", e);
+      if (uEmail) {
+        const localSaved = getSavedLocalProfile(uEmail);
+        if (localSaved) {
+          currentUserProfileCache = localSaved;
+          window.currentUserProfileCache = localSaved;
+          updateHeaderUserProfile(localSaved);
+          populateUserProfileModal(localSaved);
+          updateCitizenAutofillContactStrip(localSaved);
+        }
+      }
     }
   }
   window.loadUserProfile = loadUserProfile;
@@ -16191,20 +16311,34 @@ document.addEventListener("DOMContentLoaded", () => {
         setProfileOnboardingLockState(false);
 
         const savedEmail = (!isPlaceholderEmail(data.profile.email) ? data.profile.email : emailVal).trim().toLowerCase();
-        if (state.user) {
-          state.user.display_name = data.profile.full_name || data.profile.display_name;
+        const savedCanon = typeof getCanonicalRole === "function"
+          ? getCanonicalRole(state?.user?.role || data.profile?.role || resolvedIdent.role || "CITIZEN")
+          : String(state?.user?.role || data.profile?.role || resolvedIdent.role || "CITIZEN").toUpperCase();
+        const resolvedPostSaveRole = (!savedCanon || savedCanon === "RESIDENT") ? "CITIZEN" : savedCanon;
+        state.role = resolvedPostSaveRole;
+        if (!state.user || typeof state.user !== "object") {
+          state.user = {
+            email: savedEmail,
+            username: savedEmail,
+            role: resolvedPostSaveRole,
+            display_name: data.profile.full_name || data.profile.display_name || fullName
+          };
+        } else {
+          state.user.display_name = data.profile.full_name || data.profile.display_name || fullName;
           if (!state.user.email && savedEmail) state.user.email = savedEmail;
+          if (!state.user.role) state.user.role = resolvedPostSaveRole;
         }
         try {
           if (savedEmail) {
             localStorage.setItem("civicfix_user_email", savedEmail);
-            localStorage.setItem("civicfix_profile_complete_" + savedEmail, "1");
-            localStorage.setItem("civicfix_saved_profile_" + savedEmail, JSON.stringify(data.profile));
+            persistLocalProfile(savedEmail, { ...data.profile, email: savedEmail, role: resolvedPostSaveRole });
           }
           if (state.user) {
             const uJson = JSON.stringify(state.user);
             sessionStorage.setItem("civicfix_user", uJson);
+            sessionStorage.setItem("civicfix_role", resolvedPostSaveRole);
             localStorage.setItem("civicfix_user", uJson);
+            localStorage.setItem("civicfix_role", resolvedPostSaveRole);
           }
         } catch (_) {}
 
@@ -16227,21 +16361,44 @@ document.addEventListener("DOMContentLoaded", () => {
           fb.style.display = "block";
           fb.style.background = "rgba(16, 185, 129, 0.15)";
           fb.style.color = "#10b981";
-          fb.textContent = "Profile saved permanently — you now have direct access to submit reports.";
+          fb.textContent = "Profile saved permanently — entering your Nagara OS dashboard...";
         }
-        showToast("Profile saved permanently — you now have direct access to submit reports.", "success");
+        showToast("Profile saved permanently — welcome to Nagara OS!", "success");
+
+        // Close profile modal, unlock shell, hide unauthenticated gateway, and route cleanly into user dashboard
         window.closeUserProfileModal(true);
-        const savedCanon = typeof getCanonicalRole === "function"
-          ? getCanonicalRole(state?.user?.role || data.profile?.role || resolvedIdent.role || "CITIZEN")
-          : String(state?.user?.role || data.profile?.role || resolvedIdent.role || "CITIZEN").toUpperCase();
-        if (savedCanon === "CITIZEN" || savedCanon === "RESIDENT") {
-          if (typeof setRoleMode === "function") setRoleMode("citizen-mode");
-          if (typeof switchView === "function") switchView("citizen-view");
-          updateCitizenAutofillContactStrip(data.profile);
-          if (typeof loadCitizenView === "function") loadCitizenView();
-        } else if (typeof routeUserByRole === "function") {
-          routeUserByRole(state.user || data.profile);
+        if (document.body) document.body.classList.remove("modal-open", "auth-locked");
+        if (document.documentElement) document.documentElement.classList.remove("auth-locked");
+        const appShellEl = document.getElementById("app-container") || document.querySelector(".app-shell");
+        if (appShellEl) {
+          appShellEl.classList.remove("auth-locked");
+          appShellEl.style.removeProperty("display");
+          appShellEl.style.setProperty("display", "flex", "important");
+          appShellEl.removeAttribute("hidden");
         }
+        const authGatewayModal = document.getElementById("staff-auth-modal") || document.getElementById("auth-modal") || document.getElementById("login-modal");
+        if (authGatewayModal) {
+          authGatewayModal.classList.remove("unauthenticated", "active");
+          authGatewayModal.style.setProperty("display", "none", "important");
+          authGatewayModal.setAttribute("aria-hidden", "true");
+        }
+        const activeSessionToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token") || "";
+        unlockAppAndRouteUser(
+          {
+            user: state.user,
+            token: activeSessionToken,
+            role: resolvedPostSaveRole,
+            email: savedEmail,
+            is_complete: true,
+            profile: data.profile,
+            skipOnboardingCheck: true
+          },
+          activeSessionToken,
+          resolvedPostSaveRole,
+          savedEmail
+        );
+        updateHeaderUserProfile(data.profile);
+        updateCitizenAutofillContactStrip(data.profile);
       } else {
         const msg = data.detail || "Failed to update profile.";
         if (fb) {
