@@ -155,6 +155,7 @@ for _h in logging.getLogger().handlers:
 logger.addFilter(_sensitive_filter)
 from core.firebase_auth import (
     verify_firebase_id_token,
+    verify_firebase_or_google_id_token,
     get_backend_assigned_role,
     is_firebase_initialized,
 )
@@ -950,7 +951,7 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
     verification_err = None
     if not (is_demo_env and is_explicit_demo):
         try:
-            decoded = verify_firebase_id_token(token_str)
+            decoded = verify_firebase_or_google_id_token(token_str)
         except Exception as exc:
             verification_err = exc
             logger.warning(f"[Firebase Login] Verification exception: {exc}")

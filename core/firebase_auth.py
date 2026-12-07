@@ -26,10 +26,15 @@ logger = logging.getLogger("civicfix.firebase_auth")
 
 PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID") or "civicfix-ai-f43bc"
 GOOGLE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
+GOOGLE_OAUTH2_CERTS_URL = "https://www.googleapis.com/oauth2/v1/certs"
+DEFAULT_GOOGLE_CLIENT_ID = "761221355259-ig0s9qlid6tgmcm5dtvl5fsor76qm6ag.apps.googleusercontent.com"
+ALLOWED_GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 
-# In-memory certificate cache for Google RS256 public keys
+# In-memory certificate caches for Google RS256 public keys
 _google_public_certs: Dict[str, str] = {}
 _certs_expiry: float = 0.0
+_google_oauth2_certs: Dict[str, str] = {}
+_oauth2_certs_expiry: float = 0.0
 _certs_lock = threading.Lock()
 
 
@@ -75,10 +80,56 @@ def get_google_public_certs(force_refresh: bool = False) -> Dict[str, str]:
 
 def set_google_public_certs_for_testing(certs: Dict[str, str]) -> None:
     """Sets mock/test certificates for offline or unit test verification."""
-    global _google_public_certs, _certs_expiry
+    global _google_public_certs, _google_oauth2_certs, _certs_expiry, _oauth2_certs_expiry
     with _certs_lock:
         _google_public_certs = certs
+        _google_oauth2_certs = certs
         _certs_expiry = time.time() + 86400
+        _oauth2_certs_expiry = time.time() + 86400
+
+
+def get_google_oauth2_certs(force_refresh: bool = False) -> Dict[str, str]:
+    """Fetches and caches Google OAuth2 public x509 certificates for GIS ID tokens."""
+    global _google_oauth2_certs, _oauth2_certs_expiry
+    now = time.time()
+    with _certs_lock:
+        if not force_refresh and _google_oauth2_certs and now < _oauth2_certs_expiry:
+            return _google_oauth2_certs
+        try:
+            req = urllib.request.Request(
+                GOOGLE_OAUTH2_CERTS_URL,
+                headers={"User-Agent": "CivicFix-Auth/1.0"}
+            )
+            with urllib.request.urlopen(req, timeout=HTTP_TOTAL_TIMEOUT_SECONDS) as resp:
+                certs_data = json.loads(resp.read().decode("utf-8"))
+                cache_control = resp.headers.get("Cache-Control", "")
+                max_age = 21600
+                if "max-age=" in cache_control:
+                    try:
+                        max_age = int(cache_control.split("max-age=")[1].split(",")[0].strip())
+                    except Exception:
+                        pass
+                _google_oauth2_certs = certs_data
+                _oauth2_certs_expiry = now + max_age
+                return _google_oauth2_certs
+        except Exception as e:
+            if _google_oauth2_certs:
+                return _google_oauth2_certs
+            logger.warning(f"[Google GIS Auth] Failed to fetch Google OAuth2 public certs: {e}")
+            return {}
+
+
+def _get_allowed_google_client_ids() -> set:
+    cids = set()
+    for env_key in ("GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_CLIENT_ID", "FIREBASE_GOOGLE_CLIENT_ID"):
+        val = (os.environ.get(env_key) or "").strip()
+        if val:
+            for part in val.split(","):
+                p = part.strip()
+                if p:
+                    cids.add(p)
+    cids.add(DEFAULT_GOOGLE_CLIENT_ID)
+    return cids
 
 # Bounded Network Transport & Concurrency Limits (R-03 / WP-03)
 HTTP_CONNECT_TIMEOUT_SECONDS = 1.5
@@ -435,6 +486,113 @@ def verify_firebase_id_token(id_token: str, check_revoked: bool = False) -> Opti
             return None
     finally:
         sem.release()
+
+
+def verify_google_gis_id_token(id_token: str) -> Optional[Dict[str, Any]]:
+    """
+    Verifies a direct Google Identity Services (GIS) OAuth ID token
+    (iss in accounts.google.com / https://accounts.google.com).
+    """
+    if not id_token or not isinstance(id_token, str):
+        return None
+    env_mode = os.environ.get("CIVICFIX_ENV", "").strip().upper()
+    is_offline = os.environ.get("CIVICFIX_OFFLINE_MODE") == "1"
+    is_testing = os.environ.get("CIVICFIX_TESTING") == "1"
+    if env_mode == "PRODUCTION" and (is_offline or is_testing):
+        raise SecurityConfigurationError(
+            "FATAL SECURITY VIOLATION: Offline or testing bypass mode cannot be activated in PRODUCTION environment."
+        )
+    if (is_offline or is_testing) and not _google_oauth2_certs and not _google_public_certs:
+        return None
+
+    allowed_cids = _get_allowed_google_client_ids()
+    try:
+        unverified_header = jwt.get_unverified_header(id_token)
+    except Exception:
+        return None
+    kid = (unverified_header or {}).get("kid")
+    alg = (unverified_header or {}).get("alg")
+    if alg != "RS256" or not kid:
+        return None
+
+    certs = get_google_oauth2_certs()
+    if kid not in certs and _google_public_certs:
+        certs = _google_public_certs
+    if kid not in certs:
+        try:
+            certs = get_google_oauth2_certs(force_refresh=True)
+        except Exception:
+            pass
+
+    if kid in certs:
+        try:
+            loaded_cert = x509.load_pem_x509_certificate(certs[kid].encode("utf-8"))
+            pub_key = loaded_cert.public_key()
+            decoded = jwt.decode(
+                id_token,
+                pub_key,
+                algorithms=["RS256"],
+                audience=list(allowed_cids),
+                issuer=list(ALLOWED_GOOGLE_ISSUERS),
+                leeway=60,
+                options={
+                    "verify_signature": True,
+                    "verify_aud": True,
+                    "verify_iss": True,
+                    "verify_exp": True,
+                    "verify_iat": True,
+                },
+            )
+            if not decoded.get("sub"):
+                return None
+            decoded["uid"] = decoded["sub"]
+            return decoded
+        except jwt.ExpiredSignatureError:
+            logger.warning("[Google GIS Auth] ID token expired.")
+            return None
+        except jwt.InvalidTokenError as ite:
+            logger.warning(f"[Google GIS Auth] ID token rejected: {ite}")
+            return None
+        except Exception as exc:
+            logger.warning(f"[Google GIS Auth] ID token verification exception: {exc}")
+            return None
+
+    # Optional fallback to google.oauth2.id_token if available and certs cache missed
+    try:
+        from google.oauth2 import id_token as g_id_token
+        from google.auth.transport import requests as g_requests
+        req = g_requests.Request()
+        for cid in allowed_cids:
+            try:
+                info = g_id_token.verify_oauth2_token(id_token, req, cid)
+                if info and info.get("iss") in ALLOWED_GOOGLE_ISSUERS and info.get("sub"):
+                    info["uid"] = info["sub"]
+                    return info
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return None
+
+
+def verify_firebase_or_google_id_token(id_token: str, check_revoked: bool = False) -> Optional[Dict[str, Any]]:
+    """
+    Verifies both Firebase ID tokens (iss == https://securetoken.google.com/<project_id>)
+    and direct Google Identity Services (GIS) OAuth ID tokens (iss in https://accounts.google.com, accounts.google.com).
+    """
+    if not id_token or not isinstance(id_token, str):
+        return None
+    iss = ""
+    try:
+        claims = jwt.decode(id_token, options={"verify_signature": False})
+        if isinstance(claims, dict):
+            iss = str(claims.get("iss") or "").strip()
+    except Exception:
+        pass
+
+    if iss in ALLOWED_GOOGLE_ISSUERS:
+        return verify_google_gis_id_token(id_token)
+    return verify_firebase_id_token(id_token, check_revoked=check_revoked)
 
 
 def set_firebase_user_role(uid: str, role: str) -> bool:
