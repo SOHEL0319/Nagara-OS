@@ -1685,17 +1685,52 @@ def demo_login(payload: DemoLoginRequest, request: Request = None):
 
 
 @app.get("/api/auth/me")
-def get_me(current_user: AuthenticatedUser = Depends(get_current_user)):
-    """Returns verified user identity and role for the active session."""
+def get_me(request: Request, current_user: Optional[AuthenticatedUser] = Depends(get_current_user_optional)):
+    """Returns verified user identity, citizen_uid, profile completeness, and role for active session (Bearer or HttpOnly cookie)."""
+    if current_user is None and request is not None:
+        cookie_tok = (request.cookies.get("civicfix_session") or "").strip()
+        if cookie_tok:
+            from core.auth import decode_access_token
+            current_user = decode_access_token(cookie_tok)
+    if current_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     user_dict = current_user.to_dict()
     clean_ident = (current_user.email or current_user.username or "").strip().lower()
-    if clean_ident not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in", "commissioner_prasad"):
+    prof = None
+    if "@" in clean_ident:
+        try:
+            prof = get_db().get_user_profile(email=clean_ident)
+        except Exception:
+            prof = None
+    saved_head_verified = bool(
+        clean_ident != "nsohel219@gmail.com"
+        and str((prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD"
+    )
+    if clean_ident in AUTHORIZED_MUNICIPAL_HEAD_EMAILS or saved_head_verified:
+        if current_user.canonical_role == Role.MUNICIPAL_HEAD or saved_head_verified:
+            user_dict["role"] = "MUNICIPAL_HEAD"
+    elif clean_ident == "nsohel219@gmail.com" or clean_ident not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
         if str(user_dict.get("role", "")).lower() in ("municipal_head", "head"):
-            user_dict["role"] = "citizen"
+            user_dict["role"] = "CITIZEN"
             user_dict["canonical_role"] = "resident"
+
+    citizen_uid = (
+        (prof or {}).get("citizen_uid")
+        or generate_unique_citizen_id(clean_ident, firebase_uid=getattr(current_user, "uid", "") or "")
+    )
+    if citizen_uid:
+        user_dict["citizen_uid"] = citizen_uid
     return {
         "status": "AUTHENTICATED",
-        "user": user_dict
+        "citizen_uid": citizen_uid,
+        "role": user_dict.get("role"),
+        "is_complete": bool((prof or {}).get("is_complete", False)),
+        "profile": prof,
+        "user": user_dict,
     }
 
 @app.get("/api/v1/auth/profile")

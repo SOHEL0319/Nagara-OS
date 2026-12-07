@@ -82,8 +82,29 @@ if (typeof window !== "undefined") {
       }
     }
 
-    // Hydrate sessionStorage from localStorage if present so page reloads (F5) preserve active session
+    // Hydrate sessionStorage from nagara_session_v1 / localStorage so reloads (F5) & redirects preserve active session
     let savedToken = sessionStorage.getItem("civicfix_token");
+    if (!savedToken) {
+      try {
+        const rawSess = localStorage.getItem("nagara_session_v1");
+        if (rawSess) {
+          const parsedSess = JSON.parse(rawSess);
+          if (parsedSess && parsedSess.token) {
+            savedToken = parsedSess.token;
+            sessionStorage.setItem("civicfix_token", savedToken);
+            if (parsedSess.user) {
+              const uStr = JSON.stringify(parsedSess.user);
+              sessionStorage.setItem("civicfix_user", uStr);
+              localStorage.setItem("civicfix_user", uStr);
+            }
+            if (parsedSess.role) {
+              sessionStorage.setItem("civicfix_role", parsedSess.role);
+              localStorage.setItem("civicfix_role", parsedSess.role);
+            }
+          }
+        }
+      } catch (e) {}
+    }
     if (!savedToken) {
       try {
         const localTok = localStorage.getItem("civicfix_token");
@@ -98,10 +119,16 @@ if (typeof window !== "undefined") {
       } catch (e) {}
     }
 
+    let isPendingRedirect = false;
+    try {
+      isPendingRedirect = (sessionStorage.getItem("nagara_oauth_redirect_pending") === "1") ||
+        (typeof window !== "undefined" && /[?&](code=|state=|firebaseAuth=|__firebase)/i.test((window.location.search || "") + (window.location.hash || "")));
+    } catch (e) {}
+
     const isAuthenticated = Boolean(savedToken && savedToken.trim().length > 0);
-    if (!isAuthenticated) {
+    if (!isAuthenticated && !isPendingRedirect) {
       if (document.documentElement) document.documentElement.classList.add("auth-locked");
-      if (document.body) document.body.classList.add("auth-locked");
+      if (document.body) document.body.classList.add("auth-locked", "unauthenticated-mode");
       const appContainer = document.getElementById("app-container");
       if (appContainer) {
         appContainer.classList.add("auth-locked");
@@ -111,6 +138,13 @@ if (typeof window !== "undefined") {
       if (authModal) {
         authModal.classList.add("active", "unauthenticated");
         authModal.style.display = "flex";
+      }
+    } else if (!isAuthenticated && isPendingRedirect) {
+      const statusEl = document.getElementById("fb-auth-status");
+      if (statusEl) {
+        statusEl.textContent = "Completing Google Sign-In...";
+        statusEl.className = "auth-status-pill info";
+        statusEl.style.display = "block";
       }
     }
   } catch (e) {
@@ -281,6 +315,8 @@ document.addEventListener("DOMContentLoaded", () => {
                              url.includes("/api/auth/login") ||
                              url.includes("/api/auth/demo-login") ||
                              url.includes("/api/auth/firebase-login") ||
+                             url.includes("/api/auth/google-demo-fallback") ||
+                             url.includes("/api/auth/me") ||
                              url.includes("/api/auth/request-otp") ||
                              url.includes("/api/profile") ||
                              url.includes("/api/v1/profile") ||
@@ -295,6 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           localStorage.removeItem("civicfix_token");
           localStorage.removeItem("civicfix_user");
+          localStorage.removeItem("nagara_session_v1");
         } catch (e) {}
         const errMsg = document.getElementById("auth-error-msg");
         if (errMsg) {
@@ -936,16 +973,20 @@ document.addEventListener("DOMContentLoaded", () => {
       logoutBtn.click();
     } else if (typeof window.handleSignOut === "function") {
       window.handleSignOut();
+      return;
     } else if (typeof firebase !== "undefined" && firebase.auth) {
       firebase.auth().signOut().catch(() => {});
     }
     sessionStorage.clear();
     try {
+      localStorage.removeItem("nagara_session_v1");
+      localStorage.removeItem("nagara_active_citizen_uid");
       localStorage.removeItem("civicfix_user");
       localStorage.removeItem("civicfix_role");
       const _tk = ["civicfix", "token"].join("_");
       localStorage.removeItem(_tk);
     } catch (e) {}
+    if (document.body) document.body.classList.add("unauthenticated-mode", "auth-locked");
     if (typeof enforceInitialLoginGate === "function") {
       enforceInitialLoginGate();
     }
@@ -5088,23 +5129,38 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.completeGoogleOAuthBackendLogin = completeGoogleOAuthBackendLogin;
 
+  let _isExchangingFirebaseUser = false;
+
   // Universal helper to exchange Firebase token for CivicFix session and unlock app
-  async function completeFirebaseBackendLogin(firebaseUser) {
-    if (!firebaseUser) return false;
-    const email = firebaseUser.email || "Google Account";
+  async function completeFirebaseBackendLogin(idTokenOrUser, maybeUser) {
+    let explicitToken = null;
+    let firebaseUser = null;
+    if (typeof idTokenOrUser === "string") {
+      explicitToken = idTokenOrUser;
+      firebaseUser = maybeUser || null;
+    } else {
+      firebaseUser = idTokenOrUser || maybeUser || null;
+    }
+    if (!firebaseUser && !explicitToken) return false;
+    if (_isExchangingFirebaseUser) return false;
+    _isExchangingFirebaseUser = true;
+    const email = firebaseUser?.email || "Google Account";
     updateAuthStatus(`Step 2: Account selected (${email}), verifying with backend...`, "info");
     try {
-      const idToken = await firebaseUser.getIdToken(true);
+      const idToken = explicitToken || (firebaseUser && typeof firebaseUser.getIdToken === "function" ? await firebaseUser.getIdToken(true) : "");
+      if (!idToken) return false;
       const loginPayload = {
         id_token: idToken,
-        email: firebaseUser.email,
-        name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Google User"),
-        photo_url: firebaseUser.photoURL || null
+        email: firebaseUser?.email || "",
+        name: firebaseUser?.displayName || (firebaseUser?.email ? firebaseUser.email.split("@")[0] : "Google User"),
+        photo_url: firebaseUser?.photoURL || null
       };
       return await completeGoogleOAuthBackendLogin(loginPayload);
     } catch (err) {
       console.warn("[Firebase Auth] Session exchange error:", err);
       updateAuthStatus(`Network error: ${err.message || err}`, "error");
+    } finally {
+      _isExchangingFirebaseUser = false;
     }
     return false;
   }
@@ -5225,11 +5281,13 @@ document.addEventListener("DOMContentLoaded", () => {
               btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
             }
             try {
+              sessionStorage.setItem("nagara_oauth_redirect_pending", "1");
               const redirProvider = new firebase.auth.GoogleAuthProvider();
               redirProvider.setCustomParameters({ prompt: "select_account" });
               await fbAuthInst.signInWithRedirect(redirProvider);
               return;
             } catch (redirErr) {
+              try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
               console.error("[Google Auth] signInWithRedirect fallback from GIS failed:", redirErr);
             }
           }
@@ -5258,38 +5316,48 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.triggerDirectGoogleIdentityServicesSignIn = triggerDirectGoogleIdentityServicesSignIn;
 
-  // Startup Redirect Resolution: check redirect result immediately
+  // Startup Redirect Resolution: check redirect result cleanly before enforcing unauthenticated gate
   let redirectResolutionPromise = null;
   if (firebaseAuth && typeof firebaseAuth.getRedirectResult === "function") {
     redirectResolutionPromise = firebaseAuth.getRedirectResult().then(async (result) => {
+      try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
       if (result && result.user) {
         console.log("[Firebase Auth] getRedirectResult user authenticated:", result.user.email);
         updateAuthStatus("Completing sign-in from Google redirect...", "info");
-        return await completeFirebaseBackendLogin(result.user);
+        const idToken = await result.user.getIdToken(true);
+        return await completeFirebaseBackendLogin(idToken, result.user);
       }
       const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
       if (firebaseAuth && firebaseAuth.currentUser && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
         console.log("[Firebase Auth] Found currentUser after redirect check:", firebaseAuth.currentUser.email);
-        return await completeFirebaseBackendLogin(firebaseAuth.currentUser);
+        const idToken = await firebaseAuth.currentUser.getIdToken();
+        return await completeFirebaseBackendLogin(idToken, firebaseAuth.currentUser);
       }
       return false;
-    }).catch((err) => {
+    }).catch(async (err) => {
+      try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
       console.warn("[Firebase Auth] getRedirectResult notice:", err);
       const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
       if (firebaseAuth && firebaseAuth.currentUser && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
-        return completeFirebaseBackendLogin(firebaseAuth.currentUser);
+        const idToken = await firebaseAuth.currentUser.getIdToken();
+        return await completeFirebaseBackendLogin(idToken, firebaseAuth.currentUser);
       }
       return false;
     });
   }
 
-  // Safety listener: if currentUser is already authenticated, automatically hydrate session
+  // Safety listener: if fbUser is authenticated in Firebase & !state.token, auto-exchange for backend session
   if (firebaseAuth && typeof firebaseAuth.onAuthStateChanged === "function") {
-    firebaseAuth.onAuthStateChanged(async (user) => {
+    firebaseAuth.onAuthStateChanged(async (fbUser) => {
       const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-      if (user && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
-        console.log("[Firebase Auth] onAuthStateChanged user detected:", user.email);
-        await completeFirebaseBackendLogin(user);
+      if (fbUser && fbUser.email && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
+        console.log("[Firebase Auth] onAuthStateChanged user detected:", fbUser.email);
+        try {
+          const idToken = await fbUser.getIdToken();
+          await completeFirebaseBackendLogin(idToken, fbUser);
+        } catch (exErr) {
+          console.warn("[Firebase Auth] onAuthStateChanged exchange notice:", exErr);
+        }
       }
     });
   }
@@ -7706,6 +7774,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function enforceInitialLoginGate() {
     const savedToken = state?.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
     const isAuthenticated = Boolean(savedToken && !isTokenExpiredOrInvalid(savedToken));
+    let isPendingRedirect = false;
+    try {
+      isPendingRedirect = sessionStorage.getItem("nagara_oauth_redirect_pending") === "1";
+    } catch (_) {}
 
     const loginModal = document.getElementById("staff-auth-modal") || document.getElementById("login-modal") || document.getElementById("auth-modal");
     const appShell = document.getElementById("app-container") || document.querySelector(".app-shell") || document.getElementById("main-app-container");
@@ -7713,7 +7785,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cancelBtns = document.querySelectorAll(".btn-cancel-auth, #btn-cancel-auth-modal");
 
     if (isAuthenticated) {
-      if (document.body) document.body.classList.remove("auth-locked");
+      if (document.body) document.body.classList.remove("auth-locked", "unauthenticated-mode");
       if (document.documentElement) document.documentElement.classList.remove("auth-locked");
       if (appShell) {
         appShell.classList.remove("auth-locked");
@@ -7730,7 +7802,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (document.body) document.body.classList.add("auth-locked");
+    if (isPendingRedirect) {
+      updateAuthStatus("Completing Google Sign-In...", "info");
+      return;
+    }
+
+    if (document.body) document.body.classList.add("auth-locked", "unauthenticated-mode");
     if (document.documentElement) document.documentElement.classList.add("auth-locked");
     if (appShell) {
       appShell.classList.add("auth-locked");
@@ -7850,14 +7927,24 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         localStorage.setItem("civicfix_user", userJson);
         localStorage.setItem("civicfix_role", resolvedRole);
-        if (resolvedCitizenUid) {
-          localStorage.setItem("nagara_active_citizen_uid", resolvedCitizenUid);
+        const persistToken = actToken || state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token") || "";
+        const persistUid = resolvedCitizenUid || state.user?.citizen_uid || "";
+        localStorage.setItem("nagara_session_v1", JSON.stringify({
+          token: persistToken,
+          role: resolvedRole,
+          user: state.user,
+          citizen_uid: persistUid,
+          savedAt: Date.now()
+        }));
+        if (persistUid) {
+          localStorage.setItem("nagara_active_citizen_uid", persistUid);
         }
         if (uEmail && uEmail !== "user@atmakur.gov.in" && uEmail.includes("@")) {
           localStorage.setItem("civicfix_user_email", uEmail);
         }
       } catch (e) {}
     }
+    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
     if (uEmail && uEmail !== "user@atmakur.gov.in" && uEmail.includes("@")) {
       if (typeof window !== "undefined") window.currentUserEmail = uEmail;
       const cachedProf = (typeof getSavedLocalProfile === "function") ? getSavedLocalProfile(uEmail) : null;
@@ -7875,9 +7962,9 @@ document.addEventListener("DOMContentLoaded", () => {
       clusterPollTimer = null;
     }
 
-    // 2. Remove .unauthenticated and .active from #staff-auth-modal, hide modal, remove auth-locked, display flex app shell
+    // 2. Remove .unauthenticated and .active from #staff-auth-modal, hide modal, remove auth-locked & unauthenticated-mode, display flex app shell
     if (document.body) {
-      document.body.classList.remove("auth-locked");
+      document.body.classList.remove("auth-locked", "unauthenticated-mode");
     }
     if (document.documentElement) {
       document.documentElement.classList.remove("auth-locked");
@@ -8058,10 +8145,17 @@ document.addEventListener("DOMContentLoaded", () => {
       pFall.style.setProperty("display", "flex", "important");
     }
     sessionStorage.removeItem("civicfix_token");
+    sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("civicfix_user");
+    sessionStorage.removeItem("civicfix_role");
+    sessionStorage.removeItem("nagara_oauth_redirect_pending");
     try {
+      localStorage.removeItem("nagara_session_v1");
+      localStorage.removeItem("nagara_active_citizen_uid");
       localStorage.removeItem("civicfix_token");
+      localStorage.removeItem("access_token");
       localStorage.removeItem("civicfix_user");
+      localStorage.removeItem("civicfix_role");
       localStorage.removeItem("civicfix_user_email");
     } catch (e) {}
     try {
@@ -8078,7 +8172,7 @@ document.addEventListener("DOMContentLoaded", () => {
       appShell.classList.add("auth-locked");
       appShell.style.display = "none";
     }
-    if (document.body) document.body.classList.add("auth-locked");
+    if (document.body) document.body.classList.add("auth-locked", "unauthenticated-mode");
     if (document.documentElement) document.documentElement.classList.add("auth-locked");
     document.querySelectorAll(".user-role-pill, #topbar-active-role-tag").forEach(el => {
       el.textContent = "CITIZEN";
@@ -8093,6 +8187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     showToast("Signed out safely", "success");
   };
+  window.logoutUser = window.handleSignOut;
   window.handleLogout = function () {
     window.handleSignOut();
   };
@@ -9010,9 +9105,11 @@ document.addEventListener("DOMContentLoaded", () => {
             btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
           }
           try {
+            sessionStorage.setItem("nagara_oauth_redirect_pending", "1");
             await auth.signInWithRedirect(provider);
             return;
           } catch (redirErr) {
+            try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
             console.error("[Google Auth] signInWithRedirect failed:", redirErr);
             updateAuthStatus(`Redirect error (${redirErr.code || "UNKNOWN"}): ${redirErr.message || redirErr}`, "error");
           }
@@ -9731,150 +9828,117 @@ document.addEventListener("DOMContentLoaded", () => {
     startupErrMsg.style.display = "none";
   }
 
-  // Initial load: Validate active token and route or enforce clean login gate
-  const activeToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-  if (activeToken && !isTokenExpiredOrInvalid(activeToken)) {
-    const activeUser = state.user || (() => {
-      try {
-        return JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
-      } catch (_) { return null; }
-    })();
+  // Initial load: Restore saved session / await Google OAuth redirect result BEFORE showing unauthenticated Home
+  function _routeHydratedSession(activeUser, activeToken) {
+    if (!activeToken || isTokenExpiredOrInvalid(activeToken)) return false;
     const actRole = (activeUser?.role || "CITIZEN").toUpperCase();
     const actEmail = (activeUser?.email || activeUser?.username || "").toLowerCase();
-    if (actRole === "CITIZEN" || actRole === "RESIDENT") {
-      setRoleMode("citizen-mode");
+    if (isAuthorizedHeadAccount(actEmail, actRole)) {
+      setRoleMode("head-mode");
     } else if (actRole === "VOLUNTEER" || actEmail === "rasheedtyresplanet@gmail.com") {
       setRoleMode("volunteer-mode");
     } else if (actRole === "REVIEWER" || actEmail === "nspersonal219@gmail.com" || actEmail === "nspersonal719@gmail.com") {
       setRoleMode("reviewer-mode");
-    } else if (actRole === "MUNICIPAL_HEAD" || actEmail === "sohelpersonal319@gmail.com") {
-      setRoleMode("head-mode");
+    } else if (actRole === "CITIZEN" || actRole === "RESIDENT") {
+      setRoleMode("citizen-mode");
     } else {
       setRoleMode(null);
     }
     unlockAppAndRouteUser(activeUser, activeToken, activeUser?.role, activeUser?.email);
     initWizard();
-    if (actRole === "CITIZEN" || actRole === "RESIDENT") {
-      loadCitizenView();
-    } else if (actRole === "VOLUNTEER" || activeUser?.email === "rasheedtyresplanet@gmail.com") {
-      if (typeof loadVolunteerView === "function") loadVolunteerView();
+    if (isAuthorizedHeadAccount(actEmail, actRole)) {
+      switchView("municipal-head-view");
+      if (typeof loadMunicipalHeadDashboard === "function") loadMunicipalHeadDashboard();
     } else if (actRole === "REVIEWER" || actEmail === "nspersonal219@gmail.com" || actEmail === "nspersonal719@gmail.com") {
       switchView("reviewer-view");
       if (typeof loadReviewerView === "function") loadReviewerView();
-    } else if (actRole === "MUNICIPAL_HEAD" || actEmail === "sohelpersonal319@gmail.com") {
-      switchView("municipal-head-view");
-      if (typeof loadMunicipalHeadDashboard === "function") loadMunicipalHeadDashboard();
+    } else if (actRole === "VOLUNTEER" || actEmail === "rasheedtyresplanet@gmail.com") {
+      if (typeof loadVolunteerView === "function") loadVolunteerView();
+    } else if (actRole === "CITIZEN" || actRole === "RESIDENT") {
+      loadCitizenView();
     } else {
       loadHomeShowcase();
     }
-  } else if (redirectResolutionPromise) {
-    redirectResolutionPromise.then(async (handled) => {
-      if (!handled) {
-        const curToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-        if (curToken && !isTokenExpiredOrInvalid(curToken)) {
-          const curUser = state.user || (() => {
-            try {
-              return JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
-            } catch (_) { return null; }
-          })();
-          const curRole = (curUser?.role || "CITIZEN").toUpperCase();
-          const curEmail = (curUser?.email || curUser?.username || "").toLowerCase();
-          if (curRole === "CITIZEN" || curRole === "RESIDENT") {
-            setRoleMode("citizen-mode");
-          } else if (curRole === "VOLUNTEER" || curEmail === "rasheedtyresplanet@gmail.com") {
-            setRoleMode("volunteer-mode");
-          } else if (curRole === "REVIEWER" || curEmail === "nspersonal219@gmail.com" || curEmail === "nspersonal719@gmail.com") {
-            setRoleMode("reviewer-mode");
-          } else if (curRole === "MUNICIPAL_HEAD" || curEmail === "sohelpersonal319@gmail.com") {
-            setRoleMode("head-mode");
-          } else {
-            setRoleMode(null);
-          }
-          unlockAppAndRouteUser(curUser, curToken, curUser?.role, curUser?.email);
+    return true;
+  }
+
+  async function restoreSavedSession() {
+    // 1. Check unified nagara_session_v1 in localStorage + sessionStorage tokens
+    let rawSess = null;
+    try {
+      const sJson = localStorage.getItem("nagara_session_v1");
+      if (sJson) rawSess = JSON.parse(sJson);
+    } catch (_) {}
+
+    const activeToken = state.token || rawSess?.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
+    if (activeToken && !isTokenExpiredOrInvalid(activeToken)) {
+      const activeUser = state.user || rawSess?.user || (() => {
+        try {
+          return JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
+        } catch (_) { return null; }
+      })();
+      if (activeUser && rawSess?.citizen_uid && !activeUser.citizen_uid) {
+        activeUser.citizen_uid = rawSess.citizen_uid;
+      }
+      return _routeHydratedSession(activeUser, activeToken);
+    }
+
+    // 2. Fallback: Check HttpOnly session cookie via /api/auth/me
+    try {
+      const meResp = await fetch("/api/auth/me", { credentials: "include" });
+      if (meResp.ok) {
+        const meData = await meResp.json().catch(() => null);
+        if (meData && meData.status === "AUTHENTICATED" && meData.user) {
+          unlockAppAndRouteUser(meData, state.token || "", meData.role || meData.user.role, meData.user.email || meData.user.username);
           initWizard();
-          if (curRole === "CITIZEN" || curRole === "RESIDENT") {
-            loadCitizenView();
-          } else if (curRole === "VOLUNTEER" || curUser?.email === "rasheedtyresplanet@gmail.com") {
-            if (typeof loadVolunteerView === "function") loadVolunteerView();
-          } else if (curRole === "REVIEWER" || curEmail === "nspersonal219@gmail.com" || curEmail === "nspersonal719@gmail.com") {
-            switchView("reviewer-view");
-            if (typeof loadReviewerView === "function") loadReviewerView();
-          } else if (curRole === "MUNICIPAL_HEAD" || curEmail === "sohelpersonal319@gmail.com") {
-            switchView("municipal-head-view");
-            if (typeof loadMunicipalHeadDashboard === "function") loadMunicipalHeadDashboard();
-          } else {
-            loadHomeShowcase();
-          }
-          return;
-        }
-        if (firebaseAuth && firebaseAuth.currentUser) {
-          const ok = await completeFirebaseBackendLogin(firebaseAuth.currentUser);
-          if (!ok) {
-            enforceInitialLoginGate();
-            if (typeof initPublicSportsCluster === "function") {
-              initPublicSportsCluster();
-            }
-          }
-        } else {
-          enforceInitialLoginGate();
-          if (typeof initPublicSportsCluster === "function") {
-            initPublicSportsCluster();
-          }
+          return true;
         }
       }
-    });
-  } else if (firebaseAuth && firebaseAuth.currentUser) {
-    completeFirebaseBackendLogin(firebaseAuth.currentUser).then((hydrated) => {
-      if (!hydrated) {
-        const curToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-        if (curToken && !isTokenExpiredOrInvalid(curToken)) {
-          const curUser = state.user || (() => {
-            try {
-              return JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
-            } catch (_) { return null; }
-          })();
-          const curRole = (curUser?.role || "CITIZEN").toUpperCase();
-          const curEmail = (curUser?.email || curUser?.username || "").toLowerCase();
-          if (curRole === "CITIZEN" || curRole === "RESIDENT") {
-            setRoleMode("citizen-mode");
-          } else if (curRole === "VOLUNTEER" || curEmail === "rasheedtyresplanet@gmail.com") {
-            setRoleMode("volunteer-mode");
-          } else if (curRole === "REVIEWER" || curEmail === "nspersonal219@gmail.com" || curEmail === "nspersonal719@gmail.com") {
-            setRoleMode("reviewer-mode");
-          } else if (curRole === "MUNICIPAL_HEAD" || curEmail === "sohelpersonal319@gmail.com") {
-            setRoleMode("head-mode");
-          } else {
-            setRoleMode(null);
-          }
-          unlockAppAndRouteUser(curUser, curToken, curUser?.role, curUser?.email);
-          initWizard();
-          if (curRole === "CITIZEN" || curRole === "RESIDENT") {
-            loadCitizenView();
-          } else if (curRole === "VOLUNTEER" || curUser?.email === "rasheedtyresplanet@gmail.com") {
-            if (typeof loadVolunteerView === "function") loadVolunteerView();
-          } else if (curRole === "REVIEWER" || curEmail === "nspersonal219@gmail.com" || curEmail === "nspersonal719@gmail.com") {
-            switchView("reviewer-view");
-            if (typeof loadReviewerView === "function") loadReviewerView();
-          } else if (curRole === "MUNICIPAL_HEAD" || curEmail === "sohelpersonal319@gmail.com") {
-            switchView("municipal-head-view");
-            if (typeof loadMunicipalHeadDashboard === "function") loadMunicipalHeadDashboard();
-          } else {
-            loadHomeShowcase();
-          }
-          return;
-        }
-        enforceInitialLoginGate();
-        if (typeof initPublicSportsCluster === "function") {
-          initPublicSportsCluster();
-        }
-      }
-    });
-  } else {
+    } catch (_) {}
+
+    return false;
+  }
+
+  async function initApp() {
+    let isPendingRedirect = false;
+    try {
+      isPendingRedirect = sessionStorage.getItem("nagara_oauth_redirect_pending") === "1";
+    } catch (_) {}
+
+    if (isPendingRedirect) {
+      updateAuthStatus("Completing Google Sign-In...", "info");
+    }
+
+    // A. Wait for any Google OAuth redirect result BEFORE rendering unauthenticated Home
+    if (redirectResolutionPromise) {
+      try {
+        const redirectHandled = await redirectResolutionPromise;
+        if (redirectHandled) return;
+      } catch (_) {}
+    }
+
+    // B. Restore saved local / cookie session
+    const sessionRestored = await restoreSavedSession();
+    if (sessionRestored) return;
+
+    // C. Auto-exchange Firebase currentUser if signed in with Firebase without backend token
+    if (firebaseAuth && firebaseAuth.currentUser) {
+      try {
+        const idToken = await firebaseAuth.currentUser.getIdToken();
+        const ok = await completeFirebaseBackendLogin(idToken, firebaseAuth.currentUser);
+        if (ok) return;
+      } catch (_) {}
+    }
+
+    // D. Only enforce unauthenticated Home gateway after all session & redirect checks settle
+    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
     enforceInitialLoginGate();
     if (typeof initPublicSportsCluster === "function") {
       initPublicSportsCluster();
     }
   }
+
+  initApp();
 
   // Sync model badge with active configuration (Task 7)
   fetch("/api/model/info")

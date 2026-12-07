@@ -5340,6 +5340,7 @@ body.mh-glassy-active #municipal-head-view {
 /* =====================================================================
    Full-Screen Login-First Entry Gate & App Shell Lock
    ===================================================================== */
+body.unauthenticated-mode #app-container,
 .app-shell.auth-locked,
 #app-container.auth-locked,
 #main-app-container.auth-locked,
