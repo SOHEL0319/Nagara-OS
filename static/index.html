@@ -2797,16 +2797,24 @@
                 &amp; Analytics</button>
             </div>
 
-            <!-- Right Cluster: User + Onboard + Prominent Logout (Clean 3-Item Layout) -->
+            <!-- Right Cluster: Ward Employees & Guardians Split Actions + User + Logout -->
             <div class="glass-header-right" style="position: relative;">
               <div class="glass-user-pill" id="mh-header-user-pill" title="Google Account • Sohel" style="cursor: pointer;" onclick="toggleGoogleProfilePopover(event)">
                 <span class="glass-user-dot"></span>
                 <span id="mh-header-user-name" style="font-weight: 600; color: #f8fafc;">Hi, Sohel</span>
               </div>
-              <button type="button" class="glass-action-pill" id="head-btn-open-onboard"
-                onclick="openHeadOnboardModal()">
-                <span>➕</span> <span>Onboard</span>
-              </button>
+              <div class="mh-guardians-header-group" role="group" aria-label="Ward Employees and Guardians">
+                <button type="button" class="glass-action-pill mh-guardian-split-btn mh-split-reviewer"
+                  id="head-btn-add-reviewer" onclick="openHeadOnboardModal('REVIEWER')"
+                  title="Onboard a Ward Triage &amp; QA Reviewer">
+                  <span>+ Add Reviewer</span>
+                </button>
+                <button type="button" class="glass-action-pill mh-guardian-split-btn mh-split-volunteer"
+                  id="head-btn-add-volunteer" onclick="openHeadOnboardModal('VOLUNTEER')"
+                  title="Onboard a Community Field Volunteer Guardian">
+                  <span>+ Add Volunteer</span>
+                </button>
+              </div>
               <button type="button" class="glass-logout-btn" id="btn-mh-header-logout" onclick="handleLogout()"
                 data-action="logout" data-auth-action="logout" title="Sign Out">
                 <span>🚪</span> <span>Logout</span>
@@ -3524,18 +3532,27 @@
           <div id="mh-pane-workforce" class="mh-subtab-pane glass-animate-enter glass-stagger-1" style="display: none;">
             <!-- MUNICIPAL HEAD WORKFORCE & VOLUNTEER DIRECTORY -->
             <div class="card glass-v43-card" style="margin-bottom: 24px;">
-              <div
-                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-                <div>
-                  <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff;">Municipal Workforce &amp; Field
-                    Volunteer Roster</h3>
-                  <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">Manage official municipal staff (ADMIN,
-                    REVIEWER) and community field volunteers (VOLUNTEER).</p>
+              <div class="mh-guardians-banner">
+                <div class="mh-guardians-banner-copy">
+                  <div class="mh-guardians-kicker">WARD EMPLOYEES &amp; GUARDIANS</div>
+                  <h3 style="font-size: 1.12rem; font-weight: 800; color: #fff; margin: 2px 0 4px 0;">
+                    Municipal Workforce &amp; Field Volunteer Roster</h3>
+                  <p class="mh-guardians-tagline">Empowering dedicated ward leaders and community guardians to keep
+                    Atmakur clean, safe, and accountable.</p>
                 </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button class="btn btn-primary btn-sm" id="head-btn-open-onboard-tab"
-                    onclick="openHeadOnboardModal()">➕ Onboard Staff / Volunteer</button>
-                  <button class="btn btn-secondary btn-sm" id="head-btn-refresh-workforce">🔄 Refresh Roster</button>
+                <div class="mh-guardians-split-actions">
+                  <button type="button" class="mh-guardian-action-card mh-guardian-card-reviewer"
+                    id="head-btn-workforce-add-reviewer" onclick="openHeadOnboardModal('REVIEWER')">
+                    <span class="mh-guardian-card-title">+ Add Reviewer</span>
+                    <span class="mh-guardian-card-sub">Ward Triage &amp; QA Officer</span>
+                  </button>
+                  <button type="button" class="mh-guardian-action-card mh-guardian-card-volunteer"
+                    id="head-btn-workforce-add-volunteer" onclick="openHeadOnboardModal('VOLUNTEER')">
+                    <span class="mh-guardian-card-title">+ Add Volunteer</span>
+                    <span class="mh-guardian-card-sub">Community Field Guardian</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="head-btn-refresh-workforce">🔄 Refresh
+                    Roster</button>
                 </div>
               </div>
 
@@ -4871,6 +4888,17 @@
               </svg>
               <span>Continue with Google</span>
             </button>
+            <button type="button" class="btn-google-another-account" id="btn-google-use-another-account"
+              onclick="triggerGoogleUseAnotherAccount()" title="Choose or add another Google account">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="22" y1="11" x2="16" y2="11" />
+              </svg>
+              <span>Use Another Account</span>
+            </button>
             <button type="button" class="btn-official-login-trigger" id="btn-official-login"
               onclick="openOfficialLoginModal()" title="Official / Municipal Head Portal Sign-In">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
@@ -5240,18 +5268,39 @@
   <div id="head-onboard-modal" class="modal-overlay">
     <div class="modal-box" style="max-width: 640px; width: 92%;">
       <div class="modal-header"
-        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.3rem;">➕</span>
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 1.3rem;">🛡️</span>
           <div>
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0;">Onboard Municipal
-              Workforce / Volunteer</h3>
-            <span style="font-size: 0.76rem; color: var(--text-muted);">Enroll new staff, engineers, supervisors, or
-              community field verifiers</span>
+            <h3 id="head-onboard-modal-title"
+              style="font-size: 1.12rem; font-weight: 800; color: var(--text-primary); margin: 0;">Ward Employees &amp;
+              Guardians</h3>
+            <span id="head-onboard-modal-subtitle" style="font-size: 0.76rem; color: var(--text-muted);">Enroll a
+              dedicated Ward Triage Reviewer or Community Field Guardian</span>
           </div>
         </div>
         <button class="btn btn-secondary modal-close" onclick="closeHeadOnboardModal()"
           style="padding: 4px 8px; font-size: 0.9rem; line-height: 1;">✕</button>
+      </div>
+
+      <div id="head-onboard-role-tabs" class="mh-onboard-role-tabs" role="tablist"
+        aria-label="Select Personnel Track">
+        <button type="button" role="tab" id="head-onboard-tab-reviewer" class="mh-onboard-role-tab"
+          data-role="REVIEWER" aria-selected="false" onclick="switchHeadOnboardRoleTab('REVIEWER')">
+          <span class="mh-onboard-tab-title">Reviewer — Ward Triage Officer</span>
+          <span class="mh-onboard-tab-desc">QA AI hazards, audit evidence &amp; verify SLA closures</span>
+        </button>
+        <button type="button" role="tab" id="head-onboard-tab-volunteer" class="mh-onboard-role-tab active"
+          data-role="VOLUNTEER" aria-selected="true" onclick="switchHeadOnboardRoleTab('VOLUNTEER')">
+          <span class="mh-onboard-tab-title">Volunteer — Field Guardian</span>
+          <span class="mh-onboard-tab-desc">On-ground verification, ward mobilization &amp; cleanup</span>
+        </button>
+      </div>
+
+      <div id="head-onboard-role-banner" class="mh-onboard-role-banner is-volunteer">
+        <span id="head-onboard-role-badge" class="mh-onboard-role-badge">Community Field Guardian</span>
+        <span id="head-onboard-role-motivation">Serving Atmakur wards with frontline civic pride and rapid citizen
+          support.</span>
       </div>
 
       <div id="head-onboard-error" class="auth-error-banner"
@@ -5292,11 +5341,11 @@
               placeholder="e.g. Ramesh Kumar" required>
           </div>
           <div>
-            <label for="head-onboard-empid"
-              style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Badge
-              / Employee ID (Optional)</label>
+            <label for="head-onboard-empid" id="head-onboard-empid-label"
+              style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Guardian
+              Badge ID (Optional)</label>
             <input type="text" id="head-onboard-empid" class="search-input" style="width: 100%;"
-              placeholder="e.g. ME-04 or VOL-015">
+              placeholder="e.g. ATM-VOL-015">
           </div>
         </div>
 
@@ -5305,7 +5354,8 @@
             <label for="head-onboard-role"
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Designation
               / Role *</label>
-            <select id="head-onboard-role" class="search-input" style="width: 100%;">
+            <select id="head-onboard-role" class="search-input" style="width: 100%;"
+              onchange="syncHeadOnboardTabFromSelect(this.value)">
               <option value="Field Volunteer (VOLUNTEER)" selected>Field Volunteer (VOLUNTEER)</option>
               <option value="Reviewer Staff (REVIEWER)">Reviewer Staff (REVIEWER)</option>
               <option value="Admin Staff (ADMIN)">Admin Staff (ADMIN)</option>
@@ -5318,18 +5368,19 @@
             </select>
           </div>
           <div>
-            <label for="head-onboard-dept"
-              style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Department</label>
+            <label for="head-onboard-dept" id="head-onboard-dept-label"
+              style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Field
+              Unit / Department</label>
             <input type="text" id="head-onboard-dept" class="search-input" style="width: 100%;"
-              placeholder="e.g. Roads &amp; Infrastructure" value="Field Volunteer Corps">
+              placeholder="e.g. Field Volunteer Corps" value="Field Volunteer Corps">
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
           <div>
-            <label for="head-onboard-ward"
+            <label for="head-onboard-ward" id="head-onboard-ward-label"
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Assigned
-              Ward / Village *</label>
+              Ward / Gram Panchayat *</label>
             <select id="head-onboard-ward" class="search-input" style="width: 100%;" required>
               <option value="">-- Select Ward / Village --</option>
             </select>
@@ -5358,7 +5409,7 @@
               10-digit mobile or with 91 (e.g. 919876543210)</span>
           </div>
           <div>
-            <label for="head-onboard-email"
+            <label for="head-onboard-email" id="head-onboard-email-label"
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Email
               Address</label>
             <input type="email" id="head-onboard-email" class="search-input" style="width: 100%;"

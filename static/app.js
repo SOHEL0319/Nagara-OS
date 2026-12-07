@@ -9093,6 +9093,39 @@ document.addEventListener("DOMContentLoaded", () => {
   window.triggerGoogleSignIn = triggerGoogleSignIn;
   window.triggerGoogleOAuthLogin = triggerGoogleSignIn;
 
+  async function triggerGoogleUseAnotherAccount() {
+    updateAuthStatus("");
+
+    // Host Guard: Google OAuth rejects 0.0.0.0
+    if (typeof window !== "undefined" && window.location && window.location.hostname === "0.0.0.0") {
+      window.location.replace(window.location.href.replace("0.0.0.0", "localhost"));
+      return;
+    }
+
+    // Clear auto-select so the full Google account chooser ("Use another account") is shown
+    if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
+      try {
+        if (typeof google.accounts.id.disableAutoSelect === "function") {
+          google.accounts.id.disableAutoSelect();
+        }
+        if (typeof google.accounts.id.cancel === "function") {
+          google.accounts.id.cancel();
+        }
+      } catch (_) {}
+    }
+
+    const btnAnother = document.getElementById("btn-google-use-another-account");
+    const originalAnotherHtml = btnAnother ? btnAnother.innerHTML : "";
+    if (btnAnother) {
+      btnAnother.disabled = true;
+      btnAnother.innerHTML = "<span>Opening account chooser...</span>";
+    }
+    updateAuthStatus("Step 1: Choose or add another Google account...", "info");
+
+    await runSingleFirebasePopupAuth(btnAnother, originalAnotherHtml);
+  }
+  window.triggerGoogleUseAnotherAccount = triggerGoogleUseAnotherAccount;
+
   // Official / Municipal Head Login Modal Helpers
   window.openOfficialLoginModal = function () {
     const modal = document.getElementById("official-login-modal");
@@ -14155,16 +14188,104 @@ document.addEventListener("DOMContentLoaded", () => {
     if (noteEl) noteEl.value = "";
   };
 
-  window.openHeadOnboardModal = function () {
+  let currentHeadOnboardTrack = "VOLUNTEER";
+
+  function applyHeadOnboardTrackUI(track, forceDeptReset = false) {
+    const isReviewer = String(track || "").toUpperCase() === "REVIEWER";
+    currentHeadOnboardTrack = isReviewer ? "REVIEWER" : "VOLUNTEER";
+
+    const revTab = document.getElementById("head-onboard-tab-reviewer");
+    const volTab = document.getElementById("head-onboard-tab-volunteer");
+    if (revTab) {
+      revTab.classList.toggle("active", isReviewer);
+      revTab.setAttribute("aria-selected", isReviewer ? "true" : "false");
+    }
+    if (volTab) {
+      volTab.classList.toggle("active", !isReviewer);
+      volTab.setAttribute("aria-selected", !isReviewer ? "true" : "false");
+    }
+
+    const banner = document.getElementById("head-onboard-role-banner");
+    const badge = document.getElementById("head-onboard-role-badge");
+    const motivation = document.getElementById("head-onboard-role-motivation");
+    if (banner) {
+      banner.classList.toggle("is-reviewer", isReviewer);
+      banner.classList.toggle("is-volunteer", !isReviewer);
+    }
+    if (badge) {
+      badge.textContent = isReviewer ? "Ward Triage & QA Officer" : "Community Field Guardian";
+    }
+    if (motivation) {
+      motivation.textContent = isReviewer
+        ? "Guardians of AI hazard accuracy, inspection audits, and transparent SLA accountability."
+        : "Serving Atmakur wards with frontline civic pride, field verification, and rapid citizen support.";
+    }
+
+    const roleEl = document.getElementById("head-onboard-role");
+    if (roleEl) {
+      roleEl.value = isReviewer ? "Reviewer Staff (REVIEWER)" : "Field Volunteer (VOLUNTEER)";
+    }
+
+    const deptEl = document.getElementById("head-onboard-dept");
+    const revDefaultDept = "AI Triage & Quality Assurance";
+    const volDefaultDept = "Field Volunteer Corps";
+    if (deptEl) {
+      const curDept = (deptEl.value || "").trim();
+      if (forceDeptReset || !curDept || curDept === revDefaultDept || curDept === volDefaultDept) {
+        deptEl.value = isReviewer ? revDefaultDept : volDefaultDept;
+      }
+      deptEl.placeholder = isReviewer ? "e.g. AI Triage & Quality Assurance" : "e.g. Field Volunteer Corps";
+    }
+
+    const empidLabel = document.getElementById("head-onboard-empid-label");
+    const empidEl = document.getElementById("head-onboard-empid");
+    if (empidLabel) empidLabel.textContent = isReviewer ? "Reviewer / Employee ID (Optional)" : "Guardian Badge ID (Optional)";
+    if (empidEl) empidEl.placeholder = isReviewer ? "e.g. ATM-REV-004" : "e.g. ATM-VOL-015";
+
+    const deptLabel = document.getElementById("head-onboard-dept-label");
+    if (deptLabel) deptLabel.textContent = isReviewer ? "Designation / QA Division" : "Field Unit / Department";
+
+    const wardLabel = document.getElementById("head-onboard-ward-label");
+    if (wardLabel) wardLabel.textContent = isReviewer ? "Assigned Ward / Audit Zone *" : "Assigned Ward / Gram Panchayat *";
+
+    const emailLabel = document.getElementById("head-onboard-email-label");
+    if (emailLabel) emailLabel.textContent = isReviewer ? "Official Email (for Sign-In)" : "Email Address (for Sign-In)";
+
+    const submitBtn = document.getElementById("head-btn-submit-onboard");
+    if (submitBtn && !isSubmittingPersonnel) {
+      submitBtn.textContent = isReviewer ? "✓ Onboard Reviewer" : "✓ Onboard Volunteer";
+    }
+  }
+
+  window.switchHeadOnboardRoleTab = function (targetRole, forceDeptReset = false) {
+    const upper = String(targetRole || "").toUpperCase();
+    const track = upper.includes("REVIEWER") || upper.includes("TRIAGE") ? "REVIEWER" : "VOLUNTEER";
+    applyHeadOnboardTrackUI(track, forceDeptReset);
+  };
+
+  window.syncHeadOnboardTabFromSelect = function (selectVal) {
+    const val = String(selectVal || "").toLowerCase();
+    const track = (val.includes("reviewer") || val.includes("triage")) ? "REVIEWER" : "VOLUNTEER";
+    const revTab = document.getElementById("head-onboard-tab-reviewer");
+    const volTab = document.getElementById("head-onboard-tab-volunteer");
+    const isRev = track === "REVIEWER";
+    currentHeadOnboardTrack = track;
+    if (revTab) {
+      revTab.classList.toggle("active", isRev);
+      revTab.setAttribute("aria-selected", isRev ? "true" : "false");
+    }
+    if (volTab) {
+      volTab.classList.toggle("active", !isRev);
+      volTab.setAttribute("aria-selected", !isRev ? "true" : "false");
+    }
+  };
+
+  window.openHeadOnboardModal = function (targetRole = "VOLUNTEER") {
     const modal = document.getElementById("head-onboard-modal");
     if (!modal) return;
     populateHeadWardDropdowns(headWardsCache);
     const nameEl = document.getElementById("head-onboard-name");
     if (nameEl) nameEl.value = "";
-    const roleEl = document.getElementById("head-onboard-role");
-    if (roleEl) roleEl.value = "Field Volunteer (VOLUNTEER)";
-    const deptEl = document.getElementById("head-onboard-dept");
-    if (deptEl) deptEl.value = "Field Volunteer Corps";
     const phoneEl = document.getElementById("head-onboard-phone");
     if (phoneEl) phoneEl.value = "";
     const emailEl = document.getElementById("head-onboard-email");
@@ -14175,6 +14296,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (statusEl) statusEl.value = "ACTIVE";
     const err = document.getElementById("head-onboard-error");
     if (err) err.style.display = "none";
+
+    const roleUpper = typeof targetRole === "string" ? targetRole.trim().toUpperCase() : "VOLUNTEER";
+    const track = roleUpper === "REVIEWER" ? "REVIEWER" : "VOLUNTEER";
+    applyHeadOnboardTrackUI(track, true);
 
     const onboardAvatarPrev = document.getElementById("head-onboard-avatar-preview");
     const onboardAvatarIcon = document.getElementById("head-onboard-avatar-icon");
@@ -14212,12 +14337,12 @@ document.addEventListener("DOMContentLoaded", () => {
       err.textContent = "";
       err.style.display = "none";
     }
+    isSubmittingPersonnel = false;
     const btn = document.getElementById("head-btn-submit-onboard");
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "✓ Confirm & Onboard";
+      btn.textContent = currentHeadOnboardTrack === "REVIEWER" ? "✓ Onboard Reviewer" : "✓ Onboard Volunteer";
     }
-    isSubmittingPersonnel = false;
   };
 
   let isSubmittingPersonnel = false;
@@ -15054,9 +15179,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    ["head-btn-add-reviewer", "head-btn-workforce-add-reviewer"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.onclick = () => openHeadOnboardModal("REVIEWER");
+    });
+    ["head-btn-add-volunteer", "head-btn-workforce-add-volunteer"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.onclick = () => openHeadOnboardModal("VOLUNTEER");
+    });
     ["head-btn-open-onboard", "head-btn-open-onboard-quick", "head-btn-open-onboard-tab", "btn-mh-onboard"].forEach(id => {
       const btn = document.getElementById(id);
-      if (btn) btn.onclick = openHeadOnboardModal;
+      if (btn) btn.onclick = () => openHeadOnboardModal("VOLUNTEER");
     });
 
     const onboardForm = document.getElementById("head-onboard-form");
