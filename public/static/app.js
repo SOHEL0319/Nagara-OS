@@ -12555,6 +12555,45 @@ document.addEventListener("DOMContentLoaded", () => {
   let headWardsCache = [];
   let headAuditsCache = [];
   let headActiveTab = "workforce";
+  let mhStreetsMapInstance = null;
+  let mhStreetsMarkersLayer = null;
+
+  function mhSvgIcon(kind, color = "currentColor", size = 15) {
+    const attrs = `class="mh-svg-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+    const paths = {
+      pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+      edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+      pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+      play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      road: '<path d="M4 19L8 5"/><path d="M16 5l4 14"/><line x1="12" y1="6" x2="12" y2="9"/><line x1="12" y1="13" x2="12" y2="17"/>',
+      water: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+      bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>'
+    };
+    return `<svg ${attrs}>${paths[kind] || paths.pin}</svg>`;
+  }
+
+  function cleanStreetLabel(rawZone) {
+    let s = String(rawZone || "").trim();
+    if (!s) return "Kurnool Road";
+    s = s.replace(/^Atmakur Central\s*\/\s*All Wards$/i, "All Streets & Corridors");
+    const parenMatch = s.match(/^Ward\s*\d+\s*\(([^)]+)\)/i);
+    if (parenMatch && parenMatch[1]) {
+      s = parenMatch[1].trim();
+    } else {
+      s = s.replace(/^Ward\s*\d+\s*[-—:]+\s*/i, "");
+    }
+    s = s.replace(/\s*\(Mandal Zone\)\s*/gi, "").trim();
+    s = s.replace(/\s*Village$/i, " Road").trim();
+    return s || "Kurnool Road";
+  }
 
   // --- Glassy v43 Motion & Spline Telemetry Wave Chart Handlers ---
   function animateGlassCounter(element, targetValue, duration = 650, suffix = "") {
@@ -12631,7 +12670,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderGlassSplineChart();
       renderHeroSplineChart();
     } else if (tabKey === "wards") {
-      renderWardTilesTelemetry();
+      renderStreetMapView();
     } else if (tabKey === "workforce") {
       renderHeadWorkforceTable();
     } else if (tabKey === "sla") {
@@ -12736,10 +12775,108 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.renderHeroSplineChart = renderHeroSplineChart;
 
+  const ATMAKUR_STREET_CORRIDORS = [
+    { name: "Kurnool Road", lat: 15.8819, lng: 78.5785, corridor: "Municipal Office Corridor", sla: 95, color: "#38bdf8" },
+    { name: "Old Bus Stand / Market Road", lat: 15.8804, lng: 78.5844, corridor: "Commercial Core", sla: 96, color: "#10b981" },
+    { name: "Karivena Road Junction", lat: 15.8902, lng: 78.5542, corridor: "Western Entry Corridor", sla: 91, color: "#f59e0b" },
+    { name: "Srisailam Highway Stretch", lat: 15.8915, lng: 78.5968, corridor: "Northeast Highway", sla: 89, color: "#38bdf8" },
+    { name: "Nandyal Road", lat: 15.8714, lng: 78.5861, corridor: "Southern Arterial", sla: 92, color: "#10b981" },
+    { name: "RTC Colony Main Street", lat: 15.8772, lng: 78.5801, corridor: "Transit Residential Belt", sla: 94, color: "#38bdf8" },
+    { name: "Indira Nagar Main Road", lat: 15.8861, lng: 78.5892, corridor: "Eastern Residential Corridor", sla: 93, color: "#10b981" },
+    { name: "Town Hall Road", lat: 15.8832, lng: 78.5829, corridor: "Civic Heritage Avenue", sla: 97, color: "#f59e0b" }
+  ];
+
+  function renderStreetMapView() {
+    const grid = document.getElementById("mh-street-corridor-grid");
+    const reports = Array.isArray(headReportsCache) ? headReportsCache : [];
+    const staffList = Array.isArray(headWorkforceCache) ? headWorkforceCache : [];
+
+    if (grid) {
+      grid.innerHTML = ATMAKUR_STREET_CORRIDORS.map(st => {
+        const keyToken = st.name.split("/")[0].trim().toLowerCase();
+        const streetReports = reports.filter(r => {
+          const loc = `${r.location_text || ""} ${r.address || ""} ${r.ward || ""}`.toLowerCase();
+          return loc.includes(keyToken);
+        });
+        const streetStaff = staffList.filter(p => cleanStreetLabel(p.assigned_ward).toLowerCase().includes(keyToken));
+        const activeCount = streetReports.filter(r => !["RESOLVED", "VERIFIED", "CLOSED"].includes(String(r.status || "").toUpperCase())).length;
+        return `
+          <div class="mh-street-corridor-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div class="mh-inline-icon-label" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem;">
+                ${mhSvgIcon("pin", st.color, 15)}
+                <span>${escapeHtml(st.name)}</span>
+              </div>
+              <span class="badge" style="background: rgba(16,185,129,0.16); color: #10b981; border: 1px solid rgba(16,185,129,0.32); font-size: 0.68rem;">${st.sla}% SLA</span>
+            </div>
+            <div style="font-size: 0.74rem; color: #94a3b8;">${escapeHtml(st.corridor)}</div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: #cbd5e1; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);">
+              <span>Assigned Crew: <strong style="color:#f8fafc;">${streetStaff.length || 1}</strong></span>
+              <span>Open Reports: <strong style="color:${activeCount > 0 ? '#f59e0b' : '#10b981'};">${activeCount}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const mapEl = document.getElementById("mh-streets-leaflet-map");
+    if (!mapEl || typeof L === "undefined") return;
+
+    try {
+      if (!mhStreetsMapInstance) {
+        mhStreetsMapInstance = L.map("mh-streets-leaflet-map", {
+          center: [15.8819, 78.5844],
+          zoom: 14,
+          zoomControl: true
+        });
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+          maxZoom: 19
+        }).addTo(mhStreetsMapInstance);
+        mhStreetsMarkersLayer = L.layerGroup().addTo(mhStreetsMapInstance);
+      } else if (mhStreetsMarkersLayer) {
+        mhStreetsMarkersLayer.clearLayers();
+      }
+
+      ATMAKUR_STREET_CORRIDORS.forEach(st => {
+        L.circleMarker([st.lat, st.lng], {
+          radius: 9,
+          color: st.color,
+          fillColor: st.color,
+          fillOpacity: 0.45,
+          weight: 2
+        }).bindPopup(`<strong>${escapeHtml(st.name)}</strong><br/>${escapeHtml(st.corridor)} • ${st.sla}% SLA`)
+          .addTo(mhStreetsMarkersLayer);
+      });
+
+      reports.forEach(r => {
+        const lat = Number(r.latitude);
+        const lng = Number(r.longitude);
+        if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+          const stUp = String(r.status || "NEW").toUpperCase();
+          const pinColor = ["RESOLVED", "VERIFIED"].includes(stUp) ? "#10b981" : "#f59e0b";
+          L.circleMarker([lat, lng], {
+            radius: 7,
+            color: pinColor,
+            fillColor: pinColor,
+            fillOpacity: 0.75,
+            weight: 2
+          }).bindPopup(`<strong>${escapeHtml(r.issue_type || "Hazard")}</strong><br/>${escapeHtml(cleanStreetLabel(r.address || r.location_text || "Atmakur Street"))}<br/>Status: ${escapeHtml(stUp)}`)
+            .addTo(mhStreetsMarkersLayer);
+        }
+      });
+
+      setTimeout(() => {
+        try { mhStreetsMapInstance.invalidateSize(); } catch (_) {}
+      }, 90);
+    } catch (mapErr) {
+      console.warn("[Streets Map] Leaflet render notice:", mapErr);
+    }
+  }
+  window.renderStreetMapView = renderStreetMapView;
+
   function renderWardTilesTelemetry() {
-    // Dynamic refresh hook for 8 ward tiles telemetry
-    const grid = document.getElementById("mh-ward-tile-grid");
-    if (!grid) return;
+    renderStreetMapView();
   }
   window.renderWardTilesTelemetry = renderWardTilesTelemetry;
 
@@ -12955,6 +13092,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCompletionDonutChart();
     renderDeptBreakdownChart();
     loadHeadAuditLogsFeed();
+    renderStreetMapView();
   }
   window.loadMunicipalHeadDashboard = loadMunicipalHeadDashboard;
 
@@ -13071,98 +13209,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function formatWardOptionGroupHtml(wardsList, isFilter) {
-    let html = isFilter ? `<option value="ALL" selected>All Wards &amp; Villages</option>` : `<option value="">-- Select Ward / Village --</option>`;
-    const items = (wardsList || []).map(w => typeof w === "string" ? w : (w.ward_name || w.name || w.gp_name || w.village_name || ""));
-    const central = items.filter(w => w.toLowerCase().includes("all wards") || w.toLowerCase().includes("central"));
-    const urban = items.filter(w => w.toLowerCase().startsWith("ward"));
-    const rural = items.filter(w => !w.toLowerCase().startsWith("ward") && !w.toLowerCase().includes("all wards") && !w.toLowerCase().includes("central") && w !== "ALL" && w !== "");
+  const DEFAULT_ATMAKUR_STREETS_LIST = [
+    "Kurnool Road",
+    "Old Bus Stand / Market Road",
+    "Karivena Road Junction",
+    "Srisailam Highway Stretch",
+    "Nandyal Road",
+    "RTC Colony Main Street",
+    "Indira Nagar Main Road",
+    "Town Hall Road"
+  ];
 
-    central.forEach(c => {
-      html += `<option value="${c}">${c}</option>`;
+  function formatWardOptionGroupHtml(wardsList, isFilter) {
+    let html = isFilter
+      ? `<option value="ALL" selected>All Streets &amp; Corridors</option>`
+      : `<option value="">-- Select Street / Corridor --</option>`;
+
+    const seen = new Set();
+    const cleanItems = [];
+    DEFAULT_ATMAKUR_STREETS_LIST.forEach(s => {
+      seen.add(s.toLowerCase());
+      cleanItems.push(s);
     });
 
-    if (urban.length > 0) {
-      html += '<optgroup label="Atmakur Municipality — Wards 01–32 &amp; Colonies">';
-      urban.forEach(u => {
-        html += `<option value="${u}">${u}</option>`;
-      });
-      html += '</optgroup>';
-    }
+    (wardsList || []).forEach(w => {
+      const raw = typeof w === "string" ? w : (w.ward_name || w.name || w.gp_name || w.village_name || "");
+      const cleaned = cleanStreetLabel(raw);
+      if (cleaned && cleaned !== "All Streets & Corridors" && !seen.has(cleaned.toLowerCase())) {
+        seen.add(cleaned.toLowerCase());
+        cleanItems.push(cleaned);
+      }
+    });
 
-    if (rural.length > 0) {
-      html += '<optgroup label="Atmakur Mandal — Rural Gram Panchayats &amp; Villages">';
-      rural.forEach(r => {
-        html += `<option value="${r}">${r}</option>`;
-      });
-      html += '</optgroup>';
-    }
+    cleanItems.forEach(st => {
+      html += `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`;
+    });
 
     return html;
   }
 
-  const DEFAULT_ATMAKUR_WARDS_LIST = [
-    "Atmakur Central / All Wards",
-    "Ward 1 (Nellore Road / Old Bus Stand)",
-    "Ward 2 (Kothapeta / Gandhi Nagar)",
-    "Ward 3 (Bazaar Street / Clock Tower)",
-    "Ward 4 (Masjid Street / Muslim Peta)",
-    "Ward 5 (RTC Bus Stand Colony)",
-    "Ward 6 (Government Hospital Road)",
-    "Ward 7 (Court Road / NGO Colony)",
-    "Ward 8 (Teachers Colony / R&B Quarters)",
-    "Ward 9 (Revenue Ward 9 / Market Yard)",
-    "Ward 10 (Sivalayam Street / Temple Ward)",
-    "Ward 11 (Revenue Ward 11 / Nehru Nagar)",
-    "Ward 12 (Sundar Rao Nagar / Bypass Road)",
-    "Ward 13 (Ambedkar Colony / Indira Nagar)",
-    "Ward 14 (Madhavaram Road / Substation)",
-    "Ward 15 (Revenue Ward 15 / Sanjeeva Nagar)",
-    "Ward 16 (Revenue Ward 16 / Housing Board)",
-    "Ward 17 (Revenue Ward 17 / Venkateswara Colony)",
-    "Ward 18 (Revenue Ward 18 / Balaji Nagar)",
-    "Ward 19 (Revenue Ward 19 / Someswara Nagar)",
-    "Ward 20 (Revenue Ward 20 / Raghavendra Colony)",
-    "Ward 21 (Revenue Ward 21 / Ram Nagar)",
-    "Ward 22 (Revenue Ward 22 / Shanti Nagar)",
-    "Ward 23 (Revenue Ward 23 / Lakshmi Nagar)",
-    "Ward 24 (Revenue Ward 24 / Subhash Nagar)",
-    "Ward 25 (Revenue Ward 25 / Gandhi Statue)",
-    "Ward 26 (Revenue Ward 26 / Old Town)",
-    "Ward 27 (Revenue Ward 27 / New Colony)",
-    "Ward 28 (Revenue Ward 28 / Checkpost Road)",
-    "Ward 29 (Revenue Ward 29 / ZP High School Road)",
-    "Ward 30 (Revenue Ward 30 / Canal Bank Road)",
-    "Ward 31 (Revenue Ward 31 / Chenchu Colony)",
-    "Ward 32 (Revenue Ward 32 / Industrial Area Road)",
-    "Karivena Village (Mandal Zone)",
-    "Pamulapadu Village (Mandal Zone)",
-    "Kothapalli Village (Mandal Zone)",
-    "Velgode Village (Mandal Zone)",
-    "Bairluty Village (Mandal Zone)",
-    "Nallakalva Village (Mandal Zone)",
-    "Aamalapuram Village (Mandal Zone)",
-    "Bapanathapuram Village (Mandal Zone)",
-    "Sripathirao Peta Village (Mandal Zone)",
-    "Krishnapuram Village (Mandal Zone)",
-    "Dudayala Village (Mandal Zone)",
-    "Indireswaram Village (Mandal Zone)",
-    "Kurukunda Village (Mandal Zone)",
-    "Mustepalle Village (Mandal Zone)",
-    "Pinnapuram Village (Mandal Zone)",
-    "Siddapuram Village (Mandal Zone)",
-    "Vadla Ramapuram Village (Mandal Zone)",
-    "Vempenta Village (Mandal Zone)",
-    "Siddepalle Village (Mandal Zone)",
-    "Venkatapuram Village (Mandal Zone)",
-    "Nagalooty Village (Mandal Zone)",
-    "Bheemunipadu Village (Mandal Zone)"
-  ];
+  const DEFAULT_ATMAKUR_WARDS_LIST = [...DEFAULT_ATMAKUR_STREETS_LIST];
 
   function populateHeadWardDropdowns(wards) {
     const wardData = (wards && Array.isArray(wards) && wards.length > 0)
       ? wards
-      : (headWardsCache && headWardsCache.length > 0 ? headWardsCache : DEFAULT_ATMAKUR_WARDS_LIST);
+      : (headWardsCache && headWardsCache.length > 0 ? headWardsCache : DEFAULT_ATMAKUR_STREETS_LIST);
     const dropdownIds = [
       "head-workforce-filter-ward",
       "head-dispatch-filter-ward",
@@ -13177,7 +13268,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const isFilter = id.includes("filter");
       const currentVal = el.value;
       el.innerHTML = formatWardOptionGroupHtml(wardData, isFilter);
-      if (currentVal && currentVal !== "" && currentVal !== "ALL") el.value = currentVal;
+      if (currentVal && currentVal !== "" && currentVal !== "ALL") {
+        const cleanedCurrent = cleanStreetLabel(currentVal);
+        el.value = Array.from(el.options).some(o => o.value === currentVal) ? currentVal : cleanedCurrent;
+      }
     });
   }
 
@@ -13544,11 +13638,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchFilter = (document.getElementById("head-workforce-search")?.value || document.getElementById("mh-search-input")?.value || "").trim().toLowerCase();
 
     let filtered = headWorkforceCache.filter(p => {
+      const cleanAssignedStreet = cleanStreetLabel(p.assigned_ward || "");
       if (roleFilter && roleFilter !== "all" && !String(p.role || "").toLowerCase().includes(roleFilter)) return false;
-      if (wardFilter && wardFilter !== "all" && !String(p.assigned_ward || "").toLowerCase().includes(wardFilter)) return false;
+      if (wardFilter && wardFilter !== "all" && !cleanAssignedStreet.toLowerCase().includes(wardFilter) && !String(p.assigned_ward || "").toLowerCase().includes(wardFilter)) return false;
       if (statusFilter && statusFilter !== "ALL" && String(p.status || "").toUpperCase() !== statusFilter) return false;
       if (searchFilter) {
-        const hay = `${p.full_name || ""} ${p.employee_id || ""} ${p.phone || ""} ${p.email || ""} ${p.department || ""}`.toLowerCase();
+        const hay = `${p.full_name || ""} ${p.employee_id || ""} ${p.phone || ""} ${p.email || ""} ${p.department || ""} ${cleanAssignedStreet}`.toLowerCase();
         if (!hay.includes(searchFilter)) return false;
       }
       return true;
@@ -13565,9 +13660,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const glowIdx = idx % 17;
       const glowRgb = WORKFORCE_17_GLOW_PALETTE[glowIdx];
       const isActive = String(p.status || "").toUpperCase() === "ACTIVE";
-      const toggleLabel = isActive ? "⏸️ Deactivate" : "▶️ Activate";
+      const toggleTitle = isActive ? "Deactivate" : "Activate";
+      const toggleIconHtml = isActive ? mhSvgIcon("pause", "currentColor", 13) : mhSvgIcon("play", "currentColor", 13);
       const toggleTargetStatus = isActive ? "INACTIVE" : "ACTIVE";
       const taskCount = p.active_assignments_count !== undefined ? p.active_assignments_count : (p.assigned_reports?.length || 0);
+      const cleanStreet = cleanStreetLabel(p.assigned_ward || "Kurnool Road");
 
       const initials = getPersonnelInitials(p.full_name);
       const roleGrad = getRoleAvatarGradient(p.role);
@@ -13608,16 +13705,17 @@ document.addEventListener("DOMContentLoaded", () => {
             </span>
           </td>
           <td style="font-size: 0.82rem; color: #cbd5e1;">${escapeHtml(p.department || "Municipal Administration")}</td>
-          <td style="font-size: 0.82rem; color: #f1f5f9; font-weight: 500;">
-            📍 ${escapeHtml(p.assigned_ward || "Atmakur Central")}
+          <td style="font-size: 0.82rem; color: #f8fafc; font-weight: 500;">
+            <span class="mh-inline-icon-label">${mhSvgIcon("pin", "#38bdf8", 14)}<span>${escapeHtml(cleanStreet)}</span></span>
           </td>
           <td style="font-size: 0.8rem;">
-            <div style="color: #f1f5f9; font-weight: 500; font-family: monospace;">📞 ${escapeHtml(p.phone || "N/A")}</div>
-            <div style="color: #94a3b8; font-size: 0.74rem; margin-top: 2px;">✉️ ${escapeHtml(p.email || "N/A")}</div>
+            <div class="mh-inline-icon-label" style="color: #f8fafc; font-weight: 500; font-family: monospace;">${mhSvgIcon("phone", "#38bdf8", 13)}<span>${escapeHtml(p.phone || "N/A")}</span></div>
+            <div class="mh-inline-icon-label" style="color: #94a3b8; font-size: 0.74rem; margin-top: 2px;">${mhSvgIcon("mail", "#94a3b8", 13)}<span>${escapeHtml(p.email || "N/A")}</span></div>
           </td>
           <td>
-            <span class="badge" style="${isActive ? 'background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35); color: #34d399;' : 'background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.35); color: #f87171;'} border-radius: 999px; font-size: 0.72rem; font-weight: 700; padding: 3px 9px;">
-              ${isActive ? '● ACTIVE' : '○ ' + escapeHtml(p.status || 'INACTIVE')}
+            <span class="badge" style="${isActive ? 'background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35); color: #10b981;' : 'background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.35); color: #f87171;'} border-radius: 999px; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; display: inline-flex; align-items: center; gap: 6px;">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block;"></span>
+              ${isActive ? 'ACTIVE' : escapeHtml(p.status || 'INACTIVE')}
             </span>
           </td>
           <td style="text-align: center;">
@@ -13628,13 +13726,13 @@ document.addEventListener("DOMContentLoaded", () => {
           <td style="text-align: right; white-space: nowrap;">
             <div style="display: inline-flex; gap: 6px;">
               <button class="btn btn-secondary btn-sm btn-head-edit-personnel" data-person-id="${escapeHtml(p.id)}" title="Edit Personnel Details">
-                ✏️ Edit
+                ${mhSvgIcon("edit", "currentColor", 13)} <span>Edit</span>
               </button>
-              <button class="btn btn-secondary btn-sm btn-head-toggle-status" data-person-id="${escapeHtml(p.id)}" data-target-status="${escapeHtml(toggleTargetStatus)}" title="${toggleLabel}">
-                ${toggleLabel}
+              <button class="btn btn-secondary btn-sm btn-head-toggle-status" data-person-id="${escapeHtml(p.id)}" data-target-status="${escapeHtml(toggleTargetStatus)}" title="${toggleTitle}">
+                ${toggleIconHtml} <span>${toggleTitle}</span>
               </button>
               <button class="btn btn-secondary btn-sm btn-head-delete-personnel" data-person-id="${escapeHtml(p.id)}" title="Remove / Revoke Access">
-                🗑️
+                ${mhSvgIcon("trash", "currentColor", 14)}
               </button>
             </div>
           </td>
@@ -13774,7 +13872,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="badge ${badgeClass}" style="font-size: 0.68rem;">${escapeHtml(severity)}</span>
           </td>
           <td style="font-size: 0.82rem; color: #94a3b8; max-width: 200px; word-break: break-word;">
-            📍 ${escapeHtml(location)}
+            <span class="mh-inline-icon-label">${mhSvgIcon("pin", "#38bdf8", 13)}<span>${escapeHtml(cleanStreetLabel(location))}</span></span>
           </td>
           <td>
             <span class="badge badge-status" style="font-size: 0.72rem;">${escapeHtml(rStatus)}</span>
@@ -13796,10 +13894,10 @@ document.addEventListener("DOMContentLoaded", () => {
           <td style="text-align: right;">
             <div class="dispatch-inline-actions" style="justify-content: flex-end;">
               <button type="button" class="btn-quick-action btn-quick-resolve" onclick="quickResolveDirect('${escapeHtml(rid)}')" title="Direct Commissioner Sign-Off">
-                ✓ Resolve
+                ${mhSvgIcon("check", "currentColor", 13)} Resolve
               </button>
               <button type="button" class="btn-quick-action" onclick="openDispatchDrawer('${escapeHtml(rid)}')" style="background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);" title="Open Directive Drawer">
-                📋 Directive
+                ${mhSvgIcon("doc", "currentColor", 13)} Directive
               </button>
             </div>
           </td>
@@ -13926,10 +14024,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!container) return;
 
     const depts = [
-      { key: "roads", name: "Roads & Potholes", icon: "🛣️", fillClass: "bar-fill-roads", total: 0, resolved: 0 },
-      { key: "water", name: "Water & Drainage", icon: "🚰", fillClass: "bar-fill-water", total: 0, resolved: 0 },
-      { key: "electrical", name: "Streetlights & Grid", icon: "💡", fillClass: "bar-fill-electric", total: 0, resolved: 0 },
-      { key: "sanitation", name: "Sanitation & Waste", icon: "🧹", fillClass: "bar-fill-sanitation", total: 0, resolved: 0 }
+      { key: "roads", name: "Roads & Potholes", icon: mhSvgIcon("road", "#38bdf8", 15), fillClass: "bar-fill-roads", total: 0, resolved: 0 },
+      { key: "water", name: "Water & Drainage", icon: mhSvgIcon("water", "#10b981", 15), fillClass: "bar-fill-water", total: 0, resolved: 0 },
+      { key: "electrical", name: "Streetlights & Grid", icon: mhSvgIcon("bolt", "#f59e0b", 15), fillClass: "bar-fill-electric", total: 0, resolved: 0 },
+      { key: "sanitation", name: "Sanitation & Waste", icon: mhSvgIcon("layers", "#94a3b8", 15), fillClass: "bar-fill-sanitation", total: 0, resolved: 0 }
     ];
 
     if (headReportsCache && headReportsCache.length > 0) {
@@ -14265,12 +14363,12 @@ document.addEventListener("DOMContentLoaded", () => {
       banner.classList.toggle("is-volunteer", !isReviewer);
     }
     if (badge) {
-      badge.textContent = isReviewer ? "Ward Triage & QA Officer" : "Community Field Guardian";
+      badge.textContent = isReviewer ? "Street Triage & QA Officer" : "Community Street Guardian";
     }
     if (motivation) {
       motivation.textContent = isReviewer
         ? "Guardians of AI hazard accuracy, inspection audits, and transparent SLA accountability."
-        : "Serving Atmakur wards with frontline civic pride, field verification, and rapid citizen support.";
+        : "Serving Atmakur streets with frontline civic pride, field verification, and rapid citizen support.";
     }
 
     const roleEl = document.getElementById("head-onboard-role");
@@ -14298,14 +14396,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (deptLabel) deptLabel.textContent = isReviewer ? "Designation / QA Division" : "Field Unit / Department";
 
     const wardLabel = document.getElementById("head-onboard-ward-label");
-    if (wardLabel) wardLabel.textContent = isReviewer ? "Assigned Ward / Audit Zone *" : "Assigned Ward / Gram Panchayat *";
+    if (wardLabel) wardLabel.textContent = isReviewer ? "Assigned Street / Audit Corridor *" : "Assigned Street / Corridor *";
 
     const emailLabel = document.getElementById("head-onboard-email-label");
     if (emailLabel) emailLabel.textContent = isReviewer ? "Official Email (for Sign-In)" : "Email Address (for Sign-In)";
 
     const submitBtn = document.getElementById("head-btn-submit-onboard");
     if (submitBtn && !isSubmittingPersonnel) {
-      submitBtn.textContent = isReviewer ? "✓ Onboard Reviewer" : "✓ Onboard Volunteer";
+      submitBtn.textContent = isReviewer ? "Onboard Reviewer" : "Onboard Volunteer";
     }
   }
 
@@ -14426,7 +14524,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (!ward) {
       if (err) {
-        err.textContent = "Please select an assigned ward or village.";
+        err.textContent = "Please select an assigned street or corridor.";
         err.style.display = "block";
       }
       return;
@@ -14771,19 +14869,20 @@ document.addEventListener("DOMContentLoaded", () => {
       tbody.innerHTML = coverage.map(c => {
         const isCovered = c.status === "COVERED";
         const statusBadge = isCovered
-          ? `<span class="badge" style="background: rgba(16,185,129,0.15); color: #10B981; font-weight: 700;">✓ COVERED</span>`
-          : `<span class="badge" style="background: rgba(245,158,11,0.15); color: #F59E0B; font-weight: 700;">⚠️ UNASSIGNED</span>`;
+          ? `<span class="badge mh-inline-icon-label" style="background: rgba(16,185,129,0.15); color: #10B981; font-weight: 700;">${mhSvgIcon("check", "#10b981", 12)} COVERED</span>`
+          : `<span class="badge mh-inline-icon-label" style="background: rgba(245,158,11,0.15); color: #F59E0B; font-weight: 700;">${mhSvgIcon("alert", "#f59e0b", 12)} UNASSIGNED</span>`;
         const typeBadge = c.zone_type === "WARD"
-          ? `<span class="badge" style="background: rgba(14,165,233,0.15); color: var(--accent-cyan); font-size: 0.72rem;">WARD</span>`
-          : `<span class="badge" style="background: rgba(168,85,247,0.15); color: var(--accent-purple); font-size: 0.72rem;">VILLAGE</span>`;
+          ? `<span class="badge" style="background: rgba(56,189,248,0.15); color: #38bdf8; font-size: 0.72rem;">STREET</span>`
+          : `<span class="badge" style="background: rgba(245,158,11,0.15); color: #f59e0b; font-size: 0.72rem;">ROAD</span>`;
+        const cleanStreetZone = cleanStreetLabel(c.zone_name);
         const actionCell = isCovered
           ? `<span style="font-size: 0.74rem; color: var(--accent-emerald);">Assigned</span>`
-          : `<button type="button" class="btn btn-primary btn-sm" onclick="openQuickAssignModal('${escapeHtml(c.zone_name)}')" style="font-size: 0.74rem; padding: 4px 8px;">Assign Volunteer</button>`;
+          : `<button type="button" class="btn btn-primary btn-sm" onclick="openQuickAssignModal('${escapeHtml(cleanStreetZone)}')" style="font-size: 0.74rem; padding: 4px 8px;">Assign Volunteer</button>`;
 
         return `
-          <tr>
+          <tr data-zone="${escapeHtml(c.zone_name)}">
             <td>${typeBadge}</td>
-            <td><strong style="color: #F8FAFC; font-size: 0.88rem;">${escapeHtml(c.zone_name)}</strong></td>
+            <td><strong style="color: #F8FAFC; font-size: 0.88rem;">${escapeHtml(cleanStreetZone)}</strong></td>
             <td>${statusBadge}</td>
             <td style="font-weight: 600; color: ${isCovered ? '#F8FAFC' : '#94A3B8'};">${escapeHtml(c.volunteer_name)}</td>
             <td style="font-family: monospace; font-size: 0.82rem; color: ${isCovered && c.volunteer_phone !== '-' ? '#38BDF8' : '#94A3B8'};">${escapeHtml(c.volunteer_phone)}</td>
@@ -18045,11 +18144,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const topWards = (data.hotspots && data.hotspots.top_wards) || [];
       if (topWardsEl) {
         if (topWards.length === 0) {
-          topWardsEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No hotspots identified in urban wards.</span>`;
+          topWardsEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No hotspots identified along Atmakur streets.</span>`;
         } else {
           topWardsEl.innerHTML = topWards.map(w => `
-            <span class="hotspot-pill">
-              <span>🏛️ ${escapeHtml(w.ward)}</span>
+            <span class="hotspot-pill mh-inline-icon-label">
+              ${mhSvgIcon("pin", "#38bdf8", 13)} <span>${escapeHtml(cleanStreetLabel(w.ward))}</span>
               <span class="badge badge-low" style="font-size:0.7rem; margin-left:4px;">${escapeHtml(w.open_reports)}</span>
             </span>
           `).join("");
@@ -18059,11 +18158,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const topGps = (data.hotspots && data.hotspots.top_gram_panchayats) || [];
       if (topGpsEl) {
         if (topGps.length === 0) {
-          topGpsEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No hotspots identified in Gram Panchayats.</span>`;
+          topGpsEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">No hotspots identified along outer road corridors.</span>`;
         } else {
           topGpsEl.innerHTML = topGps.map(g => `
-            <span class="hotspot-pill">
-              <span>🌾 ${escapeHtml(g.gram_panchayat)}</span>
+            <span class="hotspot-pill mh-inline-icon-label">
+              ${mhSvgIcon("map", "#10b981", 13)} <span>${escapeHtml(cleanStreetLabel(g.gram_panchayat))}</span>
               <span class="badge badge-low" style="font-size:0.7rem; margin-left:4px;">${escapeHtml(g.open_reports)}</span>
             </span>
           `).join("");

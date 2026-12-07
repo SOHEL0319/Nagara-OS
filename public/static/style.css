@@ -3521,7 +3521,9 @@ body.mh-glassy-active .content-body {
   max-width: 100% !important;
 }
 body.mh-glassy-active #municipal-head-view {
-  background: radial-gradient(circle at 20% 18%, #3a3432 0%, #242224 45%, #161619 100%) !important;
+  background: radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+              radial-gradient(circle at 88% 88%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+              #0b1120 !important;
   min-height: 100vh;
   padding: 18px 24px 36px 24px !important;
   margin: 0 !important;
@@ -3541,10 +3543,12 @@ body.mh-glassy-active #municipal-head-view {
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
-  --bg-card: rgba(15, 23, 42, 0.56);
-  --border-color: rgba(255, 255, 255, 0.16);
-  background: radial-gradient(circle at 20% 18%, #3a3432 0%, #242224 45%, #161619 100%) !important;
-  color: #f1f5f9;
+  --bg-card: rgba(16, 24, 42, 0.92);
+  --border-color: rgba(255, 255, 255, 0.10);
+  background: radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+              radial-gradient(circle at 88% 88%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+              #0b1120 !important;
+  color: #f8fafc;
   min-height: 100vh;
   padding: 18px 24px 36px 24px !important;
   margin: 0 !important;
@@ -3553,7 +3557,7 @@ body.mh-glassy-active #municipal-head-view {
   box-sizing: border-box;
 }
 
-/* Ambient glow orb behind Glassy v43 canvas */
+/* Ambient glow orb behind Glassy command canvas */
 #municipal-head-view.glassy-v43-command::before {
   content: "";
   position: fixed;
@@ -3561,7 +3565,7 @@ body.mh-glassy-active #municipal-head-view {
   left: 15%;
   width: 650px;
   height: 650px;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.12) 0%, rgba(139, 92, 246, 0.08) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 70%);
   filter: blur(80px);
   pointer-events: none;
   z-index: 0;
@@ -3674,11 +3678,11 @@ body.mh-glassy-active #municipal-head-view {
   padding: 10px 18px;
   margin-bottom: 18px;
   border-radius: 999px;
-  background: rgba(28, 29, 36, 0.78) !important;
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97)) !important;
   backdrop-filter: blur(24px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   flex-wrap: nowrap;
   overflow: visible;
   position: relative;
@@ -3716,9 +3720,9 @@ body.mh-glassy-active #municipal-head-view {
   letter-spacing: -0.01em;
 }
 .glass-brand-crest .crest-badge {
-  background: rgba(244, 63, 94, 0.18);
-  color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.35);
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 7px;
@@ -4042,46 +4046,44 @@ body.mh-glassy-active #municipal-head-view {
   box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
 }
 
-/* Translucent Frosted Glass Cards */
+/* Smoked Optical Glass Cards */
 #municipal-head-view.glassy-v43-command .card,
 #municipal-head-view.glassy-v43-command .head-command-card,
 #municipal-head-view.glassy-v43-command .glass-v43-card {
-  background: rgba(255, 255, 255, 0.055) !important;
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97)) !important;
   backdrop-filter: blur(22px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-radius: 20px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-  color: #f1f5f9 !important;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  color: #f8fafc !important;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease !important;
 }
 
 #municipal-head-view.glassy-v43-command .card:hover,
 #municipal-head-view.glassy-v43-command .head-command-card:hover,
 #municipal-head-view.glassy-v43-command .glass-v43-card:hover {
-  transform: translateY(-5px) !important;
-  border-color: rgba(255, 255, 255, 0.26) !important;
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), 0 0 24px rgba(244, 63, 94, 0.15) !important;
+  transform: translateY(-4px) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 26px 60px rgba(2, 6, 23, 0.65), 0 0 22px rgba(56, 189, 248, 0.12) !important;
 }
 
 /* Centered Tab Switcher in Glass Window Header */
 .glass-pill-nav {
   display: flex;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(10, 15, 28, 0.85);
   padding: 4px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   flex-shrink: 0;
 }
 .glass-pill-btn {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 7px 16px;
-  color: #f8fafc;
+  color: #94a3b8;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -4092,19 +4094,19 @@ body.mh-glassy-active #municipal-head-view {
   white-space: nowrap;
 }
 .glass-pill-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+  background: rgba(56, 189, 248, 0.10);
+  border-color: rgba(56, 189, 248, 0.24);
 }
 .glass-pill-btn.active {
-  background: rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  color: #fff !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.14)) !important;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #f8fafc !important;
   font-weight: 700 !important;
 }
 
-/* Top 5 Glass KPI Strip */
+/* Top 5 Smoked Optical Glass KPI Strip */
 .glass-kpi-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -4117,12 +4119,12 @@ body.mh-glassy-active #municipal-head-view {
   }
 }
 .glass-kpi-card {
-  background: rgba(255, 255, 255, 0.065);
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 18px;
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 14px 35px rgba(2, 6, 23, 0.45);
   padding: 16px 18px;
   position: relative;
   overflow: hidden;
@@ -4804,15 +4806,15 @@ body.mh-glassy-active #municipal-head-view {
 #municipal-head-view.glassy-v43-command .table-responsive,
 #municipal-head-view.glassy-v43-command table,
 #municipal-head-view.glassy-v43-command .data-table {
-  background: rgba(18, 19, 25, 0.74) !important;
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97)) !important;
   backdrop-filter: blur(22px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-radius: 18px !important;
   overflow: hidden !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
-  color: #f1f5f9 !important;
+  color: #f8fafc !important;
   width: 100% !important;
 }
 
@@ -4822,13 +4824,13 @@ body.mh-glassy-active #municipal-head-view {
 #municipal-head-view.glassy-v43-command thead,
 #municipal-head-view.glassy-v43-command thead th,
 #municipal-head-view.glassy-v43-command .data-table thead th {
-  background: rgba(255, 255, 255, 0.06) !important;
+  background: rgba(15, 23, 42, 0.72) !important;
   color: #94a3b8 !important;
   font-size: 0.74rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
   padding: 13px 16px !important;
 }
 
@@ -5111,16 +5113,26 @@ body.mh-glassy-active #municipal-head-view {
   font-weight: 700 !important;
 }
 
-/* Cards & Containers across Municipal Head */
+/* Smoked Optical Glass Containers & Filter Toolbar across Municipal Head */
 #municipal-head-view .card,
 #municipal-head-view .glass-v43-card {
-  background: rgba(18, 19, 25, 0.72) !important;
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97)) !important;
   backdrop-filter: blur(24px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-radius: 20px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
-  color: #f1f5f9 !important;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+}
+
+#head-onboard-modal .modal-box,
+#head-edit-modal .modal-box,
+#mh-broadcast-modal .modal-box,
+#head-quick-assign-modal .modal-box {
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.95), rgba(10, 15, 28, 0.98)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 28px 64px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  color: #f8fafc !important;
 }
 
 /* Inputs, Selects, and Textareas */
@@ -5128,9 +5140,13 @@ body.mh-glassy-active #municipal-head-view {
 #municipal-head-view select,
 #municipal-head-view textarea,
 #municipal-head-view .search-input,
-#municipal-head-view select.search-input {
-  background: rgba(22, 24, 32, 0.82) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+#municipal-head-view select.search-input,
+#head-onboard-modal input:not([type="checkbox"]):not([type="radio"]),
+#head-onboard-modal select,
+#head-edit-modal input:not([type="checkbox"]):not([type="radio"]),
+#head-edit-modal select {
+  background: rgba(11, 17, 32, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #f8fafc !important;
   border-radius: 10px !important;
 }
@@ -5139,15 +5155,67 @@ body.mh-glassy-active #municipal-head-view {
 #municipal-head-view select:focus,
 #municipal-head-view textarea:focus,
 #municipal-head-view .search-input:focus,
-#municipal-head-view select.search-input:focus {
+#municipal-head-view select.search-input:focus,
+#head-onboard-modal input:focus,
+#head-onboard-modal select:focus,
+#head-edit-modal input:focus,
+#head-edit-modal select:focus {
   border-color: #38bdf8 !important;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28) !important;
   outline: none !important;
 }
 
-#municipal-head-view select option {
-  background: #121319 !important;
+#municipal-head-view select option,
+#head-onboard-modal select option,
+#head-edit-modal select option {
+  background: #0b1120 !important;
   color: #f8fafc !important;
+}
+
+.mh-streets-leaflet-map {
+  width: 100%;
+  height: 380px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #0b1120;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.mh-street-corridor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.mh-street-corridor-card {
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.mh-street-corridor-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+.mh-svg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.mh-inline-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Glassy Profile Avatar & Initial Badges */
@@ -12713,8 +12781,8 @@ body.head-mode {
   margin-bottom: 16px;
   padding: 16px 18px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.76), rgba(30, 41, 59, 0.62));
-  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.92), rgba(10, 15, 28, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.10);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }

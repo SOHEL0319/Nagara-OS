@@ -2740,84 +2740,91 @@
           <nav class="glass-left-dock" aria-label="Command Dock" style="display: none !important;" hidden>
             <button type="button" class="dock-icon-btn active" id="mh-dock-overview" title="Executive Overview"
               onclick="switchHeadSubTab('overview')">
-              <span>📊</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             </button>
-            <button type="button" class="dock-icon-btn" id="mh-dock-wards" title="Wards &amp; GPs Spatial Telemetry"
+            <button type="button" class="dock-icon-btn" id="mh-dock-wards" title="Streets &amp; Map Telemetry"
               onclick="switchHeadSubTab('wards')">
-              <span>🏛️</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
             </button>
             <button type="button" class="dock-icon-btn" id="mh-dock-workforce" title="Workforce &amp; Volunteers"
               onclick="switchHeadSubTab('workforce')">
-              <span>👥</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </button>
             <button type="button" class="dock-icon-btn" id="mh-dock-dispatch" title="Grievance Dispatch"
               onclick="switchHeadSubTab('dispatch')">
-              <span>⚡</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </button>
             <button type="button" class="dock-icon-btn" id="mh-dock-sla" title="SLA &amp; Analytics"
               onclick="switchHeadSubTab('sla')">
-              <span>🎯</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
             </button>
             <div class="dock-divider"></div>
             <button type="button" class="dock-icon-btn" id="mh-dock-export" title="Export Governance Audit CSV"
               onclick="document.getElementById('head-btn-export-audit-csv')?.click()">
-              <span>📥</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
             <button type="button" class="dock-icon-btn" id="mh-dock-logout" title="Logout" data-auth-action="logout"
               style="color: #f43f5e;">
-              <span>🚪</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             </button>
           </nav>
 
-          <!-- Top Glass Window Header Bar (Single Row, Fits 1366px-1920px) -->
+          <!-- Top Smoked Optical Glass Window Header Bar -->
           <div class="glass-window-header">
-            <!-- Left Cluster: Crest + Search -->
+            <!-- Left Cluster: Circular Interlocking-Hands NAGARA OS Emblem + Badge + Search -->
             <div class="glass-header-left">
               <div class="glass-brand-crest">
-                <img src="/static/assets/stratacivic-unity-logo.png" alt="Nagara OS Unity Logo" class="brand-unity-logo">
+                <svg class="brand-unity-logo" width="32" height="32" viewBox="0 0 36 36" fill="none"
+                  aria-label="Nagara OS Unity Emblem" style="border-radius: 50%; flex-shrink: 0;">
+                  <circle cx="18" cy="18" r="16.5" fill="rgba(16, 24, 42, 0.96)" stroke="#38bdf8" stroke-width="1.6" />
+                  <circle cx="18" cy="18" r="13.5" stroke="rgba(16, 185, 129, 0.4)" stroke-width="0.9" stroke-dasharray="3 2" />
+                  <path d="M8.5 18.5l4.2-4.2a2.1 2.1 0 0 1 3 0l2.3 2.3 2.3-2.3a2.1 2.1 0 0 1 3 0l4.2 4.2"
+                    stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M11.5 21.5l3.2 2.4a2 2 0 0 0 2.6-.2l.7-.7.7.7a2 2 0 0 0 2.6.2l3.2-2.4"
+                    stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="18" cy="11.2" r="1.6" fill="#f59e0b" />
+                </svg>
                 <span class="crest-title">Atmakur Command</span>
                 <span class="crest-badge">AP_KRN_ATM</span>
               </div>
               <div class="glass-search-pill">
-                <span>🔍</span>
+                <svg class="mh-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
                 <input type="text" id="mh-global-search" placeholder="Search..."
                   oninput="filterMunicipalHeadGlobal(this.value)">
               </div>
             </div>
 
-            <!-- Center Cluster: Navigation Pills (Clean Icon-Free Typography) -->
+            <!-- Center Cluster: Navigation Pills -->
             <div class="glass-pill-nav" role="tablist">
               <button type="button" class="glass-pill-btn active" id="mh-subnav-overview"
                 onclick="switchHeadSubTab('overview')">Overview</button>
               <button type="button" class="glass-pill-btn" id="mh-subnav-wards"
-                onclick="switchHeadSubTab('wards')">Wards &amp; GPs</button>
+                onclick="switchHeadSubTab('wards')">Streets &amp; Map</button>
               <button type="button" class="glass-pill-btn" id="mh-subnav-workforce"
                 onclick="switchHeadSubTab('workforce')">Workforce</button>
               <button type="button" class="glass-pill-btn" id="mh-subnav-sla" onclick="switchHeadSubTab('sla')">SLA
                 &amp; Analytics</button>
             </div>
 
-            <!-- Right Cluster: Ward Employees & Guardians Split Actions + User + Logout -->
+            <!-- Right Cluster: User Pill + Clean Vector Logout -->
             <div class="glass-header-right" style="position: relative;">
               <div class="glass-user-pill" id="mh-header-user-pill" title="Google Account • Sohel" style="cursor: pointer;" onclick="toggleGoogleProfilePopover(event)">
                 <span class="glass-user-dot"></span>
                 <span id="mh-header-user-name" style="font-weight: 600; color: #f8fafc;">Hi, Sohel</span>
               </div>
-              <div class="mh-guardians-header-group" role="group" aria-label="Ward Employees and Guardians">
-                <button type="button" class="glass-action-pill mh-guardian-split-btn mh-split-reviewer"
-                  id="head-btn-add-reviewer" onclick="openHeadOnboardModal('REVIEWER')"
-                  title="Onboard a Ward Triage &amp; QA Reviewer">
-                  <span>+ Add Reviewer</span>
-                </button>
-                <button type="button" class="glass-action-pill mh-guardian-split-btn mh-split-volunteer"
-                  id="head-btn-add-volunteer" onclick="openHeadOnboardModal('VOLUNTEER')"
-                  title="Onboard a Community Field Volunteer Guardian">
-                  <span>+ Add Volunteer</span>
-                </button>
-              </div>
               <button type="button" class="glass-logout-btn" id="btn-mh-header-logout" onclick="handleLogout()"
                 data-action="logout" data-auth-action="logout" title="Sign Out">
-                <span>🚪</span> <span>Logout</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Logout</span>
               </button>
 
               <!-- Dark-Glass Google Account Profile Popover Card (#mh-google-profile-popover) -->
@@ -2843,15 +2850,21 @@
                 <!-- Action Pills -->
                 <div class="popover-actions">
                   <button type="button" class="popover-action-btn btn-my-profile" id="btn-mh-popover-profile" data-action="open-profile" onclick="openUserProfileModal(false, false)">
-                    <span class="action-icon">👤</span>
+                    <span class="action-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
                     <span>My Profile</span>
                   </button>
                   <button type="button" class="popover-action-btn btn-switch-account" id="btn-mh-switch-google-account">
-                    <span class="action-icon">➕</span>
+                    <span class="action-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    </span>
                     <span>Switch / Add another Google account</span>
                   </button>
                   <button type="button" class="popover-action-btn btn-popover-signout" id="btn-mh-popover-logout">
-                    <span class="action-icon">🚪</span>
+                    <span class="action-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </span>
                     <span>Sign out</span>
                   </button>
                 </div>
@@ -2873,75 +2886,97 @@
               onclick="switchHeadSubTab('dispatch')"></button>
           </div>
 
-          <!-- Row 1: Top 5 Equal-Width Glass KPI Strip (Instant numeric defaults, zero '--') -->
+          <!-- Row 1: Top 5 Equal-Width Smoked Glass KPI Strip -->
           <div class="glass-kpi-grid">
-            <!-- Total Workforce (Cyan Glow) -->
+            <!-- Total Workforce (Cyan Accent) -->
             <div class="glass-kpi-card glow-cyan glass-animate-enter glass-stagger-1">
               <div class="glass-kpi-top">
                 <span class="glass-kpi-label">Total Workforce</span>
-                <span class="glass-kpi-icon-badge" style="background: rgba(6,182,212,0.18); color: #22d3ee;">👥</span>
+                <span class="glass-kpi-icon-badge" style="background: rgba(56,189,248,0.16); color: #38bdf8;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
               </div>
               <div class="glass-kpi-number" id="head-kpi-total-workforce">7</div>
               <div id="mh-total-workforce" style="display: none;" hidden>7</div>
               <div class="glass-kpi-bottom">
                 <span class="glass-kpi-sub">Registered Staff &amp; Crew</span>
-                <span class="glass-trend-pill glass-trend-up"><span>▲</span> 100% Active</span>
+                <span class="glass-trend-pill glass-trend-up">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                  100% Active
+                </span>
               </div>
             </div>
 
-            <!-- Active Field Volunteers (Emerald Glow) -->
+            <!-- Active Field Volunteers (Emerald Accent) -->
             <div class="glass-kpi-card glow-emerald glass-animate-enter glass-stagger-2">
               <div class="glass-kpi-top">
                 <span class="glass-kpi-label">Active Volunteers</span>
-                <span class="glass-kpi-icon-badge" style="background: rgba(16,185,129,0.18); color: #34d399;">🤝</span>
+                <span class="glass-kpi-icon-badge" style="background: rgba(16,185,129,0.16); color: #10b981;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
               </div>
               <div class="glass-kpi-number" id="head-kpi-active-volunteers">4</div>
               <div id="mh-active-volunteers" style="display: none;" hidden>4</div>
               <div class="glass-kpi-bottom">
                 <span class="glass-kpi-sub">Field Verifiers</span>
-                <span class="glass-trend-pill glass-trend-up"><span>▲</span> WhatsApp Ready</span>
+                <span class="glass-trend-pill glass-trend-up">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  WhatsApp Ready
+                </span>
               </div>
             </div>
 
-            <!-- Engineers & Supervisors (Amber Glow) -->
+            <!-- Engineers & Supervisors (Civic Gold Accent) -->
             <div class="glass-kpi-card glow-amber glass-animate-enter glass-stagger-3">
               <div class="glass-kpi-top">
                 <span class="glass-kpi-label">Engineers &amp; Supervisors</span>
-                <span class="glass-kpi-icon-badge" style="background: rgba(245,158,11,0.18); color: #fbbf24;">👷</span>
+                <span class="glass-kpi-icon-badge" style="background: rgba(245,158,11,0.16); color: #f59e0b;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6h0"/><path d="M14 6h0a6 6 0 0 1 6 6v3"/></svg>
+                </span>
               </div>
               <div class="glass-kpi-number" id="head-kpi-engineers-supervisors">2</div>
               <div id="mh-engineers-count" style="display: none;" hidden>2</div>
               <div class="glass-kpi-bottom">
-                <span class="glass-kpi-sub">Ward In-Charges</span>
-                <span class="glass-trend-pill glass-trend-steady"><span>●</span> Operational</span>
+                <span class="glass-kpi-sub">Corridor In-Charges</span>
+                <span class="glass-trend-pill glass-trend-steady">Operational</span>
               </div>
             </div>
 
-            <!-- Total Reports (Purple Glow) -->
+            <!-- Total Reports (Cyan Telemetry Accent) -->
             <div class="glass-kpi-card glow-purple glass-animate-enter glass-stagger-4">
               <div class="glass-kpi-top">
                 <span class="glass-kpi-label">Jurisdiction Reports</span>
-                <span class="glass-kpi-icon-badge" style="background: rgba(168,85,247,0.18); color: #c084fc;">📋</span>
+                <span class="glass-kpi-icon-badge" style="background: rgba(56,189,248,0.16); color: #38bdf8;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </span>
               </div>
               <div class="glass-kpi-number" id="head-kpi-total-reports">6</div>
               <div id="mh-total-reports" style="display: none;" hidden>6</div>
               <div class="glass-kpi-bottom">
-                <span class="glass-kpi-sub">32 Wards + 20 GPs</span>
-                <span class="glass-trend-pill glass-trend-up"><span>▲</span> Live Ingestion</span>
+                <span class="glass-kpi-sub">Atmakur Streets • Live GPS</span>
+                <span class="glass-trend-pill glass-trend-up">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                  Live Ingestion
+                </span>
               </div>
             </div>
 
-            <!-- SLA Resolution Rate (Indigo Glow) -->
+            <!-- SLA Resolution Rate (Emerald Verified Accent) -->
             <div class="glass-kpi-card glow-indigo glass-animate-enter glass-stagger-4">
               <div class="glass-kpi-top">
                 <span class="glass-kpi-label">SLA Adherence</span>
-                <span class="glass-kpi-icon-badge" style="background: rgba(99,102,241,0.18); color: #818cf8;">🎯</span>
+                <span class="glass-kpi-icon-badge" style="background: rgba(16,185,129,0.16); color: #10b981;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                </span>
               </div>
               <div class="glass-kpi-number" id="head-kpi-sla-rate">94.2%</div>
               <div id="mh-sla-rate" style="display: none;" hidden>94.2%</div>
               <div class="glass-kpi-bottom">
                 <span class="glass-kpi-sub">Target: ≥ 90%</span>
-                <span class="glass-trend-pill glass-trend-up"><span>✓</span> Above Target</span>
+                <span class="glass-trend-pill glass-trend-up">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  Above Target
+                </span>
               </div>
             </div>
           </div>
@@ -2957,9 +2992,10 @@
                 <div class="mh-chart-card-header">
                   <div>
                     <h4 class="mh-chart-card-title">
-                      <span>🍩</span> <span>Overall Grievance Completion Velocity</span>
+                      <svg class="mh-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                      <span>Overall Grievance Completion Velocity</span>
                     </h4>
-                    <p class="mh-chart-card-sub">Resolution ratio across all 32 wards &amp; 20 GPs</p>
+                    <p class="mh-chart-card-sub">Resolution ratio across Atmakur street corridors</p>
                   </div>
                   <span class="badge"
                     style="background: rgba(16,185,129,0.18); color: #34d399; font-size: 0.7rem; font-weight: 700;">Real-Time</span>
@@ -3000,7 +3036,8 @@
                   <div class="mh-chart-card-header">
                     <div>
                       <h4 class="mh-chart-card-title">
-                        <span>📊</span> <span>Department Resolution Density</span>
+                        <svg class="mh-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span>Department Resolution Density</span>
                       </h4>
                       <p class="mh-chart-card-sub">Completion adherence by municipal utility</p>
                     </div>
@@ -3018,8 +3055,9 @@
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
                     <div>
                       <h4
-                        style="font-size: 0.95rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
-                        <span>📈</span> <span>Resolution Velocity &amp; SLA Trajectory</span>
+                        style="font-size: 0.95rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 6px;">
+                        <svg class="mh-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        <span>Resolution Velocity &amp; SLA Trajectory</span>
                       </h4>
                       <p style="font-size: 0.72rem; color: #94a3b8; margin-top: 2px;">Ingestion vs. Field Dispatch Wave
                       </p>
@@ -3048,7 +3086,8 @@
                   <div class="glass-card-header">
                     <div>
                       <h3 class="glass-card-title">
-                        <span>⚡</span> <span>Priority Escalations</span>
+                        <svg class="mh-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Priority Escalations</span>
                       </h3>
                       <p class="glass-card-sub">Real-time corroborated multi-reporter grievances</p>
                     </div>
@@ -3056,7 +3095,8 @@
                       <button type="button" class="btn btn-secondary btn-sm" id="btn-mh-auto-escalate"
                         onclick="triggerMhAutoEscalate()"
                         style="font-size: 0.72rem; padding: 3px 8px; border-radius: 100px; color: #f43f5e; border-color: rgba(244,63,94,0.4); background: rgba(244,63,94,0.12); font-weight: 700;">
-                        <span>⚡</span> <span>Auto-Escalate</span>
+                        <svg class="mh-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Auto-Escalate</span>
                       </button>
                       <span class="badge"
                         style="background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid rgba(239,68,68,0.4); font-size: 0.68rem; font-weight: 700;"
@@ -3071,8 +3111,8 @@
                       <div class="mh-priority-left">
                         <span class="mh-rank-badge rank-crimson">#1</span>
                         <div>
-                          <div class="mh-priority-title">Nellore Road Heavy Pothole Cluster</div>
-                          <div class="mh-priority-ward">Ward 02 • 3 Corroborations</div>
+                          <div class="mh-priority-title">Old Bus Stand / Market Road Cluster</div>
+                          <div class="mh-priority-ward">Old Bus Stand / Market Road • 3 Corroborations</div>
                         </div>
                       </div>
                       <span class="badge"
@@ -3082,8 +3122,8 @@
                       <div class="mh-priority-left">
                         <span class="mh-rank-badge rank-amber">#2</span>
                         <div>
-                          <div class="mh-priority-title">RTC Complex Road Water Logging</div>
-                          <div class="mh-priority-ward">Ward 05 • 2 Corroborations</div>
+                          <div class="mh-priority-title">Kurnool Road Water Logging</div>
+                          <div class="mh-priority-ward">Kurnool Road • 2 Corroborations</div>
                         </div>
                       </div>
                       <span class="badge"
@@ -3093,8 +3133,8 @@
                       <div class="mh-priority-left">
                         <span class="mh-rank-badge rank-indigo">#3</span>
                         <div>
-                          <div class="mh-priority-title">Bypass Junction Road Crack</div>
-                          <div class="mh-priority-ward">Ward 08 • 1 Corroboration</div>
+                          <div class="mh-priority-title">Srisailam Highway Stretch Road Crack</div>
+                          <div class="mh-priority-ward">Srisailam Highway Stretch • 1 Corroboration</div>
                         </div>
                       </div>
                       <span class="badge"
@@ -3127,7 +3167,8 @@
                   <div class="glass-card-header">
                     <div>
                       <h3 class="glass-card-title">
-                        <span>⚡</span> <span>Quick Command Actions</span>
+                        <svg class="mh-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Quick Command Actions</span>
                       </h3>
                       <p class="glass-card-sub">Instant administrative triggers &amp; governance</p>
                     </div>
@@ -3135,15 +3176,19 @@
                   <div class="mh-quick-action-list">
                     <button type="button" class="mh-quick-action-row" id="head-btn-open-onboard-quick"
                       onclick="openHeadOnboardModal()">
-                      <div class="action-icon-circle action-icon-cyan">➕</div>
+                      <div class="action-icon-circle action-icon-cyan">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                      </div>
                       <div class="action-text">
                         <div class="action-title">Onboard Staff / Volunteer</div>
-                        <div class="action-desc">Add municipal engineer or field verifier</div>
+                        <div class="action-desc">Add municipal reviewer or street guardian</div>
                       </div>
                       <span class="action-chevron">›</span>
                     </button>
                     <button type="button" class="mh-quick-action-row" onclick="exportGovernanceAuditCSV()">
-                      <div class="action-icon-circle action-icon-emerald">📥</div>
+                      <div class="action-icon-circle action-icon-emerald">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      </div>
                       <div class="action-text">
                         <div class="action-title">Export Governance Audit CSV</div>
                         <div class="action-desc">Download complete verifiable audit log</div>
@@ -3151,9 +3196,11 @@
                       <span class="action-chevron">›</span>
                     </button>
                     <button type="button" class="mh-quick-action-row" onclick="openMhBroadcastModal()">
-                      <div class="action-icon-circle action-icon-purple">📢</div>
+                      <div class="action-icon-circle action-icon-purple">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                      </div>
                       <div class="action-text">
-                        <div class="action-title">Broadcast Ward Alert</div>
+                        <div class="action-title">Broadcast Street Corridor Alert</div>
                         <div class="action-desc">Send alert across WhatsApp channels</div>
                       </div>
                       <span class="action-chevron">›</span>
@@ -3162,56 +3209,57 @@
                 </div>
               </div>
 
-              <!-- Right Column (50%): Wards & Zones to Watch + Live Governance & Audit Activity Feed -->
+              <!-- Right Column (50%): Priority Streets to Watch + Live Governance & Audit Activity Feed -->
               <div style="display: flex; flex-direction: column; gap: 18px;">
-                <!-- Wards & Zones to Watch -->
+                <!-- Priority Streets to Watch -->
                 <div class="card glass-v43-card mh-wards-watch-card" style="margin-bottom: 0;">
                   <div class="glass-card-header" style="margin-bottom: 6px;">
                     <div>
                       <h4
-                        style="font-size: 0.95rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
-                        <span>🏛️</span> <span>Wards &amp; Zones to Watch</span>
+                        style="font-size: 0.95rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 6px;">
+                        <svg class="mh-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Priority Streets to Watch</span>
                       </h4>
-                      <p class="glass-card-sub">Active hotspot monitoring across 32 wards &amp; 20 GPs</p>
+                      <p class="glass-card-sub">Active hotspot monitoring across Atmakur streets</p>
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="switchHeadSubTab('wards')"
-                      style="font-size: 0.72rem; padding: 3px 8px; border-radius: 100px;">View All 8</button>
+                      style="font-size: 0.72rem; padding: 3px 8px; border-radius: 100px;">Streets &amp; Map</button>
                   </div>
                   <div class="mh-watch-list" id="mh-wards-to-watch-list">
                     <div class="mh-watch-item">
                       <div class="mh-watch-left">
-                        <div class="mh-watch-avatar" style="background: rgba(245,158,11,0.2); color: #fbbf24;">Z1</div>
+                        <div class="mh-watch-avatar" style="background: rgba(245,158,11,0.2); color: #f59e0b;">S1</div>
                         <div>
-                          <div class="mh-watch-name">Zone 1 — Old Town</div>
-                          <div class="mh-watch-stats">Wards 01–04 • 6 active</div>
+                          <div class="mh-watch-name">Kurnool Road</div>
+                          <div class="mh-watch-stats">Municipal Office Corridor • 6 active</div>
                         </div>
                       </div>
                       <span class="badge"
-                        style="background: rgba(16,185,129,0.18); color: #34d399; font-size: 0.7rem; font-weight: 700;">94%
+                        style="background: rgba(16,185,129,0.18); color: #10b981; font-size: 0.7rem; font-weight: 700;">94%
                         SLA</span>
                     </div>
                     <div class="mh-watch-item">
                       <div class="mh-watch-left">
-                        <div class="mh-watch-avatar" style="background: rgba(16,185,129,0.2); color: #34d399;">Z2</div>
+                        <div class="mh-watch-avatar" style="background: rgba(16,185,129,0.2); color: #10b981;">S2</div>
                         <div>
-                          <div class="mh-watch-name">Zone 2 — Commercial Core</div>
-                          <div class="mh-watch-stats">Wards 05–08 • 9 active</div>
+                          <div class="mh-watch-name">Old Bus Stand / Market Road</div>
+                          <div class="mh-watch-stats">Commercial Core • 9 active</div>
                         </div>
                       </div>
                       <span class="badge"
-                        style="background: rgba(16,185,129,0.18); color: #34d399; font-size: 0.7rem; font-weight: 700;">96%
+                        style="background: rgba(16,185,129,0.18); color: #10b981; font-size: 0.7rem; font-weight: 700;">96%
                         SLA</span>
                     </div>
                     <div class="mh-watch-item">
                       <div class="mh-watch-left">
-                        <div class="mh-watch-avatar" style="background: rgba(244,63,94,0.2); color: #fb7185;">Z6</div>
+                        <div class="mh-watch-avatar" style="background: rgba(56,189,248,0.2); color: #38bdf8;">S3</div>
                         <div>
-                          <div class="mh-watch-name">Zone 6 — Southern Extension</div>
-                          <div class="mh-watch-stats">Wards 21–24 • 11 active</div>
+                          <div class="mh-watch-name">Srisailam Highway Stretch</div>
+                          <div class="mh-watch-stats">Highway Corridor • 11 active</div>
                         </div>
                       </div>
                       <span class="badge"
-                        style="background: rgba(245,158,11,0.18); color: #fbbf24; font-size: 0.7rem; font-weight: 700;">88%
+                        style="background: rgba(245,158,11,0.18); color: #f59e0b; font-size: 0.7rem; font-weight: 700;">88%
                         SLA</span>
                     </div>
                   </div>
@@ -3222,12 +3270,15 @@
                   <div class="glass-card-header">
                     <div>
                       <h3 class="glass-card-title">
-                        <span>📜</span> <span>Live Governance &amp; Audit Trail</span>
+                        <svg class="mh-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Live Governance &amp; Audit Trail</span>
                       </h3>
                       <p class="glass-card-sub">Real-time immutable administrative telemetry</p>
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="loadHeadAuditLogsFeed()"
-                      style="font-size: 0.7rem; padding: 2px 7px; border-radius: 100px;">🔄</button>
+                      aria-label="Refresh Audit Feed" style="font-size: 0.7rem; padding: 4px 8px; border-radius: 100px;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    </button>
                   </div>
                   <div class="glass-timeline" id="mh-live-audit-feed">
                     <div class="timeline-item">
@@ -3248,281 +3299,35 @@
           </div>
 
           <!-- =============================================================
-               PANE 1B: WARDS & GRAM PANCHAYAT CLUSTERS (8 RADIAL GRADIENT TILES)
+               PANE 1B: STREETS & MAP (INTERACTIVE ATMAKUR STREET MAP & CORRIDORS)
                ============================================================= -->
           <div id="mh-pane-wards" class="mh-subtab-pane glass-animate-enter glass-stagger-1" style="display: none;">
             <div
               style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
               <div>
                 <h3
-                  style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
-                  <span>🏛️</span> <span>Atmakur Municipal Zones &amp; Gram Panchayat Clusters</span>
+                  style="font-size: 1.25rem; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                  <svg class="mh-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                  <span>Atmakur Streets &amp; Live Road Corridors</span>
                   <span class="badge"
-                    style="background: rgba(14,165,233,0.2); color: var(--accent-cyan); font-size: 0.72rem; font-weight: 700;">32
-                    Town Wards + 20 Rural GPs</span>
+                    style="background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); font-size: 0.72rem; font-weight: 700;">Atmakur Streets • Live GPS</span>
                 </h3>
                 <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 3px;">
-                  Spatial telemetry matrix displaying SLA containment, assigned workforce, and active hazard density
-                  across all 8 administrative clusters.
+                  Interactive Atmakur street-level telemetry map displaying live road defect pins, sanitation routes, and assigned corridor coverage.
                 </p>
               </div>
               <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="loadMunicipalHeadDashboard()"
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-street-map" onclick="renderStreetMapView()"
                   style="border-radius: 100px; padding: 6px 14px;">
-                  <span>🔄</span> <span>Refresh Telemetry</span>
+                  <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  <span>Refresh Street Map</span>
                 </button>
               </div>
             </div>
 
-            <!-- 8-card (4x2) grid of luminous radial-gradient glass tiles -->
-            <div class="mh-ward-tile-grid" id="mh-ward-tile-grid">
-              <!-- Tile 1: Amber Glow (Zone 1 - Old Town) -->
-              <div class="mh-ward-tile tile-amber">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#f59e0b" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="6.8" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">94%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(245,158,11,0.2); color: #fbbf24; font-size: 0.68rem; font-weight: 700;">Zone
-                    1</span>
-                </div>
-                <div class="mh-tile-title">Zone 1 — Old Town</div>
-                <div class="mh-tile-wards">Wards 01–04 • SPG Palem / Kothapeta</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">4
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">8 Active</strong>
-                  </div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">18 / 20
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 94% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 2: Emerald Glow (Zone 2 - Commercial Core) -->
-              <div class="mh-ward-tile tile-emerald">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#10b981" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="4.5" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">96%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(16,185,129,0.2); color: #34d399; font-size: 0.68rem; font-weight: 700;">Zone
-                    2</span>
-                </div>
-                <div class="mh-tile-title">Zone 2 — Commercial Core</div>
-                <div class="mh-tile-wards">Wards 05–08 • RTC Complex / Main Bazaar</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">6
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">12
-                      Active</strong></div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">27 / 28
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 96% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 3: Sapphire Glow (Zone 3 - Northern Residential) -->
-              <div class="mh-ward-tile tile-sapphire">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#3b82f6" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="10.2" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">91%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(59,130,246,0.2); color: #60a5fa; font-size: 0.68rem; font-weight: 700;">Zone
-                    3</span>
-                </div>
-                <div class="mh-tile-title">Zone 3 — Northern Residential</div>
-                <div class="mh-tile-wards">Wards 09–12 • NGO Colony / Teachers Colony</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">3
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">7 Active</strong>
-                  </div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">15 / 16
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 91% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 4: Magenta Glow (Zone 4 - Eastern Belt) -->
-              <div class="mh-ward-tile tile-magenta">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#d946ef" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="7.9" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">93%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(217,70,239,0.2); color: #e879f9; font-size: 0.68rem; font-weight: 700;">Zone
-                    4</span>
-                </div>
-                <div class="mh-tile-title">Zone 4 — Eastern Belt</div>
-                <div class="mh-tile-wards">Wards 13–16 • Vidyanagar / Court Road</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">4
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">9 Active</strong>
-                  </div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">21 / 23
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 93% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 5: Orange Glow (Zone 5 - Western Industrial) -->
-              <div class="mh-ward-tile tile-orange">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#f97316" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="12.4" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">89%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(249,115,22,0.2); color: #fb923c; font-size: 0.68rem; font-weight: 700;">Zone
-                    5</span>
-                </div>
-                <div class="mh-tile-title">Zone 5 — Western Industrial</div>
-                <div class="mh-tile-wards">Wards 17–20 • Bypass Highway / Godown Area</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">5
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">6 Active</strong>
-                  </div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">19 / 21
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-steady"><span>●</span> 89% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 6: Crimson Glow (Zone 6 - Southern Extension) -->
-              <div class="mh-ward-tile tile-crimson">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#f43f5e" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="13.6" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">88%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(244,63,94,0.2); color: #fb7185; font-size: 0.68rem; font-weight: 700;">Zone
-                    6</span>
-                </div>
-                <div class="mh-tile-title">Zone 6 — Southern Extension</div>
-                <div class="mh-tile-wards">Wards 21–24 • Nellore Highway / Rural Fringe</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">4
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">8 Active</strong>
-                  </div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">23 / 26
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-steady"><span>●</span> 88% SLA (Watch)</span>
-                </div>
-              </div>
-
-              <!-- Tile 7: Cyan Glow (Zone 7 - Sub-Urban Colony) -->
-              <div class="mh-ward-tile tile-cyan">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#06b6d4" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="5.7" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">95%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(6,182,212,0.2); color: #22d3ee; font-size: 0.68rem; font-weight: 700;">Zone
-                    7</span>
-                </div>
-                <div class="mh-tile-title">Zone 7 — Sub-Urban Colony</div>
-                <div class="mh-tile-wards">Wards 25–28 • Balaji Nagar / Housing Board</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">3
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">10
-                      Active</strong></div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">20 / 21
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 95% SLA Containment</span>
-                </div>
-              </div>
-
-              <!-- Tile 8: Violet Glow (Zone 8 - Rural Mandal GPs) -->
-              <div class="mh-ward-tile tile-violet">
-                <div class="mh-tile-top">
-                  <div class="progress-ring-box">
-                    <svg class="progress-ring-svg" width="44" height="44">
-                      <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.15)" stroke-width="3.5"
-                        fill="transparent"></circle>
-                      <circle cx="22" cy="22" r="18" stroke="#8b5cf6" stroke-width="3.5" fill="transparent"
-                        stroke-dasharray="113.1" stroke-dashoffset="9.0" stroke-linecap="round"></circle>
-                    </svg>
-                    <span class="progress-ring-val">92%</span>
-                  </div>
-                  <span class="badge"
-                    style="background: rgba(139,92,246,0.2); color: #a78bfa; font-size: 0.68rem; font-weight: 700;">GP
-                    Mandal</span>
-                </div>
-                <div class="mh-tile-title">Zone 8 — 20 Rural Mandal GPs</div>
-                <div class="mh-tile-wards">Panchayats 01–20 • Ananthasagaram, Karumanchi...</div>
-                <div class="mh-tile-stats">
-                  <div class="mh-tile-stats-row"><span>Assigned Staff:</span> <strong style="color: #fff;">5
-                      Members</strong></div>
-                  <div class="mh-tile-stats-row"><span>Volunteers:</span> <strong style="color: #fff;">15
-                      Active</strong></div>
-                  <div class="mh-tile-stats-row"><span>Issues Logged:</span> <strong style="color: #fff;">31 / 34
-                      Resolved</strong></div>
-                </div>
-                <div class="mh-tile-bottom">
-                  <span class="glass-trend-pill glass-trend-up"><span>✓</span> 92% SLA Containment</span>
-                </div>
-              </div>
+            <div class="card glass-v43-card" style="margin-bottom: 20px; padding: 16px;">
+              <div id="mh-streets-leaflet-map" class="mh-streets-leaflet-map"></div>
+              <div class="mh-street-corridor-grid" id="mh-street-corridor-grid"></div>
             </div>
           </div>
 
@@ -3534,31 +3339,33 @@
             <div class="card glass-v43-card" style="margin-bottom: 24px;">
               <div class="mh-guardians-banner">
                 <div class="mh-guardians-banner-copy">
-                  <div class="mh-guardians-kicker">WARD EMPLOYEES &amp; GUARDIANS</div>
-                  <h3 style="font-size: 1.12rem; font-weight: 800; color: #fff; margin: 2px 0 4px 0;">
+                  <div class="mh-guardians-kicker">STREET EMPLOYEES &amp; GUARDIANS</div>
+                  <h3 style="font-size: 1.12rem; font-weight: 800; color: #f8fafc; margin: 2px 0 4px 0;">
                     Municipal Workforce &amp; Field Volunteer Roster</h3>
-                  <p class="mh-guardians-tagline">Empowering dedicated ward leaders and community guardians to keep
+                  <p class="mh-guardians-tagline">Empowering dedicated street leaders and community guardians to keep
                     Atmakur clean, safe, and accountable.</p>
                 </div>
                 <div class="mh-guardians-split-actions">
                   <button type="button" class="mh-guardian-action-card mh-guardian-card-reviewer"
                     id="head-btn-workforce-add-reviewer" onclick="openHeadOnboardModal('REVIEWER')">
                     <span class="mh-guardian-card-title">+ Add Reviewer</span>
-                    <span class="mh-guardian-card-sub">Ward Triage &amp; QA Officer</span>
+                    <span class="mh-guardian-card-sub">Street Triage &amp; QA Officer</span>
                   </button>
                   <button type="button" class="mh-guardian-action-card mh-guardian-card-volunteer"
                     id="head-btn-workforce-add-volunteer" onclick="openHeadOnboardModal('VOLUNTEER')">
                     <span class="mh-guardian-card-title">+ Add Volunteer</span>
-                    <span class="mh-guardian-card-sub">Community Field Guardian</span>
+                    <span class="mh-guardian-card-sub">Community Street Guardian</span>
                   </button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="head-btn-refresh-workforce">🔄 Refresh
-                    Roster</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="head-btn-refresh-workforce">
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh Roster</span>
+                  </button>
                 </div>
               </div>
 
               <!-- Filters Toolbar -->
               <div
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; background: rgba(0,0,0,0.25); padding: 12px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.08);">
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; background: rgba(11, 17, 32, 0.7); padding: 12px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.10);">
                 <div>
                   <label for="head-workforce-filter-role"
                     style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 4px;">Role
@@ -3569,7 +3376,7 @@
                     <option value="REVIEWER">Reviewer Staff (REVIEWER)</option>
                     <option value="ADMIN">Admin Staff (ADMIN)</option>
                     <option value="Municipal Engineer">Municipal Engineer</option>
-                    <option value="Ward Supervisor">Ward Supervisor</option>
+                    <option value="Street Supervisor">Street Supervisor</option>
                     <option value="Sanitation Inspector">Sanitation Inspector</option>
                     <option value="Triage Officer">Triage Officer</option>
                   </select>
@@ -3578,100 +3385,17 @@
                 <div>
                   <label for="head-workforce-filter-ward"
                     style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #94a3b8; display: block; margin-bottom: 4px;">Assigned
-                    Ward / Village</label>
+                    Street / Corridor</label>
                   <select id="head-workforce-filter-ward" class="search-input" style="width: 100%; font-size: 0.82rem;">
-                    <option value="ALL" selected>All Wards &amp; Villages</option>
-                    <option value="Atmakur Central / All Wards">Atmakur Central / All Wards</option>
-                    <optgroup label="Atmakur Municipality — Wards 01–32 &amp; Colonies">
-                      <option value="Ward 01 — SPG Palem / Kothapeta / Old Bus Stand">Ward 01 — SPG Palem / Kothapeta /
-                        Old Bus Stand</option>
-                      <option value="Ward 02 — Nellore Road / RTC Complex Area">Ward 02 — Nellore Road / RTC Complex
-                        Area</option>
-                      <option value="Ward 03 — Bazaar Street / Clock Tower Center">Ward 03 — Bazaar Street / Clock Tower
-                        Center</option>
-                      <option value="Ward 04 — Kurnool Road / Municipal Office Area">Ward 04 — Kurnool Road / Municipal
-                        Office Area</option>
-                      <option value="Ward 05 — Srinivasa Nagar / Hospital Road Zone">Ward 05 — Srinivasa Nagar /
-                        Hospital Road Zone</option>
-                      <option value="Ward 06 — Subhash Nagar / Station Road Zone">Ward 06 — Subhash Nagar / Station Road
-                        Zone</option>
-                      <option value="Ward 07 — Indira Nagar / Kishan Singh Colony">Ward 07 — Indira Nagar / Kishan Singh
-                        Colony</option>
-                      <option value="Ward 08 — Nehru Nagar / High School Zone">Ward 08 — Nehru Nagar / High School Zone
-                      </option>
-                      <option value="Ward 09 — Gandhi Nagar / Water Works Colony">Ward 09 — Gandhi Nagar / Water Works
-                        Colony</option>
-                      <option value="Ward 10 — Teachers Colony / Court Complex Area">Ward 10 — Teachers Colony / Court
-                        Complex Area</option>
-                      <option value="Ward 11 — Venkateswara Colony / SV Nagar">Ward 11 — Venkateswara Colony / SV Nagar
-                      </option>
-                      <option value="Ward 12 — Industrial Area / Bypass Road Link">Ward 12 — Industrial Area / Bypass
-                        Road Link</option>
-                      <option value="Ward 13 — Market Extension / Market Road">Ward 13 — Market Extension / Market Road
-                      </option>
-                      <option value="Ward 14 — Ambedkar Nagar / Community Hall Zone">Ward 14 — Ambedkar Nagar /
-                        Community Hall Zone</option>
-                      <option value="Ward 15 — Housing Board Colony / Urban Colony">Ward 15 — Housing Board Colony /
-                        Urban Colony</option>
-                      <option value="Ward 16 — Balaji Nagar / Lakshmi Nagar">Ward 16 — Balaji Nagar / Lakshmi Nagar
-                      </option>
-                      <option value="Ward 17 — RTC Colony / Power Substation">Ward 17 — RTC Colony / Power Substation
-                      </option>
-                      <option value="Ward 18 — Shanti Nagar / Water Tank Road">Ward 18 — Shanti Nagar / Water Tank Road
-                      </option>
-                      <option value="Ward 19 — Rahamath Nagar / Jamia Masjid Area">Ward 19 — Rahamath Nagar / Jamia
-                        Masjid Area</option>
-                      <option value="Ward 20 — Ashirvad Colony / Gareeb Nagar">Ward 20 — Ashirvad Colony / Gareeb Nagar
-                      </option>
-                      <option value="Ward 21 — Padmavati Nagar / North Outgrowth">Ward 21 — Padmavati Nagar / North
-                        Outgrowth</option>
-                      <option value="Ward 22 — Raghavendra Colony / Temple Road Area">Ward 22 — Raghavendra Colony /
-                        Temple Road Area</option>
-                      <option value="Ward 23 — Sri Krishna Nagar / Canal Bank Area">Ward 23 — Sri Krishna Nagar / Canal
-                        Bank Area</option>
-                      <option value="Ward 24 — Keshava Nagar / Cotton Mill Zone">Ward 24 — Keshava Nagar / Cotton Mill
-                        Zone</option>
-                      <option value="Ward 25 — Vijaya Nagar / Agricultural Market Yard">Ward 25 — Vijaya Nagar /
-                        Agricultural Market Yard</option>
-                      <option value="Ward 26 — Sai Baba Nagar / South Bypass Link">Ward 26 — Sai Baba Nagar / South
-                        Bypass Link</option>
-                      <option value="Ward 27 — Anand Nagar / Municipal High School East">Ward 27 — Anand Nagar /
-                        Municipal High School East</option>
-                      <option value="Ward 28 — Pragathi Nagar / Auto Stand Zone">Ward 28 — Pragathi Nagar / Auto Stand
-                        Zone</option>
-                      <option value="Ward 29 — Netaji Subhash Road / Grain Market Area">Ward 29 — Netaji Subhash Road /
-                        Grain Market Area</option>
-                      <option value="Ward 30 — Shiva Nagar / Srisailam Highway Link">Ward 30 — Shiva Nagar / Srisailam
-                        Highway Link</option>
-                      <option value="Ward 31 — Kakatiya Colony / Forest Range Office">Ward 31 — Kakatiya Colony / Forest
-                        Range Office</option>
-                      <option value="Ward 32 — Surya Nagar / Gooty Road Junction">Ward 32 — Surya Nagar / Gooty Road
-                        Junction</option>
-                    </optgroup>
-                    <optgroup label="Atmakur Mandal — Rural Gram Panchayats &amp; Villages">
-                      <option value="Karivena Village (Mandal Zone)">Karivena Village (Mandal Zone)</option>
-                      <option value="Aamalapuram Village (Mandal Zone)">Aamalapuram Village (Mandal Zone)</option>
-                      <option value="Bapanathapuram Village (Mandal Zone)">Bapanathapuram Village (Mandal Zone)</option>
-                      <option value="Sripathirao Peta Village (Mandal Zone)">Sripathirao Peta Village (Mandal Zone)
-                      </option>
-                      <option value="Bairluty Village (Mandal Zone)">Bairluty Village (Mandal Zone)</option>
-                      <option value="Nallakalva Village (Mandal Zone)">Nallakalva Village (Mandal Zone)</option>
-                      <option value="Krishnapuram Village (Mandal Zone)">Krishnapuram Village (Mandal Zone)</option>
-                      <option value="Dudayala Village (Mandal Zone)">Dudayala Village (Mandal Zone)</option>
-                      <option value="Indireswaram Village (Mandal Zone)">Indireswaram Village (Mandal Zone)</option>
-                      <option value="Kurukunda Village (Mandal Zone)">Kurukunda Village (Mandal Zone)</option>
-                      <option value="Mustepalle Village (Mandal Zone)">Mustepalle Village (Mandal Zone)</option>
-                      <option value="Pinnapuram Village (Mandal Zone)">Pinnapuram Village (Mandal Zone)</option>
-                      <option value="Siddapuram Village (Mandal Zone)">Siddapuram Village (Mandal Zone)</option>
-                      <option value="Vadla Ramapuram Village (Mandal Zone)">Vadla Ramapuram Village (Mandal Zone)
-                      </option>
-                      <option value="Vempenta Village (Mandal Zone)">Vempenta Village (Mandal Zone)</option>
-                      <option value="Siddepalle Village (Mandal Zone)">Siddepalle Village (Mandal Zone)</option>
-                      <option value="Venkatapuram Village (Mandal Zone)">Venkatapuram Village (Mandal Zone)</option>
-                      <option value="Nagalooty Village (Mandal Zone)">Nagalooty Village (Mandal Zone)</option>
-                      <option value="Bheemunipadu Village (Mandal Zone)">Bheemunipadu Village (Mandal Zone)</option>
-                      <option value="Rollapenta Village (Mandal Zone)">Rollapenta Village (Mandal Zone)</option>
-                    </optgroup>
+                    <option value="ALL" selected>All Streets &amp; Corridors</option>
+                    <option value="Kurnool Road">Kurnool Road</option>
+                    <option value="Old Bus Stand / Market Road">Old Bus Stand / Market Road</option>
+                    <option value="Karivena Road Junction">Karivena Road Junction</option>
+                    <option value="Srisailam Highway Stretch">Srisailam Highway Stretch</option>
+                    <option value="Nandyal Road">Nandyal Road</option>
+                    <option value="RTC Colony Main Street">RTC Colony Main Street</option>
+                    <option value="Indira Nagar Main Road">Indira Nagar Main Road</option>
+                    <option value="Town Hall Road">Town Hall Road</option>
                   </select>
                   <select id="mh-ward-filter" style="display:none;" hidden></select>
                 </div>
@@ -3707,7 +3431,7 @@
                       <th>ID / Name</th>
                       <th>Designation / Role</th>
                       <th>Department</th>
-                      <th>Jurisdiction / Ward</th>
+                      <th>Assigned Street</th>
                       <th>Contact</th>
                       <th>Status</th>
                       <th>Assigned Reports</th>
@@ -3725,28 +3449,31 @@
               </div>
             </div>
 
-            <!-- MULTI-WARD & MANDAL VILLAGE VOLUNTEER COVERAGE MATRIX -->
+            <!-- STREET CORRIDOR VOLUNTEER COVERAGE MATRIX -->
             <div class="card glass-v43-card" id="head-coverage-card" style="margin-bottom: 24px;">
               <div
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <div>
                   <h3
-                    style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
-                    <span>🗺️</span> <span>Multi-Ward &amp; Mandal Village Volunteer Coverage Matrix</span>
+                    style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <svg class="mh-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                    <span>Atmakur Street Corridor Volunteer Coverage</span>
                   </h3>
                   <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">
-                    Real-time volunteer coverage audit across all 32 Atmakur Town Wards and 20 Mandal Villages with
-                    dedicated WhatsApp dispatch routing.
+                    Real-time volunteer coverage audit across Atmakur street corridors with dedicated WhatsApp dispatch routing.
                   </p>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <span class="badge"
-                    style="background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35);"
+                    style="background: rgba(16,185,129,0.18); color: #10b981; border: 1px solid rgba(16,185,129,0.35);"
                     id="head-coverage-kpi-covered">Covered: --</span>
                   <span class="badge"
-                    style="background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);"
+                    style="background: rgba(245,158,11,0.18); color: #f59e0b; border: 1px solid rgba(245,158,11,0.35);"
                     id="head-coverage-kpi-unassigned">Unassigned: --</span>
-                  <button class="btn btn-secondary btn-sm" id="head-btn-refresh-coverage">🔄 Refresh Matrix</button>
+                  <button class="btn btn-secondary btn-sm" id="head-btn-refresh-coverage">
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh Matrix</span>
+                  </button>
                 </div>
               </div>
 
@@ -3754,8 +3481,8 @@
                 <table class="data-table" id="head-coverage-table">
                   <thead>
                     <tr>
-                      <th>Type</th>
-                      <th>Ward / Village Jurisdiction</th>
+                      <th>Corridor Type</th>
+                      <th>Street / Corridor</th>
                       <th>Coverage Status</th>
                       <th>Assigned Volunteer</th>
                       <th>WhatsApp Phone</th>
@@ -3784,10 +3511,11 @@
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <div>
                   <h3
-                    style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
-                    <span>📲</span> <span>WhatsApp Dispatch Gateway &amp; Live Delivery Log</span>
+                    style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <svg class="mh-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span>WhatsApp Dispatch Gateway &amp; Live Delivery Log</span>
                     <span class="badge"
-                      style="background: rgba(16,185,129,0.18); color: #34d399; font-weight: 700; border: 1px solid rgba(16,185,129,0.35);">+91
+                      style="background: rgba(16,185,129,0.18); color: #10b981; font-weight: 700; border: 1px solid rgba(16,185,129,0.35);">+91
                       9182736329</span>
                   </h3>
                   <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">
@@ -3798,11 +3526,13 @@
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                   <button type="button" class="btn btn-primary btn-sm" id="btn-test-wa-dispatch"
                     onclick="openWhatsAppTestModal()" style="display: flex; align-items: center; gap: 6px;">
-                    <span>🧪</span> <span>Test Ward WhatsApp Alert</span>
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Test Street WhatsApp Alert</span>
                   </button>
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-wa-logs"
                     onclick="loadHeadWhatsAppLogs()">
-                    🔄 Refresh Logs
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh Logs</span>
                   </button>
                 </div>
               </div>
@@ -3815,7 +3545,7 @@
                       <th>Report ID</th>
                       <th>Recipient Volunteer</th>
                       <th>Phone (+91)</th>
-                      <th>Target Zone</th>
+                      <th>Target Corridor</th>
                       <th>Message ID</th>
                       <th>Delivery Status</th>
                     </tr>
@@ -3836,10 +3566,11 @@
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <div>
                   <h3
-                    style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
-                    <span>🗄️</span> <span>GIS Quarantine &amp; Field Survey Review</span>
+                    style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <svg class="mh-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span>GIS Quarantine &amp; Field Survey Review</span>
                     <span class="badge"
-                      style="background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: 700; border: 1px solid rgba(245,158,11,0.35);"
+                      style="background: rgba(245,158,11,0.18); color: #f59e0b; font-weight: 700; border: 1px solid rgba(245,158,11,0.35);"
                       id="head-quarantine-count-badge">Pending: --</span>
                   </h3>
                   <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">
@@ -3850,7 +3581,8 @@
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-quarantine"
                     onclick="loadHeadQuarantineRecords()">
-                    🔄 Refresh Quarantine
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh Quarantine</span>
                   </button>
                 </div>
               </div>
@@ -3892,18 +3624,19 @@
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <div>
                   <h3
-                    style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
-                    <span>🎯</span> <span data-i18n="head_hotspots_title">Atmakur Hotspot Zones, SLA Analytics &amp;
-                      Priority Queue</span>
+                    style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <svg class="mh-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    <span data-i18n="head_hotspots_title">Atmakur Street Hotspots, SLA Analytics &amp; Priority Queue</span>
                   </h3>
                   <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">
-                    Live spatial clustering (50m radius), SLA countdown tracking, and multi-reporter priority scoring
-                    across 32 Wards and 20 Gram Panchayats.
+                    Live spatial clustering (50m radius), SLA countdown tracking, and multi-reporter priority scoring across Atmakur street corridors.
                   </p>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="loadMunicipalHeadHotspots()">🔄
-                    Refresh Hotspots</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="loadMunicipalHeadHotspots()">
+                    <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh Hotspots</span>
+                  </button>
                 </div>
               </div>
 
@@ -3948,25 +3681,29 @@
                 </div>
               </div>
 
-              <!-- Top Wards & Top Gram Panchayats Split -->
+              <!-- Top Street Corridors Split -->
               <div
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px;">
                 <div
-                  style="background: rgba(0,0,0,0.25); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.08);">
-                  <h4 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--accent-cyan);">🏛️
-                    Top Ward Defect Density</h4>
+                  style="background: rgba(11,17,32,0.7); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.10);">
+                  <h4 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+                    <svg class="mh-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>Top Street Corridor Density</span>
+                  </h4>
                   <div id="head-hotspot-top-wards" class="hotspot-badge-list"
                     style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    <span style="font-size: 0.75rem; color: #94a3b8;">Loading ward analytics...</span>
+                    <span style="font-size: 0.75rem; color: #94a3b8;">Loading street analytics...</span>
                   </div>
                 </div>
                 <div
-                  style="background: rgba(0,0,0,0.25); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.08);">
-                  <h4 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--accent-emerald);">🌾
-                    Top Gram Panchayat Density</h4>
+                  style="background: rgba(11,17,32,0.7); padding: 14px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.10);">
+                  <h4 style="font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: #10b981; display: flex; align-items: center; gap: 6px;">
+                    <svg class="mh-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                    <span>Outer Road &amp; Highway Density</span>
+                  </h4>
                   <div id="head-hotspot-top-gps" class="hotspot-badge-list"
                     style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    <span style="font-size: 0.75rem; color: #94a3b8;">Loading GP analytics...</span>
+                    <span style="font-size: 0.75rem; color: #94a3b8;">Loading highway analytics...</span>
                   </div>
                 </div>
               </div>
@@ -3978,8 +3715,9 @@
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <div>
                   <h3
-                    style="font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
-                    <span>🛡️</span> <span>Municipal Governance &amp; RBAC Policy Matrix</span>
+                    style="font-size: 1.1rem; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px;">
+                    <svg class="mh-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Municipal Governance &amp; RBAC Policy Matrix</span>
                   </h3>
                   <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">
                     Granular operational policies enforced across the Nagara OS lifecycle. Changes are committed to
@@ -3988,7 +3726,8 @@
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-save-rbac-policy"
                   onclick="saveRbacGovernancePolicy()">
-                  💾 Save Governance Policy
+                  <svg class="mh-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span>Save Governance Policy</span>
                 </button>
               </div>
 
@@ -5251,13 +4990,13 @@
       <div class="modal-header"
         style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 1.3rem;">🛡️</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <div>
             <h3 id="head-onboard-modal-title"
-              style="font-size: 1.12rem; font-weight: 800; color: var(--text-primary); margin: 0;">Ward Employees &amp;
+              style="font-size: 1.12rem; font-weight: 800; color: var(--text-primary); margin: 0;">Street Employees &amp;
               Guardians</h3>
             <span id="head-onboard-modal-subtitle" style="font-size: 0.76rem; color: var(--text-muted);">Enroll a
-              dedicated Ward Triage Reviewer or Community Field Guardian</span>
+              dedicated Street Triage Reviewer or Community Street Guardian</span>
           </div>
         </div>
         <button class="btn btn-secondary modal-close" onclick="closeHeadOnboardModal()"
@@ -5268,19 +5007,19 @@
         aria-label="Select Personnel Track">
         <button type="button" role="tab" id="head-onboard-tab-reviewer" class="mh-onboard-role-tab"
           data-role="REVIEWER" aria-selected="false" onclick="switchHeadOnboardRoleTab('REVIEWER')">
-          <span class="mh-onboard-tab-title">Reviewer — Ward Triage Officer</span>
+          <span class="mh-onboard-tab-title">Reviewer — Street Triage Officer</span>
           <span class="mh-onboard-tab-desc">QA AI hazards, audit evidence &amp; verify SLA closures</span>
         </button>
         <button type="button" role="tab" id="head-onboard-tab-volunteer" class="mh-onboard-role-tab active"
           data-role="VOLUNTEER" aria-selected="true" onclick="switchHeadOnboardRoleTab('VOLUNTEER')">
-          <span class="mh-onboard-tab-title">Volunteer — Field Guardian</span>
-          <span class="mh-onboard-tab-desc">On-ground verification, ward mobilization &amp; cleanup</span>
+          <span class="mh-onboard-tab-title">Volunteer — Street Guardian</span>
+          <span class="mh-onboard-tab-desc">On-ground verification, street mobilization &amp; cleanup</span>
         </button>
       </div>
 
       <div id="head-onboard-role-banner" class="mh-onboard-role-banner is-volunteer">
-        <span id="head-onboard-role-badge" class="mh-onboard-role-badge">Community Field Guardian</span>
-        <span id="head-onboard-role-motivation">Serving Atmakur wards with frontline civic pride and rapid citizen
+        <span id="head-onboard-role-badge" class="mh-onboard-role-badge">Community Street Guardian</span>
+        <span id="head-onboard-role-motivation">Serving Atmakur streets with frontline civic pride and rapid citizen
           support.</span>
       </div>
 
@@ -5295,7 +5034,9 @@
             style="width: 48px; height: 48px; min-width: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08);">
             <img id="head-onboard-avatar-preview" src="" alt="Avatar"
               style="width: 100%; height: 100%; object-fit: cover; display: none;">
-            <span id="head-onboard-avatar-icon" style="font-size: 1.4rem;">👤</span>
+            <span id="head-onboard-avatar-icon" style="color: #94a3b8; display: flex;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
           </div>
           <div style="flex: 1;">
             <div style="font-size: 0.82rem; font-weight: 700; color: #f8fafc; margin-bottom: 2px;">Profile Photo /
@@ -5307,8 +5048,9 @@
             <input type="hidden" id="head-onboard-avatar-data">
             <button type="button" class="btn btn-secondary btn-sm"
               onclick="document.getElementById('head-onboard-avatar-input').click()"
-              style="padding: 4px 12px; font-size: 0.74rem; border-radius: 999px;">
-              📷 Choose Photo
+              style="padding: 4px 12px; font-size: 0.74rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Choose Photo</span>
             </button>
           </div>
         </div>
@@ -5361,9 +5103,9 @@
           <div>
             <label for="head-onboard-ward" id="head-onboard-ward-label"
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Assigned
-              Ward / Gram Panchayat *</label>
+              Street / Corridor *</label>
             <select id="head-onboard-ward" class="search-input" style="width: 100%;" required>
-              <option value="">-- Select Ward / Village --</option>
+              <option value="">-- Select Street / Corridor --</option>
             </select>
           </div>
           <div>
@@ -5418,7 +5160,7 @@
       <div class="modal-header"
         style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px;">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.3rem;">✏️</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           <div>
             <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin: 0;">Edit Personnel
               Record</h3>
@@ -5443,7 +5185,9 @@
             style="width: 48px; height: 48px; min-width: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08);">
             <img id="head-edit-avatar-preview" src="" alt="Avatar"
               style="width: 100%; height: 100%; object-fit: cover; display: none;">
-            <span id="head-edit-avatar-icon" style="font-size: 1.4rem;">👤</span>
+            <span id="head-edit-avatar-icon" style="color: #94a3b8; display: flex;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
           </div>
           <div style="flex: 1;">
             <div style="font-size: 0.82rem; font-weight: 700; color: #f8fafc; margin-bottom: 2px;">Profile Photo /
@@ -5455,8 +5199,9 @@
             <input type="hidden" id="head-edit-avatar-data">
             <button type="button" class="btn btn-secondary btn-sm"
               onclick="document.getElementById('head-edit-avatar-input').click()"
-              style="padding: 4px 12px; font-size: 0.74rem; border-radius: 999px;">
-              📷 Change Photo
+              style="padding: 4px 12px; font-size: 0.74rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Change Photo</span>
             </button>
           </div>
         </div>
@@ -5489,9 +5234,9 @@
           <div>
             <label for="head-edit-ward"
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Assigned
-              Ward / Village</label>
+              Street / Corridor</label>
             <select id="head-edit-ward" class="search-input" style="width: 100%;">
-              <option value="">-- Select Ward / Village --</option>
+              <option value="">-- Select Street / Corridor --</option>
             </select>
           </div>
           <div>
@@ -5969,14 +5714,15 @@
     <div class="modal-card" style="max-width: 460px;">
       <div class="modal-header">
         <h3 style="display: flex; align-items: center; gap: 8px;">
-          <span>👷</span> <span>Assign Volunteer to Zone</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>Assign Volunteer to Corridor</span>
         </h3>
         <button class="btn-close-modal" onclick="closeQuickAssignModal()">✕</button>
       </div>
       <div style="padding: 20px;">
         <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px;">
           Assign an active field volunteer to <strong id="quick-assign-zone-label"
-            style="color: var(--accent-cyan);">Zone</strong> to receive automated WhatsApp alerts.
+            style="color: var(--accent-cyan);">Corridor</strong> to receive automated WhatsApp alerts.
         </div>
         <div style="margin-bottom: 14px;">
           <label for="quick-assign-vol-select"
@@ -5994,31 +5740,32 @@
         style="border-top: 1px solid var(--border-color); padding: 14px 20px; display: flex; justify-content: flex-end; gap: 10px;">
         <button type="button" class="btn btn-secondary" onclick="closeQuickAssignModal()">Cancel</button>
         <button type="button" class="btn btn-primary" id="btn-confirm-quick-assign"
-          onclick="confirmQuickAssignVolunteer()">✓ Confirm Assignment</button>
+          onclick="confirmQuickAssignVolunteer()">Confirm Assignment</button>
       </div>
     </div>
   </div>
 
   <!-- =============================================================
-       EXECUTIVE WARD BROADCAST DIRECTIVE MODAL (MUNICIPAL HEAD)
+       EXECUTIVE STREET BROADCAST DIRECTIVE MODAL (MUNICIPAL HEAD)
        ============================================================= -->
   <div id="mh-broadcast-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card" style="max-width: 500px; width: 92%;">
       <div class="modal-header">
         <h3 style="display: flex; align-items: center; gap: 8px;">
-          <span>📢</span> <span>Broadcast Ward Directive</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Broadcast Street Directive</span>
         </h3>
         <button type="button" class="btn-close-modal" onclick="closeMhBroadcastModal()">✕</button>
       </div>
       <div style="padding: 20px;">
         <div style="font-size: 0.82rem; color: #CBD5E1; margin-bottom: 14px;">
-          Issue an immediate executive alert across field volunteer and ward response channels.
+          Issue an immediate executive alert across field volunteer and street response channels.
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
           <div>
-            <label for="mh-broadcast-ward" style="font-size: 0.76rem; font-weight: 700; color: #94A3B8; display: block; margin-bottom: 4px;">Target Ward / Zone</label>
+            <label for="mh-broadcast-ward" style="font-size: 0.76rem; font-weight: 700; color: #94A3B8; display: block; margin-bottom: 4px;">Target Street / Corridor</label>
             <select id="mh-broadcast-ward" class="search-input" style="width: 100%;">
-              <option value="ALL" selected>All Wards &amp; Villages</option>
+              <option value="ALL" selected>All Streets &amp; Corridors</option>
             </select>
           </div>
           <div>
@@ -6032,12 +5779,12 @@
         </div>
         <div>
           <label for="mh-broadcast-msg" style="font-size: 0.76rem; font-weight: 700; color: #94A3B8; display: block; margin-bottom: 4px;">Directive Message *</label>
-          <textarea id="mh-broadcast-msg" class="search-input" rows="3" style="width: 100%;" placeholder="Enter ward field instructions or SLA escalation directive..."></textarea>
+          <textarea id="mh-broadcast-msg" class="search-input" rows="3" style="width: 100%;" placeholder="Enter street field instructions or SLA escalation directive..."></textarea>
         </div>
       </div>
       <div style="border-top: 1px solid rgba(255,255,255,0.14); padding: 14px 20px; display: flex; justify-content: flex-end; gap: 10px;">
         <button type="button" class="btn btn-secondary" onclick="closeMhBroadcastModal()">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="sendMhWardBroadcast()">📢 Dispatch Broadcast</button>
+        <button type="button" class="btn btn-primary" onclick="sendMhWardBroadcast()">Dispatch Broadcast</button>
       </div>
     </div>
   </div>
