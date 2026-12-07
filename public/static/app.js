@@ -119,14 +119,10 @@ if (typeof window !== "undefined") {
       } catch (e) {}
     }
 
-    let isPendingRedirect = false;
-    try {
-      isPendingRedirect = (sessionStorage.getItem("nagara_oauth_redirect_pending") === "1") ||
-        (typeof window !== "undefined" && /[?&](code=|state=|firebaseAuth=|__firebase)/i.test((window.location.search || "") + (window.location.hash || "")));
-    } catch (e) {}
+    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (e) {}
 
     const isAuthenticated = Boolean(savedToken && savedToken.trim().length > 0);
-    if (!isAuthenticated && !isPendingRedirect) {
+    if (!isAuthenticated) {
       if (document.documentElement) document.documentElement.classList.add("auth-locked");
       if (document.body) document.body.classList.add("auth-locked", "unauthenticated-mode");
       const appContainer = document.getElementById("app-container");
@@ -138,13 +134,6 @@ if (typeof window !== "undefined") {
       if (authModal) {
         authModal.classList.add("active", "unauthenticated");
         authModal.style.display = "flex";
-      }
-    } else if (!isAuthenticated && isPendingRedirect) {
-      const statusEl = document.getElementById("fb-auth-status");
-      if (statusEl) {
-        statusEl.textContent = "Completing Google Sign-In...";
-        statusEl.className = "auth-status-pill info";
-        statusEl.style.display = "block";
       }
     }
   } catch (e) {
@@ -322,6 +311,12 @@ document.addEventListener("DOMContentLoaded", () => {
                              url.includes("/api/v1/profile") ||
                              url.includes("/api/reports") ||
                              url.includes("/api/analytics") ||
+                             url.includes("/api/admin/") ||
+                             url.includes("/api/v1/admin/") ||
+                             url.includes("/api/rbac/") ||
+                             url.includes("/api/whatsapp/") ||
+                             url.includes("/api/quarantine/") ||
+                             url.includes("/api/workforce/") ||
                              url.includes("/api/ai/chat");
       if (!isAuthOrBackgroundEndpoint) {
         state.token = null;
@@ -5105,15 +5100,68 @@ document.addEventListener("DOMContentLoaded", () => {
           fbBanner.textContent = "";
           fbBanner.style.display = "none";
         }
-        updateAuthStatus(`Step 3: Backend verified role=${userRole}, opening dashboard...`, "success");
+        const sessToken = data.token || data.access_token || "";
+        const rawBackendRole = String(data.role || data.user?.role || "CITIZEN").toUpperCase();
+        const isHeadBackend =
+          rawBackendRole === "MUNICIPAL_HEAD" ||
+          data.redirect_view === "municipal-head-view" ||
+          isAuthorizedHeadAccount(resolvedLoginEmail, rawBackendRole);
+
+        if (isHeadBackend) {
+          const headUserObj = {
+            ...(data.user && typeof data.user === "object" ? data.user : {}),
+            email: resolvedLoginEmail || data.email || authPayload.email || "",
+            role: "MUNICIPAL_HEAD",
+            citizen_uid: data.citizen_uid || data.user?.citizen_uid || ""
+          };
+          if (sessToken) {
+            state.token = sessToken;
+          }
+          state.role = "MUNICIPAL_HEAD";
+          state.user = headUserObj;
+          try {
+            localStorage.setItem("nagara_session_v1", JSON.stringify({
+              token: sessToken,
+              role: "MUNICIPAL_HEAD",
+              user: headUserObj,
+              citizen_uid: headUserObj.citizen_uid || "",
+              savedAt: Date.now()
+            }));
+          } catch (_) {}
+
+          const modalEl = document.getElementById("staff-auth-modal");
+          if (modalEl) {
+            modalEl.classList.remove("active", "unauthenticated");
+            modalEl.style.setProperty("display", "none", "important");
+            modalEl.setAttribute("aria-hidden", "true");
+          }
+          if (document.body) {
+            document.body.classList.remove("auth-locked", "unauthenticated-mode");
+            document.body.classList.add("head-mode");
+          }
+          if (document.documentElement) {
+            document.documentElement.classList.remove("auth-locked");
+            document.documentElement.classList.add("head-mode");
+          }
+          const headEl = document.getElementById("municipal-head-view");
+          if (headEl) {
+            headEl.classList.add("active");
+            headEl.style.setProperty("display", "block", "important");
+            headEl.hidden = false;
+          }
+        }
+
+        updateAuthStatus(`Step 3: Backend verified role=${isHeadBackend ? "MUNICIPAL_HEAD" : userRole}, opening dashboard...`, "success");
         unlockAppAndRouteUser(
           data,
-          data.token || data.access_token,
-          data.role || data.user?.role,
+          sessToken,
+          isHeadBackend ? "MUNICIPAL_HEAD" : (data.role || data.user?.role),
           resolvedLoginEmail || data.user?.email || data.email || authPayload.email
         );
         initWizard();
-        loadHomeShowcase();
+        if (state.activeView === "home-view") {
+          loadHomeShowcase();
+        }
         setTimeout(() => updateAuthStatus(""), 2000);
         return true;
       } else {
@@ -5249,8 +5297,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.initDirectGoogleIdentityServices = initDirectGoogleIdentityServices;
 
-  // Direct Same-Origin Google Identity Services (GIS) ID Token Flow (Zero firebaseapp.com cross-origin redirect)
-  function triggerDirectGoogleIdentityServicesSignIn(onFallbackPopupNeeded) {
+  // Direct Same-Origin Google Identity Services (GIS) ID Token Flow (No redirect away from app)
+  function triggerDirectGoogleIdentityServicesSignIn(onFallbackPopupNeeded, onDismissedWithoutCredential) {
     if (!initDirectGoogleIdentityServices()) {
       return false;
     }
@@ -5265,6 +5313,13 @@ document.addEventListener("DOMContentLoaded", () => {
             if (typeof onFallbackPopupNeeded === "function") {
               onFallbackPopupNeeded(reason);
             }
+          } else if (notification && notification.isDismissedMoment()) {
+            const dismissReason = typeof notification.getDismissedReason === "function"
+              ? notification.getDismissedReason()
+              : "";
+            if (dismissReason !== "credential_returned" && typeof onDismissedWithoutCredential === "function") {
+              onDismissedWithoutCredential(dismissReason);
+            }
           }
         } catch (notifErr) {
           console.warn("[Google GIS ID] prompt notification note:", notifErr);
@@ -5278,41 +5333,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.triggerDirectGoogleIdentityServicesSignIn = triggerDirectGoogleIdentityServicesSignIn;
 
-  // Startup Redirect Resolution: check redirect result cleanly before enforcing unauthenticated gate
-  let redirectResolutionPromise = null;
-  if (firebaseAuth && typeof firebaseAuth.getRedirectResult === "function") {
-    redirectResolutionPromise = firebaseAuth.getRedirectResult().then(async (result) => {
-      try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
-      if (result && result.user) {
-        console.log("[Firebase Auth] getRedirectResult user authenticated:", result.user.email);
-        updateAuthStatus("Completing sign-in from Google redirect...", "info");
-        const idToken = await result.user.getIdToken(true);
-        return await completeFirebaseBackendLogin(idToken, result.user);
-      }
-      const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-      if (firebaseAuth && firebaseAuth.currentUser && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
-        console.log("[Firebase Auth] Found currentUser after redirect check:", firebaseAuth.currentUser.email);
-        const idToken = await firebaseAuth.currentUser.getIdToken();
-        return await completeFirebaseBackendLogin(idToken, firebaseAuth.currentUser);
-      }
-      return false;
-    }).catch(async (err) => {
-      try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
-      console.warn("[Firebase Auth] getRedirectResult notice:", err);
-      const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-      if (firebaseAuth && firebaseAuth.currentUser && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
-        const idToken = await firebaseAuth.currentUser.getIdToken();
-        return await completeFirebaseBackendLogin(idToken, firebaseAuth.currentUser);
-      }
-      return false;
-    });
-  }
+  // Clear any legacy OAuth redirect pending flag on startup
+  try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
 
-  // Safety listener: if fbUser is authenticated in Firebase & !state.token, auto-exchange for backend session
+  // Safety listener: exchange Firebase user ONLY when no active backend session exists; never wipe GIS/session on fbUser === null
   if (firebaseAuth && typeof firebaseAuth.onAuthStateChanged === "function") {
     firebaseAuth.onAuthStateChanged(async (fbUser) => {
+      if (!fbUser) {
+        if (state.token || localStorage.getItem("nagara_session_v1")) return;
+        return;
+      }
+      if (state.token || localStorage.getItem("nagara_session_v1")) return;
       const savedToken = state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
-      if (fbUser && fbUser.email && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
+      if (fbUser.email && (!savedToken || isTokenExpiredOrInvalid(savedToken))) {
         console.log("[Firebase Auth] onAuthStateChanged user detected:", fbUser.email);
         try {
           const idToken = await fbUser.getIdToken();
@@ -5388,7 +5421,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Strictly determine the single permitted nav item ID for this role
     let designatedNavId = "nav-citizen";
-    if (canonicalRole === "MUNICIPAL_HEAD" || userEmail === "sohelpersonal319@gmail.com") {
+    if (isAuthorizedHeadAccount(userEmail, canonicalRole)) {
       designatedNavId = "nav-municipal-head";
     } else if (canonicalRole === "ADMINISTRATOR" || userEmail === "niatsohel219@gmail.com") {
       designatedNavId = "nav-admin";
@@ -5411,14 +5444,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    if (designatedNavId === "nav-citizen" || canonicalRole === "RESIDENT" || canonicalRole === "CITIZEN") {
+    if (designatedNavId === "nav-municipal-head" || isAuthorizedHeadAccount(userEmail, canonicalRole)) {
+      setRoleMode("head-mode");
+    } else if (designatedNavId === "nav-citizen" || canonicalRole === "RESIDENT" || canonicalRole === "CITIZEN") {
       setRoleMode("citizen-mode");
     } else if (designatedNavId === "nav-volunteer" || canonicalRole === "VOLUNTEER" || userEmail === "rasheedtyresplanet@gmail.com") {
       setRoleMode("volunteer-mode");
     } else if (designatedNavId === "nav-reviewer" || canonicalRole === "REVIEWER" || userEmail === "nspersonal219@gmail.com" || userEmail === "nspersonal719@gmail.com") {
       setRoleMode("reviewer-mode");
-    } else if (designatedNavId === "nav-municipal-head" || canonicalRole === "MUNICIPAL_HEAD" || userEmail === "sohelpersonal319@gmail.com") {
-      setRoleMode("head-mode");
     } else {
       setRoleMode(null);
     }
@@ -7607,13 +7640,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const isCitizenAuth = (canonicalRole === "RESIDENT" || canonicalRole === "CITIZEN");
     const isVolunteerAuth = (canonicalRole === "VOLUNTEER" || (state.user && (state.user.email || state.user.username) === "rasheedtyresplanet@gmail.com"));
     const isReviewerAuth = (canonicalRole === "REVIEWER" || (state.user && ((state.user.email || state.user.username) === "nspersonal219@gmail.com" || (state.user.email || state.user.username) === "nspersonal719@gmail.com")));
-    const isHeadAuth = (canonicalRole === "MUNICIPAL_HEAD" || (state.user && (state.user.email || state.user.username) === "sohelpersonal319@gmail.com"));
+    const isHeadAuth = (canonicalRole === "MUNICIPAL_HEAD" || (state.user && isAuthorizedHeadAccount(state.user.email || state.user.username, canonicalRole)));
 
     if (state.token && state.user) {
-      if (isCitizenAuth) setRoleMode("citizen-mode");
+      if (isHeadAuth) setRoleMode("head-mode");
+      else if (isCitizenAuth) setRoleMode("citizen-mode");
       else if (isVolunteerAuth) setRoleMode("volunteer-mode");
       else if (isReviewerAuth) setRoleMode("reviewer-mode");
-      else if (isHeadAuth) setRoleMode("head-mode");
       else setRoleMode(null);
     } else {
       setRoleMode(null);
@@ -7734,12 +7767,18 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function enforceInitialLoginGate() {
-    const savedToken = state?.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
+    let savedToken = state?.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
+    if (!savedToken) {
+      try {
+        const rawSess = localStorage.getItem("nagara_session_v1");
+        if (rawSess) {
+          const parsed = JSON.parse(rawSess);
+          if (parsed && parsed.token) savedToken = parsed.token;
+        }
+      } catch (_) {}
+    }
     const isAuthenticated = Boolean(savedToken && !isTokenExpiredOrInvalid(savedToken));
-    let isPendingRedirect = false;
-    try {
-      isPendingRedirect = sessionStorage.getItem("nagara_oauth_redirect_pending") === "1";
-    } catch (_) {}
+    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
 
     const loginModal = document.getElementById("staff-auth-modal") || document.getElementById("login-modal") || document.getElementById("auth-modal");
     const appShell = document.getElementById("app-container") || document.querySelector(".app-shell") || document.getElementById("main-app-container");
@@ -7761,11 +7800,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (closeBtn) closeBtn.style.display = "";
       cancelBtns.forEach(b => b.style.display = "");
-      return;
-    }
-
-    if (isPendingRedirect) {
-      updateAuthStatus("Completing Google Sign-In...", "info");
       return;
     }
 
@@ -8979,7 +9013,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Handle Google Sign-In (Single-Step Direct GIS ID Token Primary Auth -> Single Firebase Popup Fallback -> Redirect ONLY on true mobile auth/popup-blocked)
+  // Handle Google Sign-In (Single-Step Direct GIS ID Token Primary Auth -> Single Firebase Popup Fallback; no full-page redirect)
   async function runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml) {
     if (typeof firebase === "undefined" || !firebase.auth) {
       updateAuthStatus("Authentication SDK is not loaded. Please verify your connection.", "error");
@@ -9034,25 +9068,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Redirect ONLY when the browser could not open any popup window at all (strict mobile auth/popup-blocked)
-      if (errCode === "auth/popup-blocked" && auth && typeof auth.signInWithRedirect === "function") {
-        updateAuthStatus("Popup blocked by mobile browser — redirecting to Google sign-in...", "info");
-        if (btnFbGoogle) {
-          btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
-        }
-        try {
-          sessionStorage.setItem("nagara_oauth_redirect_pending", "1");
-          await auth.signInWithRedirect(provider);
-          return;
-        } catch (redirErr) {
-          try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
-          updateAuthStatus(`Redirect error (${redirErr.code || "UNKNOWN"}): ${redirErr.message || redirErr}`, "error");
-        }
+      if (errCode === "auth/popup-blocked") {
+        updateAuthStatus("Google popup was blocked by your browser — please allow popups for this site and try again.", "error");
       } else {
         updateAuthStatus(`Sign-in error (${errCode || "UNKNOWN"}): ${errMsg || formatFirebaseAuthError(popupErr)}`, "error");
       }
     } finally {
-      if (btnFbGoogle && !btnFbGoogle.innerHTML.includes("Redirecting") && !btnFbGoogle.innerHTML.includes("Verifying")) {
+      if (btnFbGoogle && !btnFbGoogle.innerHTML.includes("Verifying")) {
         btnFbGoogle.disabled = false;
         btnFbGoogle.innerHTML = originalGoogleHtml;
       }
@@ -9076,13 +9098,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     updateAuthStatus("Step 1: Select your Google account...", "info");
 
-    // 1. Primary same-origin Google Identity Services (GIS) ID Token prompt (zero firebaseapp.com cross-origin redirect)
+    // 1. Primary same-origin Google Identity Services (GIS) ID Token prompt (no page redirect)
     let fallbackTriggered = false;
-    const gisPromptLaunched = triggerDirectGoogleIdentityServicesSignIn(() => {
-      if (fallbackTriggered) return;
-      fallbackTriggered = true;
-      runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml);
-    });
+    const gisPromptLaunched = triggerDirectGoogleIdentityServicesSignIn(
+      () => {
+        if (fallbackTriggered) return;
+        fallbackTriggered = true;
+        runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml);
+      },
+      () => {
+        if (btnFbGoogle) {
+          btnFbGoogle.disabled = false;
+          btnFbGoogle.innerHTML = originalGoogleHtml;
+        }
+        updateAuthStatus("");
+      }
+    );
     if (gisPromptLaunched) {
       return;
     }
@@ -9102,7 +9133,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Clear auto-select so the full Google account chooser ("Use another account") is shown
+    // Clear auto-select so ONLY the single Google account chooser popup appears ("Use another account" visible)
     if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
       try {
         if (typeof google.accounts.id.disableAutoSelect === "function") {
@@ -9298,7 +9329,7 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       e.stopPropagation();
       closeGoogleProfilePopover();
-      triggerGoogleSignIn();
+      triggerGoogleUseAnotherAccount();
     });
   }
 
@@ -9884,30 +9915,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function initApp() {
+    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
     initDirectGoogleIdentityServices();
     window.addEventListener("load", () => { initDirectGoogleIdentityServices(); });
-    let isPendingRedirect = false;
-    try {
-      isPendingRedirect = sessionStorage.getItem("nagara_oauth_redirect_pending") === "1";
-    } catch (_) {}
 
-    if (isPendingRedirect) {
-      updateAuthStatus("Completing Google Sign-In...", "info");
-    }
-
-    // A. Wait for any Google OAuth redirect result BEFORE rendering unauthenticated Home
-    if (redirectResolutionPromise) {
-      try {
-        const redirectHandled = await redirectResolutionPromise;
-        if (redirectHandled) return;
-      } catch (_) {}
-    }
-
-    // B. Restore saved local / cookie session
+    // A. Restore saved local / cookie session
     const sessionRestored = await restoreSavedSession();
     if (sessionRestored) return;
 
-    // C. Auto-exchange Firebase currentUser if signed in with Firebase without backend token
+    // B. Auto-exchange Firebase currentUser if signed in with Firebase without backend token
     if (firebaseAuth && firebaseAuth.currentUser) {
       try {
         const idToken = await firebaseAuth.currentUser.getIdToken();
@@ -9916,8 +9932,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (_) {}
     }
 
-    // D. Only enforce unauthenticated Home gateway after all session & redirect checks settle
-    try { sessionStorage.removeItem("nagara_oauth_redirect_pending"); } catch (_) {}
+    // C. Only enforce unauthenticated Home gateway after session checks settle
     enforceInitialLoginGate();
     if (typeof initPublicSportsCluster === "function") {
       initPublicSportsCluster();
