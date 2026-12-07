@@ -409,7 +409,28 @@ class PersonnelStore:
         search: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         data = self._load()
-        records = data.get("personnel", [])
+        records = list(data.get("personnel", []))
+
+        # Merge records persisted in Firestore personnel collection (critical for serverless cold starts)
+        if self.file_path == PERSONNEL_FILE:
+            try:
+                from core.firestore_db import FirestoreRepository
+                fs_repo = FirestoreRepository.get_instance()
+                if fs_repo.is_live:
+                    seen_ids = {(r.get("id") or r.get("employee_id") or "").strip() for r in records}
+                    seen_emails = {(r.get("email") or "").strip().lower() for r in records if r.get("email")}
+                    for fs_rec in fs_repo.list_personnel():
+                        fid = (fs_rec.get("id") or fs_rec.get("employee_id") or "").strip()
+                        fmail = (fs_rec.get("email") or "").strip().lower()
+                        if (fid and fid not in seen_ids) and (not fmail or fmail not in seen_emails):
+                            records.append(fs_rec)
+                            if fid:
+                                seen_ids.add(fid)
+                            if fmail:
+                                seen_emails.add(fmail)
+            except Exception:
+                pass
+
         if role and role.upper() != "ALL":
             records = [r for r in records if r.get("role", "").lower() == role.lower()]
         if status and status.upper() != "ALL":
@@ -424,6 +445,20 @@ class PersonnelStore:
                 or q in r.get("department", "").lower()
             ]
         return records
+
+    def _sync_personnel_external(self, record: Dict[str, Any]):
+        """Mirrors personnel records to Cloud Firestore and SQLite (when using primary store)."""
+        try:
+            from core.firestore_db import FirestoreRepository
+            FirestoreRepository.get_instance().upsert_personnel(record)
+        except Exception:
+            pass
+        if self.file_path == PERSONNEL_FILE:
+            try:
+                from core.database import DatabaseManager
+                DatabaseManager.get_instance().upsert_personnel_record(record)
+            except Exception:
+                pass
 
     def get_personnel(self, person_id: str) -> Optional[Dict[str, Any]]:
         data = self._load()
@@ -503,6 +538,7 @@ class PersonnelStore:
         records.append(new_record)
         data["personnel"] = records
         self._save(data)
+        self._sync_personnel_external(new_record)
 
         self.record_audit(
             action="WORKFORCE_ONBOARD",
@@ -557,6 +593,7 @@ class PersonnelStore:
             target["updated_at"] = datetime.now(timezone.utc).isoformat()
             data["personnel"] = records
             self._save(data)
+            self._sync_personnel_external(target)
             self.record_audit(
                 action="WORKFORCE_UPDATE",
                 details=f"Updated personnel {target['full_name']} [{target['id']}]: {', '.join(modified)}",
@@ -642,6 +679,17 @@ class PersonnelStore:
 
         data["personnel"] = filtered
         self._save(data)
+        try:
+            from core.firestore_db import FirestoreRepository
+            FirestoreRepository.get_instance().delete_personnel(person_id)
+        except Exception:
+            pass
+        if self.file_path == PERSONNEL_FILE:
+            try:
+                from core.database import DatabaseManager
+                DatabaseManager.get_instance().delete_personnel_record(person_id)
+            except Exception:
+                pass
         self.record_audit(
             action="WORKFORCE_DEACTIVATE",
             details=f"Deactivated/removed personnel record for {target_name} [{person_id}] (Universal login revoked for {target_email or 'user'})",

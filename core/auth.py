@@ -130,13 +130,71 @@ UNIVERSAL_ROLE_EMAIL_MAP: Dict[str, Dict[str, Any]] = {
     }
 }
 
-def resolve_email_role(email: Optional[str]) -> Dict[str, Any]:
+def _map_personnel_record_to_role(matched_person: Dict[str, Any], clean_email: str) -> Dict[str, Any]:
+    """Maps an active municipal workforce / personnel record to canonical RBAC role & redirect view."""
+    p_status = (matched_person.get("status") or "ACTIVE").strip().upper()
+    if p_status != "ACTIVE":
+        return {
+            "role": Role.RESIDENT,
+            "role_name": "CITIZEN",
+            "redirect_view": "citizen-view",
+            "display_name": matched_person.get("full_name") or clean_email.split("@")[0].capitalize(),
+            "email": clean_email,
+            "is_mapped": False,
+            "status": p_status,
+            "is_inactive_staff": True,
+        }
+
+    p_role_raw = (matched_person.get("role") or "").strip()
+    p_role_lower = p_role_raw.lower()
+
+    if "reviewer" in p_role_lower or "triage" in p_role_lower:
+        role = Role.REVIEWER
+        role_name = "REVIEWER"
+        redirect_view = "reviewer-view"
+    elif "volunteer" in p_role_lower or "engineer" in p_role_lower or "supervisor" in p_role_lower or "sanitation" in p_role_lower:
+        role = Role.VOLUNTEER
+        role_name = "VOLUNTEER"
+        redirect_view = "volunteer-view"
+    elif "admin" in p_role_lower:
+        role = Role.ADMINISTRATOR
+        role_name = "ADMIN"
+        redirect_view = "admin-view"
+    elif "head" in p_role_lower or "commissioner" in p_role_lower:
+        if clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
+            role = Role.MUNICIPAL_HEAD
+            role_name = "MUNICIPAL_HEAD"
+            redirect_view = "municipal-head-view"
+        else:
+            role = Role.RESIDENT
+            role_name = "CITIZEN"
+            redirect_view = "citizen-view"
+    else:
+        role = Role.VOLUNTEER
+        role_name = "VOLUNTEER"
+        redirect_view = "volunteer-view"
+
+    return {
+        "role": role,
+        "role_name": role_name,
+        "redirect_view": redirect_view,
+        "display_name": matched_person.get("full_name") or clean_email.split("@")[0].capitalize(),
+        "email": clean_email,
+        "is_mapped": True,
+        "personnel_id": matched_person.get("id"),
+        "assigned_ward": matched_person.get("assigned_ward"),
+        "status": "ACTIVE",
+    }
+
+
+def resolve_role_for_email(email: Optional[str], db: Optional[Any] = None) -> Dict[str, Any]:
     """
-    Resolves any normalized email against:
-    1. Hardcoded handover map (UNIVERSAL_ROLE_EMAIL_MAP).
-    2. Active Municipal Workforce / Personnel directory (storage/atmakur_demo_personnel.json).
-    Returns matching role configuration if recognized and active, or automatically 
-    provisions a valid CITIZEN session for any new/unrecognized or inactive email.
+    Resolves any normalized lowercase email in strict priority order:
+    1. Authorized Municipal Head emails -> MUNICIPAL_HEAD (#municipal-head-view)
+    2. Active assigned staff in SQLite personnel table, Firestore personnel collection,
+       PersonnelStore, or UNIVERSAL_ROLE_EMAIL_MAP -> REVIEWER / VOLUNTEER / ADMIN
+       (and synchronizes that role onto user_profiles)
+    3. All other emails -> strictly CITIZEN (#citizen-view)
     """
     clean_email = (email or "").strip().lower()
     if not clean_email:
@@ -149,12 +207,75 @@ def resolve_email_role(email: Optional[str]) -> Dict[str, Any]:
             "is_mapped": False
         }
 
-    # 1. Primary Check: Handover Testing Personas Map
+    # 1. Municipal Head Allow-List (Strict Highest Priority)
+    if clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
+        cfg = UNIVERSAL_ROLE_EMAIL_MAP.get(clean_email, {})
+        resolved_head = {
+            "role": Role.MUNICIPAL_HEAD,
+            "role_name": "MUNICIPAL_HEAD",
+            "redirect_view": "municipal-head-view",
+            "display_name": cfg.get("display_name") or clean_email.split("@")[0].capitalize(),
+            "email": clean_email,
+            "assigned_ward": "Atmakur Central / All Wards",
+            "is_mapped": True,
+        }
+        try:
+            target_db = db
+            if target_db is None:
+                from core.database import DatabaseManager
+                target_db = DatabaseManager.get_instance()
+            if target_db is not None and hasattr(target_db, "sync_user_profile_role"):
+                target_db.sync_user_profile_role(clean_email, "MUNICIPAL_HEAD", resolved_head["display_name"])
+        except Exception:
+            pass
+        return resolved_head
+
+    # 2A. Active Personnel Lookup in SQLite personnel table + Firestore personnel collection
+    matched_person = None
+    target_db = db
+    try:
+        if target_db is None:
+            from core.database import DatabaseManager
+            target_db = DatabaseManager.get_instance()
+        if target_db is not None and hasattr(target_db, "get_personnel_by_email"):
+            matched_person = target_db.get_personnel_by_email(clean_email)
+    except Exception:
+        matched_person = None
+
+    # 2B. Fallback Lookup in PersonnelStore JSON / Firestore mirror
+    if not matched_person:
+        try:
+            from core.personnel import get_personnel_store
+            store = get_personnel_store()
+            for p in store.list_personnel():
+                if (p.get("email") or "").strip().lower() == clean_email:
+                    matched_person = p
+                    break
+        except Exception:
+            matched_person = None
+
+    if matched_person:
+        mapped = _map_personnel_record_to_role(matched_person, clean_email)
+        if mapped.get("is_mapped"):
+            try:
+                if target_db is not None and hasattr(target_db, "sync_user_profile_role"):
+                    target_db.sync_user_profile_role(clean_email, mapped["role_name"], mapped["display_name"])
+            except Exception:
+                pass
+        return mapped
+
+    # 2C. Fixed Handover Map (for non-head reviewer/volunteer/admin accounts)
     if clean_email in UNIVERSAL_ROLE_EMAIL_MAP:
         config = UNIVERSAL_ROLE_EMAIL_MAP[clean_email]
+        r_name = config.get("role_name", "ADMIN" if config["role"] == Role.ADMINISTRATOR else config["role"].value.upper())
+        try:
+            if target_db is not None and hasattr(target_db, "sync_user_profile_role"):
+                target_db.sync_user_profile_role(clean_email, r_name, config.get("display_name", ""))
+        except Exception:
+            pass
         return {
             "role": config["role"],
-            "role_name": config.get("role_name", "ADMIN" if config["role"] == Role.ADMINISTRATOR else config["role"].value.upper()),
+            "role_name": r_name,
             "redirect_view": config["redirect_view"],
             "display_name": config.get("display_name", clean_email.split("@")[0].capitalize()),
             "email": clean_email,
@@ -162,78 +283,12 @@ def resolve_email_role(email: Optional[str]) -> Dict[str, Any]:
             "is_mapped": True
         }
 
-    # 2. Secondary Check: Live Municipal Workforce Directory (Managed by Municipal Head)
+    # 3. Default: Strict CITIZEN Role
     try:
-        from core.personnel import get_personnel_store
-        store = get_personnel_store()
-        personnel_records = store.list_personnel()
-        matched_person = None
-        for p in personnel_records:
-            p_email = (p.get("email") or "").strip().lower()
-            if p_email and p_email == clean_email:
-                matched_person = p
-                break
-
-        if matched_person:
-            p_status = (matched_person.get("status") or "ACTIVE").strip().upper()
-            # Inactive personnel (INACTIVE, SUSPENDED, REVOKED, ON_LEAVE) lose staff workspace access
-            if p_status != "ACTIVE":
-                return {
-                    "role": Role.RESIDENT,
-                    "role_name": "CITIZEN",
-                    "redirect_view": "citizen-view",
-                    "display_name": matched_person.get("full_name") or clean_email.split("@")[0].capitalize(),
-                    "email": clean_email,
-                    "is_mapped": False,
-                    "status": p_status,
-                    "is_inactive_staff": True
-                }
-
-            # Map personnel role to system Role & redirect view
-            p_role_raw = (matched_person.get("role") or "").strip()
-            p_role_lower = p_role_raw.lower()
-
-            if "admin" in p_role_lower:
-                role = Role.ADMINISTRATOR
-                role_name = "ADMIN"
-                redirect_view = "admin-view"
-            elif "reviewer" in p_role_lower or "triage" in p_role_lower:
-                role = Role.REVIEWER
-                role_name = "REVIEWER"
-                redirect_view = "reviewer-view"
-            elif "volunteer" in p_role_lower or "engineer" in p_role_lower or "supervisor" in p_role_lower or "sanitation" in p_role_lower:
-                role = Role.VOLUNTEER
-                role_name = "VOLUNTEER"
-                redirect_view = "volunteer-view"
-            elif "head" in p_role_lower or "commissioner" in p_role_lower:
-                if clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
-                    role = Role.MUNICIPAL_HEAD
-                    role_name = "MUNICIPAL_HEAD"
-                    redirect_view = "municipal-head-view"
-                else:
-                    role = Role.RESIDENT
-                    role_name = "CITIZEN"
-                    redirect_view = "citizen-view"
-            else:
-                role = Role.VOLUNTEER
-                role_name = "VOLUNTEER"
-                redirect_view = "volunteer-view"
-
-            return {
-                "role": role,
-                "role_name": role_name,
-                "redirect_view": redirect_view,
-                "display_name": matched_person.get("full_name") or clean_email.split("@")[0].capitalize(),
-                "email": clean_email,
-                "is_mapped": True,
-                "personnel_id": matched_person.get("id"),
-                "assigned_ward": matched_person.get("assigned_ward"),
-                "status": "ACTIVE"
-            }
+        if target_db is not None and hasattr(target_db, "sync_user_profile_role"):
+            target_db.sync_user_profile_role(clean_email, "CITIZEN", clean_email.split("@")[0].capitalize())
     except Exception:
         pass
-
-    # 3. Default: Auto-provisioning for any brand new or unrecognized email
     return {
         "role": Role.RESIDENT,  # Role.RESIDENT canonical == Role.CITIZEN
         "role_name": "CITIZEN",
@@ -242,6 +297,9 @@ def resolve_email_role(email: Optional[str]) -> Dict[str, Any]:
         "email": clean_email,
         "is_mapped": False
     }
+
+
+resolve_email_role = resolve_role_for_email
 
 # =====================================================================
 # Privacy-Hardened, Zero-Cost 6-Digit Email OTP Verification Engine

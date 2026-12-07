@@ -19,6 +19,7 @@ COLLECTION_REPORTS = "reports"
 COLLECTION_FEEDBACK = "user_feedback"
 COLLECTION_METADATA = "metadata"
 COLLECTION_PROFILES = "user_profiles"
+COLLECTION_PERSONNEL = "personnel"
 
 
 class FirestoreRepository:
@@ -31,6 +32,7 @@ class FirestoreRepository:
             COLLECTION_REPORTS: {},
             COLLECTION_FEEDBACK: {},
             COLLECTION_PROFILES: {},
+            COLLECTION_PERSONNEL: {},
             COLLECTION_METADATA: {"analytics": {"total_reports": 0, "potholes": 0, "garbage_overflow": 0}}
         }
 
@@ -375,4 +377,85 @@ class FirestoreRepository:
                 return False
         self._mock_data.setdefault(COLLECTION_PROFILES, {})[doc_id] = doc
         return True
+
+    # --- Personnel Directory Repository Operations ---
+
+    @staticmethod
+    def _personnel_doc_id(person_dict: Dict[str, Any]) -> str:
+        raw_id = (person_dict.get("id") or person_dict.get("employee_id") or "").strip()
+        if raw_id:
+            return raw_id.replace("/", "_").replace(" ", "_")
+        clean_email = (person_dict.get("email") or "").strip().lower()
+        return clean_email.replace("/", "_").replace(" ", "_")
+
+    def upsert_personnel(self, person_dict: Dict[str, Any]) -> bool:
+        """Persists a municipal personnel / reviewer / volunteer record into Firestore."""
+        if not isinstance(person_dict, dict):
+            return False
+        doc = dict(person_dict)
+        clean_email = (doc.get("email") or "").strip().lower()
+        if clean_email:
+            doc["email"] = clean_email
+        doc_id = self._personnel_doc_id(doc)
+        if not doc_id:
+            return False
+        if self.is_live:
+            try:
+                self._client.collection(COLLECTION_PERSONNEL).document(doc_id).set(doc, merge=True)
+                return True
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to mirror personnel {doc_id}: {e}")
+                return False
+        self._mock_data.setdefault(COLLECTION_PERSONNEL, {})[doc_id] = doc
+        return True
+
+    def get_personnel_by_email(self, email: str) -> Optional[Dict[str, Any]]:
+        """Looks up a municipal personnel record in Firestore by normalized lowercase email."""
+        clean_email = (email or "").strip().lower()
+        if not clean_email:
+            return None
+        if self.is_live:
+            try:
+                matches = list(
+                    self._client.collection(COLLECTION_PERSONNEL)
+                    .where("email", "==", clean_email)
+                    .limit(1)
+                    .stream()
+                )
+                if matches:
+                    return matches[0].to_dict() or None
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to look up personnel {clean_email}: {e}")
+            return None
+        for rec in self._mock_data.get(COLLECTION_PERSONNEL, {}).values():
+            if isinstance(rec, dict) and (rec.get("email") or "").strip().lower() == clean_email:
+                return dict(rec)
+        return None
+
+    def list_personnel(self, limit: int = 200) -> List[Dict[str, Any]]:
+        """Lists personnel records stored in Firestore."""
+        clamped = min(max(1, limit), 500)
+        if self.is_live:
+            try:
+                docs = self._client.collection(COLLECTION_PERSONNEL).limit(clamped).stream()
+                return [d.to_dict() for d in docs if isinstance(d.to_dict(), dict)]
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to list personnel: {e}")
+                return []
+        return [dict(v) for v in list(self._mock_data.get(COLLECTION_PERSONNEL, {}).values())[:clamped]]
+
+    def delete_personnel(self, person_id: str) -> bool:
+        """Removes a personnel record from Firestore by ID."""
+        clean_id = (person_id or "").strip().replace("/", "_").replace(" ", "_")
+        if not clean_id:
+            return False
+        if self.is_live:
+            try:
+                self._client.collection(COLLECTION_PERSONNEL).document(clean_id).delete()
+                return True
+            except Exception as e:
+                logger.warning(f"[Firestore] Failed to delete personnel {clean_id}: {e}")
+                return False
+        removed = self._mock_data.get(COLLECTION_PERSONNEL, {}).pop(clean_id, None)
+        return removed is not None
 

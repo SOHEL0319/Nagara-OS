@@ -116,6 +116,7 @@ from core.auth import (
     UNIVERSAL_ROLE_EMAIL_MAP,
     AUTHORIZED_MUNICIPAL_HEAD_EMAILS,
     resolve_email_role,
+    resolve_role_for_email,
     authenticate_user,
     create_access_token,
     get_current_user,
@@ -950,11 +951,39 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
     decoded = None
     verification_err = None
     if not (is_demo_env and is_explicit_demo):
-        try:
-            decoded = verify_firebase_or_google_id_token(token_str)
-        except Exception as exc:
-            verification_err = exc
-            logger.warning(f"[Firebase Login] Verification exception: {exc}")
+        # Support direct Google OAuth2 access tokens (ya29.*) from Google Identity Services oauth2 TokenClient
+        if token_str.startswith(("ya29.", "ya29_")):
+            try:
+                import urllib.request
+                import json as _json
+                req = urllib.request.Request(
+                    "https://openidconnect.googleapis.com/v1/userinfo",
+                    headers={
+                        "Authorization": f"Bearer {token_str}",
+                        "User-Agent": "CivicFix-Auth",
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=4.0) as resp:
+                    if resp.status == 200:
+                        info = _json.loads(resp.read().decode("utf-8"))
+                        info_email = (info.get("email") or "").strip().lower()
+                        if info_email and info.get("email_verified", True):
+                            decoded = {
+                                "uid": info.get("sub") or f"google_{info_email}",
+                                "email": info_email,
+                                "name": info.get("name") or payload.name or info_email.split("@")[0].capitalize(),
+                                "picture": info.get("picture") or payload.photo_url,
+                                "email_verified": True,
+                            }
+            except Exception as exc:
+                verification_err = exc
+                logger.warning(f"[Google OAuth2] userinfo verification exception: {exc}")
+        if not decoded:
+            try:
+                decoded = verify_firebase_or_google_id_token(token_str)
+            except Exception as exc:
+                verification_err = exc
+                logger.warning(f"[Firebase Login] Verification exception: {exc}")
 
     # In demo mode, if cryptographic verification failed (e.g. offline/no certs), inspect candidate JWT claims
     is_expired = False
@@ -1056,34 +1085,14 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
     email = decoded.get("email") or (payload.email.strip().lower() if payload and payload.email else None)
     username = email or uid
     clean_email = (email or "").strip().lower()
-    resolved = resolve_email_role(clean_email) if clean_email else {}
-    saved_head_verified = False
-    if clean_email and clean_email != "nsohel219@gmail.com" and not resolved.get("is_mapped"):
-        try:
-            _saved_prof = get_db().get_user_profile(email=clean_email)
-            if str((_saved_prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD":
-                saved_head_verified = True
-        except Exception:
-            pass
-        if not saved_head_verified:
-            try:
-                for _u in list_registered_users():
-                    if (_u.get("username") or "").strip().lower() == clean_email and str(_u.get("role", "")).strip().lower() in ("municipal_head", "head"):
-                        saved_head_verified = True
-                        break
-            except Exception:
-                pass
+    active_db = get_db()
+    resolved = resolve_role_for_email(clean_email, db=active_db) if clean_email else {}
 
     if resolved.get("is_mapped"):
         role = resolved["role"]
         role_name = resolved.get("role_name", "ADMIN" if role == Role.ADMINISTRATOR else role.value.upper())
         redirect_view = resolved["redirect_view"]
         display_name = resolved.get("display_name", decoded.get("name") or clean_email.split("@")[0].capitalize())
-    elif saved_head_verified:
-        role = Role.MUNICIPAL_HEAD
-        role_name = "MUNICIPAL_HEAD"
-        redirect_view = "municipal-head-view"
-        display_name = decoded.get("name") or clean_email.split("@")[0].capitalize()
     else:
         role = get_backend_assigned_role(email, uid, decoded)
         canonical = Role.canonical(role)
@@ -1099,13 +1108,18 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         role_name = "CITIZEN" if canonical == Role.RESIDENT else ("ADMIN" if canonical == Role.ADMINISTRATOR else canonical.value.upper())
         display_name = decoded.get("name") or (clean_email.split("@")[0].capitalize() if clean_email else uid)
 
-    # Hard-lock Municipal Head to designated Municipal Head accounts or DB-verified MUNICIPAL_HEAD profiles
-    is_authorized_head = (clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS) or saved_head_verified
-    if (not is_authorized_head or clean_email == "nsohel219@gmail.com") and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
+    # Hard-lock Municipal Head strictly to AUTHORIZED_MUNICIPAL_HEAD_EMAILS
+    if clean_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
         role = Role.RESIDENT
         role_name = "CITIZEN"
         redirect_view = "citizen-view"
         display_name = decoded.get("name") or (clean_email.split("@")[0].capitalize() if clean_email else uid)
+
+    if clean_email and "@" in clean_email:
+        try:
+            active_db.sync_user_profile_role(clean_email, role_name, display_name)
+        except Exception:
+            pass
 
     user = AuthenticatedUser(
         username=username,
@@ -1701,23 +1715,24 @@ def get_me(request: Request, current_user: Optional[AuthenticatedUser] = Depends
         )
     user_dict = current_user.to_dict()
     clean_ident = (current_user.email or current_user.username or "").strip().lower()
+    active_db = get_db()
     prof = None
     if "@" in clean_ident:
         try:
-            prof = get_db().get_user_profile(email=clean_ident)
+            resolved = resolve_role_for_email(clean_ident, db=active_db)
+            resolved_role_name = resolved.get("role_name", "CITIZEN")
+            user_dict["role"] = resolved_role_name
+            user_dict["canonical_role"] = resolved["role"].value if hasattr(resolved["role"], "value") else str(resolved["role"]).lower()
+            user_dict["redirect_view"] = resolved.get("redirect_view", "citizen-view")
+            prof = active_db.get_user_profile(email=clean_ident, default_role=resolved_role_name)
+            if prof:
+                prof["role"] = resolved_role_name
         except Exception:
             prof = None
-    saved_head_verified = bool(
-        clean_ident != "nsohel219@gmail.com"
-        and str((prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD"
-    )
-    if clean_ident in AUTHORIZED_MUNICIPAL_HEAD_EMAILS or saved_head_verified:
-        if current_user.canonical_role == Role.MUNICIPAL_HEAD or saved_head_verified:
-            user_dict["role"] = "MUNICIPAL_HEAD"
-    elif clean_ident == "nsohel219@gmail.com" or clean_ident not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
-        if str(user_dict.get("role", "")).lower() in ("municipal_head", "head"):
-            user_dict["role"] = "CITIZEN"
-            user_dict["canonical_role"] = "resident"
+    if clean_ident not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and str(user_dict.get("role", "")).lower() in ("municipal_head", "head"):
+        user_dict["role"] = "CITIZEN"
+        user_dict["canonical_role"] = "resident"
+        user_dict["redirect_view"] = "citizen-view"
 
     citizen_uid = (
         (prof or {}).get("citizen_uid")
@@ -4871,7 +4886,22 @@ def list_municipal_personnel(
                 detail="Forbidden: Administrative privileges or USER_MANAGE permission required."
             )
     store = get_personnel_store()
-    records = store.list_personnel(role=role, status=personnel_status, search=search)
+    records = list(store.list_personnel(role=role, status=personnel_status, search=search))
+    try:
+        db_records = get_db().list_personnel_records(role=role, status=personnel_status, search=search)
+        seen_keys = {(r.get("id") or r.get("employee_id") or "").strip() for r in records}
+        seen_emails = {(r.get("email") or "").strip().lower() for r in records if r.get("email")}
+        for dr in db_records:
+            did = (dr.get("id") or dr.get("employee_id") or "").strip()
+            dmail = (dr.get("email") or "").strip().lower()
+            if (did and did not in seen_keys) and (not dmail or dmail not in seen_emails):
+                records.append(dr)
+                if did:
+                    seen_keys.add(did)
+                if dmail:
+                    seen_emails.add(dmail)
+    except Exception:
+        pass
     stats = store.get_stats()
     audit_logs = store.get_audit_log(limit=50)
 
@@ -4965,6 +4995,15 @@ def create_municipal_personnel(
         record = store.add_personnel(payload.model_dump(), actor=actor_name)
     except ValueError as ve:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(ve))
+    try:
+        active_db = get_db()
+        active_db.upsert_personnel_record(record)
+        r_email = (record.get("email") or "").strip().lower()
+        if r_email and "@" in r_email:
+            resolved = resolve_role_for_email(r_email, db=active_db)
+            active_db.sync_user_profile_role(r_email, resolved.get("role_name", "VOLUNTEER"), record.get("full_name", ""))
+    except Exception as sync_err:
+        logger.warning(f"[Personnel] SQLite sync warning: {sync_err}")
     return {
         "status": "SUCCESS",
         "personnel": record
@@ -4992,6 +5031,15 @@ def update_municipal_personnel(
     updated = store.update_personnel(person_id, updates_dict, actor=actor_name)
     if not updated:
         raise HTTPException(status_code=404, detail=f"Personnel ID '{person_id}' not found.")
+    try:
+        active_db = get_db()
+        active_db.upsert_personnel_record(updated)
+        u_email = (updated.get("email") or "").strip().lower()
+        if u_email and "@" in u_email:
+            resolved = resolve_role_for_email(u_email, db=active_db)
+            active_db.sync_user_profile_role(u_email, resolved.get("role_name", "CITIZEN"), updated.get("full_name", ""))
+    except Exception as sync_err:
+        logger.warning(f"[Personnel] Update SQLite sync warning: {sync_err}")
     return {
         "status": "SUCCESS",
         "personnel": updated
@@ -5008,7 +5056,18 @@ def delete_municipal_personnel(
     auth_user = _verify_personnel_admin_access(request, current_user)
     store = get_personnel_store()
     actor_name = auth_user.username if hasattr(auth_user, "username") else "commissioner_prasad"
+    existing_person = store.get_personnel(person_id)
     success = store.delete_personnel(person_id, actor=actor_name)
+    try:
+        active_db = get_db()
+        if active_db.delete_personnel_record(person_id):
+            success = True
+        d_email = (existing_person.get("email") or "").strip().lower() if existing_person else ""
+        if d_email and "@" in d_email:
+            resolved = resolve_role_for_email(d_email, db=active_db)
+            active_db.sync_user_profile_role(d_email, resolved.get("role_name", "CITIZEN"))
+    except Exception as sync_err:
+        logger.warning(f"[Personnel] Delete SQLite sync warning: {sync_err}")
     if not success:
         raise HTTPException(status_code=404, detail=f"Personnel ID '{person_id}' not found.")
     return {

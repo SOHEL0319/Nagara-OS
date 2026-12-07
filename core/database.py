@@ -120,6 +120,7 @@ ALLOWED_TABLE_NAMES = frozenset({
     "report_sequences",
     "schema_version",
     "user_profiles",
+    "personnel",
     "report_corroborations"
 })
 
@@ -602,6 +603,29 @@ class DatabaseManager:
             conn.execute("ALTER TABLE user_profiles ADD COLUMN phone_verified INTEGER DEFAULT 0")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_user_profiles_citizen_uid ON user_profiles(citizen_uid);")
+        self._ensure_personnel_table(conn)
+
+    def _ensure_personnel_table(self, conn: sqlite3.Connection):
+        """Ensures the municipal workforce / personnel table and email index are provisioned."""
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS personnel (
+                id TEXT PRIMARY KEY,
+                employee_id TEXT DEFAULT '',
+                full_name TEXT NOT NULL,
+                role TEXT NOT NULL,
+                canonical_role TEXT DEFAULT '',
+                department TEXT DEFAULT '',
+                assigned_ward TEXT DEFAULT '',
+                phone TEXT DEFAULT '',
+                email TEXT DEFAULT '',
+                status TEXT DEFAULT 'ACTIVE',
+                avatar_url TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_personnel_email ON personnel(email);")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_personnel_status ON personnel(status);")
 
     def _get_profile_db_path(self) -> Path:
         """
@@ -755,25 +779,29 @@ class DatabaseManager:
         except Exception:
             pass
 
-        # Check PersonnelStore for registered name/phone/role
+        # Check PersonnelStore & SQLite personnel table for registered name/phone/role
         name = default_name
         phone = ""
         role = default_role
         try:
-            from core.personnel import get_personnel_store
-            store = get_personnel_store()
-            for p in store.list_personnel():
-                if (p.get("email") or "").strip().lower() == clean_email:
-                    name = p.get("full_name") or name
-                    phone = p.get("phone") or phone
-                    staff_role = p.get("role") or ""
-                    if "volunteer" in staff_role.lower():
-                        role = "VOLUNTEER"
-                    elif "reviewer" in staff_role.lower() or "triage" in staff_role.lower():
-                        role = "REVIEWER"
-                    elif "admin" in staff_role.lower():
-                        role = "ADMINISTRATOR"
-                    break
+            matched_staff = self.get_personnel_by_email(clean_email)
+            if not matched_staff:
+                from core.personnel import get_personnel_store
+                store = get_personnel_store()
+                for p in store.list_personnel():
+                    if (p.get("email") or "").strip().lower() == clean_email:
+                        matched_staff = p
+                        break
+            if matched_staff and (matched_staff.get("status") or "ACTIVE").strip().upper() == "ACTIVE":
+                name = matched_staff.get("full_name") or name
+                phone = matched_staff.get("phone") or phone
+                staff_role = matched_staff.get("role") or ""
+                if "reviewer" in staff_role.lower() or "triage" in staff_role.lower():
+                    role = "REVIEWER"
+                elif "volunteer" in staff_role.lower() or "engineer" in staff_role.lower() or "supervisor" in staff_role.lower() or "sanitation" in staff_role.lower():
+                    role = "VOLUNTEER"
+                elif "admin" in staff_role.lower():
+                    role = "ADMIN"
         except Exception:
             pass
 
@@ -944,6 +972,245 @@ class DatabaseManager:
             "created_at": persisted_row.get("created_at") or created_at,
             "updated_at": persisted_row.get("updated_at") or now_iso
         }
+
+    @staticmethod
+    def _canonical_staff_role(raw_role: str) -> str:
+        r_low = (raw_role or "").strip().lower()
+        if "reviewer" in r_low or "triage" in r_low:
+            return "REVIEWER"
+        if "volunteer" in r_low or "engineer" in r_low or "supervisor" in r_low or "sanitation" in r_low:
+            return "VOLUNTEER"
+        if "admin" in r_low:
+            return "ADMIN"
+        return (raw_role or "").strip().upper()
+
+    @retry_on_db_lock()
+    def upsert_personnel_record(self, record: Dict[str, Any]) -> Dict[str, Any]:
+        """Persists a workforce / reviewer / volunteer record into SQLite personnel table and Firestore."""
+        person_id = (record.get("id") or record.get("employee_id") or "").strip()
+        if not person_id:
+            raise ValueError("Personnel ID is required.")
+        clean_email = (record.get("email") or "").strip().lower()
+        clean_role = (record.get("role") or "Field Volunteer").strip()
+        canon_role = (record.get("canonical_role") or self._canonical_staff_role(clean_role)).strip().upper()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        created_at = record.get("created_at") or now_iso
+        updated_at = record.get("updated_at") or now_iso
+        clean_status = (record.get("status") or "ACTIVE").strip().upper()
+
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute("""
+                    INSERT INTO personnel (
+                        id, employee_id, full_name, role, canonical_role, department,
+                        assigned_ward, phone, email, status, avatar_url, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        employee_id = excluded.employee_id,
+                        full_name = excluded.full_name,
+                        role = excluded.role,
+                        canonical_role = excluded.canonical_role,
+                        department = excluded.department,
+                        assigned_ward = excluded.assigned_ward,
+                        phone = excluded.phone,
+                        email = excluded.email,
+                        status = excluded.status,
+                        avatar_url = excluded.avatar_url,
+                        updated_at = excluded.updated_at
+                """, (
+                    person_id,
+                    (record.get("employee_id") or person_id).strip(),
+                    (record.get("full_name") or "").strip(),
+                    clean_role,
+                    canon_role,
+                    (record.get("department") or "").strip(),
+                    (record.get("assigned_ward") or "").strip(),
+                    (record.get("phone") or "").strip(),
+                    clean_email,
+                    clean_status,
+                    (record.get("avatar_url") or "").strip(),
+                    created_at,
+                    updated_at,
+                ))
+                conn.execute("COMMIT")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+
+        stored = {
+            **record,
+            "id": person_id,
+            "employee_id": (record.get("employee_id") or person_id).strip(),
+            "email": clean_email,
+            "canonical_role": canon_role,
+            "status": clean_status,
+            "created_at": created_at,
+            "updated_at": updated_at,
+        }
+        try:
+            from core.firestore_db import FirestoreRepository
+            FirestoreRepository.get_instance().upsert_personnel(stored)
+        except Exception:
+            pass
+        return stored
+
+    def get_personnel_by_email(self, email: str) -> Optional[Dict[str, Any]]:
+        """Looks up a municipal workforce record by normalized lowercase email in SQLite and Firestore."""
+        clean_email = (email or "").strip().lower()
+        if not clean_email:
+            return None
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT * FROM personnel WHERE LOWER(email) = ? LIMIT 1",
+                (clean_email,),
+            )
+            row = cursor.fetchone()
+            if row:
+                return dict(row)
+        try:
+            from core.firestore_db import FirestoreRepository
+            fs_repo = FirestoreRepository.get_instance()
+            fs_rec = fs_repo.get_personnel_by_email(clean_email)
+            if fs_rec:
+                try:
+                    self.upsert_personnel_record(fs_rec)
+                except Exception:
+                    pass
+                return fs_rec
+        except Exception:
+            pass
+        return None
+
+    def list_personnel_records(
+        self,
+        role: Optional[str] = None,
+        status: Optional[str] = None,
+        search: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Lists personnel from SQLite personnel table, merged with live Firestore personnel records."""
+        records_by_key: Dict[str, Dict[str, Any]] = {}
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM personnel ORDER BY created_at ASC")
+            for r in cursor.fetchall():
+                d = dict(r)
+                records_by_key[d["id"]] = d
+        try:
+            from core.firestore_db import FirestoreRepository
+            fs_repo = FirestoreRepository.get_instance()
+            if fs_repo.is_live:
+                for fs_rec in fs_repo.list_personnel():
+                    pid = (fs_rec.get("id") or fs_rec.get("employee_id") or "").strip()
+                    if pid and pid not in records_by_key:
+                        records_by_key[pid] = fs_rec
+        except Exception:
+            pass
+
+        results = list(records_by_key.values())
+        if role and role.upper() != "ALL":
+            r_low = role.lower()
+            results = [r for r in results if (r.get("role") or "").lower() == r_low or (r.get("canonical_role") or "").lower() == r_low]
+        if status and status.upper() != "ALL":
+            s_up = status.upper()
+            results = [r for r in results if (r.get("status") or "").upper() == s_up]
+        if search:
+            q = search.lower().strip()
+            results = [
+                r for r in results
+                if q in (r.get("full_name") or "").lower()
+                or q in (r.get("employee_id") or "").lower()
+                or q in (r.get("assigned_ward") or "").lower()
+                or q in (r.get("department") or "").lower()
+                or q in (r.get("email") or "").lower()
+            ]
+        return results
+
+    @retry_on_db_lock()
+    def delete_personnel_record(self, person_id: str) -> bool:
+        """Removes a personnel record from SQLite personnel table and Firestore."""
+        clean_id = (person_id or "").strip()
+        if not clean_id:
+            return False
+        deleted = False
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute(
+                    "DELETE FROM personnel WHERE id = ? OR employee_id = ?",
+                    (clean_id, clean_id),
+                )
+                deleted = cursor.rowcount > 0
+                conn.execute("COMMIT")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+        try:
+            from core.firestore_db import FirestoreRepository
+            if FirestoreRepository.get_instance().delete_personnel(clean_id):
+                deleted = True
+        except Exception:
+            pass
+        return deleted
+
+    @retry_on_db_lock()
+    def sync_user_profile_role(self, email: str, role: str, display_name: str = "") -> None:
+        """Synchronizes resolved role onto user_profiles without clobbering existing profile fields."""
+        clean_email = (email or "").strip().lower()
+        clean_role = (role or "CITIZEN").strip().upper()
+        if not clean_email or "@" not in clean_email:
+            return
+        derived_uid = generate_unique_citizen_id(clean_email)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute(
+                    "SELECT user_email, citizen_uid, full_name, phone, date_of_birth, avatar_url, role, phone_verified, created_at FROM user_profiles WHERE user_email = ?",
+                    (clean_email,),
+                )
+                existing = cursor.fetchone()
+                if existing:
+                    if (existing["role"] or "").strip().upper() != clean_role:
+                        cursor.execute(
+                            "UPDATE user_profiles SET role = ?, updated_at = ? WHERE user_email = ?",
+                            (clean_role, now_iso, clean_email),
+                        )
+                else:
+                    cursor.execute("""
+                        INSERT INTO user_profiles (
+                            user_email, citizen_uid, full_name, phone, date_of_birth, avatar_url,
+                            role, phone_verified, created_at, updated_at
+                        ) VALUES (?, ?, ?, '', '', '', ?, 0, ?, ?)
+                    """, (clean_email, derived_uid, display_name or clean_email.split("@")[0].capitalize(), clean_role, now_iso, now_iso))
+                conn.execute("COMMIT")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+        try:
+            from core.firestore_db import FirestoreRepository
+            fs_repo = FirestoreRepository.get_instance()
+            fs_repo.upsert_user_profile({
+                "citizen_uid": derived_uid,
+                "email": clean_email,
+                "role": clean_role,
+                "updated_at": now_iso,
+            })
+        except Exception:
+            pass
 
     @retry_on_db_lock(max_retries=8, initial_delay=0.03, max_delay=0.4)
     def create_report(

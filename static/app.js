@@ -5013,10 +5013,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let authStatusDismissTimer = null;
 
-  // Live Diagnostic Status Banner Helper
+  let _gisPromptActive = false;
+
+  // Live Diagnostic Status Banner Helper (suppresses raw auth/network-request-failed banners during GIS auth)
   function updateAuthStatus(msg, type = "info") {
     const banner = document.getElementById("fb-auth-status") || document.getElementById("fb-auth-error") || document.getElementById("auth-error-msg");
     if (!banner) return;
+    if (msg && String(msg).toLowerCase().includes("network-request-failed") && _gisPromptActive) {
+      return;
+    }
+    if (msg && String(msg).toLowerCase().includes("auth/network-request-failed")) {
+      msg = "Connecting via Google Sign-In...";
+      type = "info";
+    }
     if (authStatusDismissTimer) {
       clearTimeout(authStatusDismissTimer);
       authStatusDismissTimer = null;
@@ -5237,12 +5246,14 @@ document.addEventListener("DOMContentLoaded", () => {
   window.handleFirebaseUserExchange = completeFirebaseBackendLogin;
 
   async function handleGoogleCredentialResponse(response) {
+    _gisPromptActive = false;
     const credential = response && response.credential ? String(response.credential).trim() : "";
     if (!credential) {
       updateAuthStatus("Google Sign-In did not return a credential. Please try again.", "error");
       return false;
     }
     const btnFbGoogle = document.getElementById("btn-fb-google");
+    const origHtml = (btnFbGoogle && btnFbGoogle.dataset && btnFbGoogle.dataset.origHtml) ? btnFbGoogle.dataset.origHtml : (btnFbGoogle ? btnFbGoogle.innerHTML : "");
     if (btnFbGoogle) {
       btnFbGoogle.disabled = true;
       btnFbGoogle.innerHTML = "<span>Verifying Google account...</span>";
@@ -5250,6 +5261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const ok = await completeFirebaseBackendLogin(credential);
     if (!ok && btnFbGoogle) {
       btnFbGoogle.disabled = false;
+      if (origHtml) btnFbGoogle.innerHTML = origHtml;
     }
     return ok;
   }
@@ -5297,23 +5309,29 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.initDirectGoogleIdentityServices = initDirectGoogleIdentityServices;
 
-  // Direct Same-Origin Google Identity Services (GIS) ID Token Flow (No redirect away from app)
-  function triggerDirectGoogleIdentityServicesSignIn(onFallbackPopupNeeded, onDismissedWithoutCredential) {
+  // Direct Same-Origin Google Identity Services (GIS) ID Token Flow (Zero Firebase auth/network-request-failed)
+  function triggerDirectGoogleIdentityServicesSignIn(onFallbackOAuthNeeded, onDismissedWithoutCredential) {
     if (!initDirectGoogleIdentityServices()) {
       return false;
     }
     try {
+      _gisPromptActive = true;
+      if (typeof google.accounts.id.disableAutoSelect === "function") {
+        try { google.accounts.id.disableAutoSelect(); } catch (_) {}
+      }
       google.accounts.id.prompt((notification) => {
         try {
           if (notification && (notification.isNotDisplayed() || notification.isSkippedMoment())) {
+            _gisPromptActive = false;
             const reason = notification.isNotDisplayed()
               ? notification.getNotDisplayedReason()
               : notification.getSkippedReason();
             console.info("[Google GIS ID] Prompt unavailable on this gesture:", reason);
-            if (typeof onFallbackPopupNeeded === "function") {
-              onFallbackPopupNeeded(reason);
+            if (typeof onFallbackOAuthNeeded === "function") {
+              onFallbackOAuthNeeded(reason);
             }
           } else if (notification && notification.isDismissedMoment()) {
+            _gisPromptActive = false;
             const dismissReason = typeof notification.getDismissedReason === "function"
               ? notification.getDismissedReason()
               : "";
@@ -5322,11 +5340,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           }
         } catch (notifErr) {
+          _gisPromptActive = false;
           console.warn("[Google GIS ID] prompt notification note:", notifErr);
         }
       });
       return true;
     } catch (gisPromptErr) {
+      _gisPromptActive = false;
       console.warn("[Google GIS ID] prompt failed:", gisPromptErr);
       return false;
     }
@@ -8499,7 +8519,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return "Too many failed attempts. Please try again later or reset your password.";
     }
     if (code === "auth/network-request-failed") {
-      return "Network connection unavailable — falling back to municipal service.";
+      return _gisPromptActive ? "" : "Unable to reach authentication server — please try Google Sign-In again.";
     }
     if (code === "auth/popup-blocked") {
       return "Sign-in popup was blocked by browser. Please allow popups or use municipal login.";
@@ -9013,72 +9033,95 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Handle Google Sign-In (Single-Step Direct GIS ID Token Primary Auth -> Single Firebase Popup Fallback; no full-page redirect)
-  async function runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml) {
-    if (typeof firebase === "undefined" || !firebase.auth) {
-      updateAuthStatus("Authentication SDK is not loaded. Please verify your connection.", "error");
-      if (btnFbGoogle) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
+  // Direct Google Identity Services OAuth2 Token Client (Zero identitytoolkit.googleapis.com calls)
+  function triggerGoogleOAuth2TokenClient(btnEl, originalHtml) {
+    const restoreBtn = () => {
+      if (btnEl) {
+        btnEl.disabled = false;
+        if (originalHtml) btnEl.innerHTML = originalHtml;
       }
-      return;
-    }
-    const auth = (typeof firebaseAuth !== "undefined" && firebaseAuth) ? firebaseAuth : firebase.auth();
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    if (auth && typeof auth.setPersistence === "function" && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
-      try {
-        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-      } catch (_) {}
-    }
-
-    try {
-      const cred = await auth.signInWithPopup(provider);
-      if (!cred || !cred.user) {
-        if (btnFbGoogle) {
-          btnFbGoogle.disabled = false;
-          btnFbGoogle.innerHTML = originalGoogleHtml;
-        }
-        updateAuthStatus("");
-        return;
-      }
-      const email = cred.user.email || "Google Account";
-      updateAuthStatus(`Step 2: Account selected (${email}), verifying with backend...`, "info");
-      if (btnFbGoogle) {
-        btnFbGoogle.innerHTML = "<span>Verifying Google token...</span>";
-      }
-      const ok = await completeFirebaseBackendLogin(cred.user);
-      if (!ok && btnFbGoogle) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
-      }
-    } catch (popupErr) {
-      const errCode = String(popupErr?.code || "");
-      const errMsg = String(popupErr?.message || popupErr || "");
-      console.warn("[Google Auth] signInWithPopup exception:", { code: errCode, message: errMsg });
-
-      if (errCode === "auth/popup-closed-by-user" || errCode === "auth/cancelled-popup-request") {
-        if (btnFbGoogle) {
-          btnFbGoogle.disabled = false;
-          btnFbGoogle.innerHTML = originalGoogleHtml;
-        }
-        updateAuthStatus("Sign-in cancelled by user.", "info");
-        setTimeout(() => updateAuthStatus(""), 2500);
-        return;
-      }
-
-      if (errCode === "auth/popup-blocked") {
-        updateAuthStatus("Google popup was blocked by your browser — please allow popups for this site and try again.", "error");
+    };
+    if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2 || typeof google.accounts.oauth2.initTokenClient !== "function") {
+      const gsiSlot = document.getElementById("gsi-button-slot");
+      if (gsiSlot && gsiSlot.childElementCount > 0) {
+        gsiSlot.style.display = "inline-flex";
+        gsiSlot.style.marginTop = "6px";
+        updateAuthStatus("Tap the Google button below to select your account.", "info");
       } else {
-        updateAuthStatus(`Sign-in error (${errCode || "UNKNOWN"}): ${errMsg || formatFirebaseAuthError(popupErr)}`, "error");
+        updateAuthStatus("Google Sign-In is still initializing — please try again in a moment.", "info");
       }
-    } finally {
-      if (btnFbGoogle && !btnFbGoogle.innerHTML.includes("Verifying")) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
+      restoreBtn();
+      return false;
+    }
+    const clientId = String(
+      (typeof window !== "undefined" && window.googleClientId) ||
+      (typeof firebaseConfig !== "undefined" && firebaseConfig.clientId) ||
+      ""
+    ).trim();
+    try {
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "openid email profile",
+        prompt: "select_account",
+        callback: async (tokenResponse) => {
+          if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+            updateAuthStatus("Google sign-in cancelled.", "info");
+            restoreBtn();
+            setTimeout(() => updateAuthStatus(""), 2500);
+            return;
+          }
+          const accessToken = String(tokenResponse.access_token).trim();
+          updateAuthStatus("Step 2: Account selected, verifying with backend...", "info");
+          if (btnEl) {
+            btnEl.innerHTML = "<span>Verifying Google account...</span>";
+          }
+          let userEmail = "";
+          let userName = "";
+          let userPicture = null;
+          try {
+            const uiResp = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+              headers: { "Authorization": `Bearer ${accessToken}` }
+            });
+            if (uiResp.ok) {
+              const uiData = await uiResp.json();
+              userEmail = (uiData.email || "").trim().toLowerCase();
+              userName = uiData.name || "";
+              userPicture = uiData.picture || null;
+            }
+          } catch (_) {}
+          const ok = await completeGoogleOAuthBackendLogin({
+            id_token: accessToken,
+            email: userEmail,
+            name: userName,
+            photo_url: userPicture
+          });
+          if (!ok) {
+            restoreBtn();
+          }
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+      return true;
+    } catch (oauthErr) {
+      console.warn("[Google GIS OAuth2] Token client error:", oauthErr);
+      restoreBtn();
+      updateAuthStatus("Please click Continue with Google again to choose your account.", "info");
+      return false;
+    }
+  }
+
+  async function waitForGoogleIdentitySdk(maxWaitMs = 2500) {
+    if (typeof google !== "undefined" && google.accounts && (google.accounts.id || google.accounts.oauth2)) {
+      return true;
+    }
+    const deadline = Date.now() + maxWaitMs;
+    while (Date.now() < deadline) {
+      await new Promise(r => setTimeout(r, 120));
+      if (typeof google !== "undefined" && google.accounts && (google.accounts.id || google.accounts.oauth2)) {
+        return true;
       }
     }
+    return false;
   }
 
   async function triggerGoogleSignIn() {
@@ -9091,20 +9134,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const btnFbGoogle = document.getElementById("btn-fb-google");
-    const originalGoogleHtml = btnFbGoogle ? btnFbGoogle.innerHTML : "";
+    const originalGoogleHtml = (btnFbGoogle && btnFbGoogle.dataset && btnFbGoogle.dataset.origHtml)
+      ? btnFbGoogle.dataset.origHtml
+      : (btnFbGoogle ? btnFbGoogle.innerHTML : "");
+    if (btnFbGoogle && btnFbGoogle.dataset && !btnFbGoogle.dataset.origHtml) {
+      btnFbGoogle.dataset.origHtml = originalGoogleHtml;
+    }
     if (btnFbGoogle) {
       btnFbGoogle.disabled = true;
       btnFbGoogle.innerHTML = "<span>Opening Google Sign-In...</span>";
     }
     updateAuthStatus("Step 1: Select your Google account...", "info");
 
-    // 1. Primary same-origin Google Identity Services (GIS) ID Token prompt (no page redirect)
-    let fallbackTriggered = false;
+    await waitForGoogleIdentitySdk(2500);
+    if (typeof google !== "undefined" && google.accounts && google.accounts.id && typeof google.accounts.id.disableAutoSelect === "function") {
+      try { google.accounts.id.disableAutoSelect(); } catch (_) {}
+    }
+
+    // 1. Primary same-origin Google Identity Services (GIS) ID Token prompt
+    let oauthFallbackTriggered = false;
     const gisPromptLaunched = triggerDirectGoogleIdentityServicesSignIn(
       () => {
-        if (fallbackTriggered) return;
-        fallbackTriggered = true;
-        runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml);
+        if (oauthFallbackTriggered) return;
+        oauthFallbackTriggered = true;
+        triggerGoogleOAuth2TokenClient(btnFbGoogle, originalGoogleHtml);
       },
       () => {
         if (btnFbGoogle) {
@@ -9118,22 +9171,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // 2. Single Firebase Popup fallback only if GIS SDK is not yet available
-    await runSingleFirebasePopupAuth(btnFbGoogle, originalGoogleHtml);
+    // 2. Same-origin Google GIS OAuth2 TokenClient chooser (no Firebase signInWithPopup)
+    triggerGoogleOAuth2TokenClient(btnFbGoogle, originalGoogleHtml);
   }
   window.triggerGoogleSignIn = triggerGoogleSignIn;
   window.triggerGoogleOAuthLogin = triggerGoogleSignIn;
 
   async function triggerGoogleUseAnotherAccount() {
     updateAuthStatus("");
-
-    // Host Guard: Google OAuth rejects 0.0.0.0
-    if (typeof window !== "undefined" && window.location && window.location.hostname === "0.0.0.0") {
-      window.location.replace(window.location.href.replace("0.0.0.0", "localhost"));
-      return;
-    }
-
-    // Clear auto-select so ONLY the single Google account chooser popup appears ("Use another account" visible)
     if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
       try {
         if (typeof google.accounts.id.disableAutoSelect === "function") {
@@ -9144,16 +9189,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } catch (_) {}
     }
-
-    const btnAnother = document.getElementById("btn-google-use-another-account");
-    const originalAnotherHtml = btnAnother ? btnAnother.innerHTML : "";
-    if (btnAnother) {
-      btnAnother.disabled = true;
-      btnAnother.innerHTML = "<span>Opening account chooser...</span>";
-    }
-    updateAuthStatus("Step 1: Choose or add another Google account...", "info");
-
-    await runSingleFirebasePopupAuth(btnAnother, originalAnotherHtml);
+    await waitForGoogleIdentitySdk(2500);
+    return triggerGoogleOAuth2TokenClient(null, "");
   }
   window.triggerGoogleUseAnotherAccount = triggerGoogleUseAnotherAccount;
 
