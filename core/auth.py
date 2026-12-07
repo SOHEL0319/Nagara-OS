@@ -67,13 +67,46 @@ except OSError:
 SECRET_FILE = STORAGE_DIR / ".auth_secret"
 CREDENTIALS_FILE = STORAGE_DIR / ".credentials.json"
 
+AUTHORIZED_MUNICIPAL_HEAD_EMAILS = frozenset({
+    "sohelpersonal319@gmail.com",
+    "sohel1786@gmail.com",
+    "sohelns1786@gmail.com",
+    "head@atmakur.gov.in",
+    "commissioner@atmakur.gov.in",
+    "commissioner_prasad",
+})
+
 # --- Centralized Handover-Ready Role Mapping (Single Source of Truth) ---
-# Update these 4 strings during municipal administration handover
+# Update these strings during municipal administration handover
 UNIVERSAL_ROLE_EMAIL_MAP: Dict[str, Dict[str, Any]] = {
     "sohelpersonal319@gmail.com": {
         "role": Role.MUNICIPAL_HEAD,
         "redirect_view": "municipal-head-view",
         "display_name": "Sohel (Municipal Head & Commissioner)",
+        "role_name": "MUNICIPAL_HEAD"
+    },
+    "sohel1786@gmail.com": {
+        "role": Role.MUNICIPAL_HEAD,
+        "redirect_view": "municipal-head-view",
+        "display_name": "Sohel (Municipal Head)",
+        "role_name": "MUNICIPAL_HEAD"
+    },
+    "sohelns1786@gmail.com": {
+        "role": Role.MUNICIPAL_HEAD,
+        "redirect_view": "municipal-head-view",
+        "display_name": "Sohel NS (Municipal Head)",
+        "role_name": "MUNICIPAL_HEAD"
+    },
+    "head@atmakur.gov.in": {
+        "role": Role.MUNICIPAL_HEAD,
+        "redirect_view": "municipal-head-view",
+        "display_name": "Municipal Head (Atmakur Command)",
+        "role_name": "MUNICIPAL_HEAD"
+    },
+    "commissioner@atmakur.gov.in": {
+        "role": Role.MUNICIPAL_HEAD,
+        "redirect_view": "municipal-head-view",
+        "display_name": "Dr. V. Prasad, IAS (Commissioner & Municipal Head)",
         "role_name": "MUNICIPAL_HEAD"
     },
     "niatsohel219@gmail.com": {
@@ -173,7 +206,7 @@ def resolve_email_role(email: Optional[str]) -> Dict[str, Any]:
                 role_name = "VOLUNTEER"
                 redirect_view = "volunteer-view"
             elif "head" in p_role_lower or "commissioner" in p_role_lower:
-                if clean_email in ["sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in"]:
+                if clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
                     role = Role.MUNICIPAL_HEAD
                     role_name = "MUNICIPAL_HEAD"
                     redirect_view = "municipal-head-view"
@@ -1177,12 +1210,12 @@ def decode_access_token(token: str, check_revoked: bool = False) -> Optional[Aut
                 if not username or canonical_role not in ROLE_PERMISSIONS:
                     return None
 
-                # Hard-lock: ONLY sohelpersonal319@gmail.com can obtain MUNICIPAL_HEAD; nsohel219 and citizen emails are strictly locked to RESIDENT
+                # Hard-lock: ONLY designated Municipal Head accounts can obtain MUNICIPAL_HEAD; citizen emails remain locked to RESIDENT
                 clean_ident = (resolved_email or str(username)).strip().lower()
                 if canonical_role == Role.MUNICIPAL_HEAD:
                     if clean_ident == "nsohel219@gmail.com" or (
                         "@" in clean_ident
-                        and clean_ident != "sohelpersonal319@gmail.com"
+                        and clean_ident not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS
                         and not clean_ident.endswith("@atmakur.gov.in")
                         and not clean_ident.endswith("@atmakur.test")
                     ):
@@ -1259,7 +1292,7 @@ def _load_or_bootstrap_credentials() -> Dict[str, Dict[str, Any]]:
                         if "_initial_cleartext" in u_data:
                             del u_data["_initial_cleartext"]
                         norm_u = u_name.strip().lower()
-                        if norm_u not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in", "commissioner_prasad"):
+                        if norm_u not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
                             if str(u_data.get("role", "")).lower() in ("municipal_head", "head"):
                                 u_data["role"] = Role.RESIDENT.value
                                 if "Municipal Head" in u_data.get("display_name", ""):
@@ -1315,6 +1348,21 @@ def _load_or_bootstrap_credentials() -> Dict[str, Dict[str, Any]]:
             "password": os.environ.get("CIVICFIX_DEMO_HEAD_PASSWORD", "AtmakurCommissioner2026!"),
             "role": Role.MUNICIPAL_HEAD,
             "display_name": "Sohel (Municipal Head & Commissioner)"
+        },
+        "sohel1786@gmail.com": {
+            "password": os.environ.get("CIVICFIX_DEMO_HEAD_PASSWORD", "AtmakurCommissioner2026!"),
+            "role": Role.MUNICIPAL_HEAD,
+            "display_name": "Sohel (Municipal Head)"
+        },
+        "sohelns1786@gmail.com": {
+            "password": os.environ.get("CIVICFIX_DEMO_HEAD_PASSWORD", "AtmakurCommissioner2026!"),
+            "role": Role.MUNICIPAL_HEAD,
+            "display_name": "Sohel NS (Municipal Head)"
+        },
+        "head@atmakur.gov.in": {
+            "password": os.environ.get("CIVICFIX_DEMO_HEAD_PASSWORD", "AtmakurCommissioner2026!"),
+            "role": Role.MUNICIPAL_HEAD,
+            "display_name": "Municipal Head (Atmakur Command)"
         },
         "commissioner@atmakur.gov.in": {
             "password": os.environ.get("CIVICFIX_DEMO_HEAD_PASSWORD", "AtmakurCommissioner2026!"),
@@ -1389,9 +1437,9 @@ def authenticate_user(username: str, password: str) -> Optional[AuthenticatedUse
     if not user_info:
         return None
 
-    # Hard-lock Municipal Head role: ONLY sohelpersonal319@gmail.com can ever have municipal_head
+    # Hard-lock Municipal Head role to designated Municipal Head accounts
     raw_stored_role = str(user_info.get("role", "")).lower()
-    if raw_stored_role in ("municipal_head", "head") and clean_uname not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in", "commissioner_prasad"):
+    if raw_stored_role in ("municipal_head", "head") and clean_uname not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
         user_info["role"] = Role.RESIDENT.value
         if "Municipal Head" in user_info.get("display_name", ""):
             user_info["display_name"] = "NS Sohel" if "nsohel" in clean_uname else "Citizen"
@@ -1406,7 +1454,7 @@ def authenticate_user(username: str, password: str) -> Optional[AuthenticatedUse
         if "@" in clean_uname and clean_uname in UNIVERSAL_ROLE_EMAIL_MAP:
             resolved_role = UNIVERSAL_ROLE_EMAIL_MAP[clean_uname]["role"]
 
-        if (resolved_role == Role.MUNICIPAL_HEAD or str(resolved_role).lower() in ("municipal_head", "head")) and clean_uname not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in", "commissioner_prasad"):
+        if (resolved_role == Role.MUNICIPAL_HEAD or str(resolved_role).lower() in ("municipal_head", "head")) and clean_uname not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
             resolved_role = Role.RESIDENT
 
         return AuthenticatedUser(
@@ -1435,7 +1483,7 @@ def register_user(
             pass
     clean_username = username.strip().lower() if "@" in username else username.strip()
     canon_role = Role.canonical(role)
-    if canon_role == Role.MUNICIPAL_HEAD and clean_username not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in", "commissioner_prasad"):
+    if canon_role == Role.MUNICIPAL_HEAD and clean_username not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
         canon_role = Role.RESIDENT
     name = display_name or (clean_username.split("@")[0].capitalize() if "@" in clean_username else clean_username)
     pw_hash, salt = hash_password(password)

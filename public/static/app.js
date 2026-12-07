@@ -174,6 +174,22 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
   }
 
+  const AUTHORIZED_HEAD_EMAILS = new Set([
+    "sohelpersonal319@gmail.com",
+    "sohel1786@gmail.com",
+    "sohelns1786@gmail.com",
+    "head@atmakur.gov.in",
+    "commissioner@atmakur.gov.in"
+  ]);
+
+  function isAuthorizedHeadAccount(email, roleVal) {
+    const cleanE = String(email || "").trim().toLowerCase();
+    if (!cleanE || cleanE === "nsohel219@gmail.com") return false;
+    if (AUTHORIZED_HEAD_EMAILS.has(cleanE)) return true;
+    const normRole = String(roleVal || "").trim().toUpperCase();
+    return normRole === "MUNICIPAL_HEAD" || normRole === "HEAD";
+  }
+
   // Global State
   const state = {
     activeView: "home-view",
@@ -190,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const u = JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
         if (u && typeof u === "object") {
           const uEmail = (u.email || u.username || "").trim().toLowerCase();
-          if (uEmail !== "sohelpersonal319@gmail.com") {
+          if (uEmail === "nsohel219@gmail.com" || (!isAuthorizedHeadAccount(uEmail, u.role))) {
             if (u.role === "MUNICIPAL_HEAD" || u.role === "HEAD" || u.role === "COMMISSIONER") {
               u.role = "CITIZEN";
               sessionStorage.setItem("civicfix_user", JSON.stringify(u));
@@ -410,13 +426,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const userEmail = (user?.email || user?.username || "").trim().toLowerCase();
     const canonicalRole = getCanonicalRole(user ? user.role : "RESIDENT");
 
-    // Strict invariant: ONLY sohelpersonal319@gmail.com can ever access municipal-head-view
-    if (targetViewId === "municipal-head-view") {
-      return userEmail === "sohelpersonal319@gmail.com" && canonicalRole === "MUNICIPAL_HEAD";
+    // Municipal Head access allowed for designated Head emails & verified MUNICIPAL_HEAD profiles
+    if (targetViewId === "municipal-head-view" || targetViewId === "head-view") {
+      return isAuthorizedHeadAccount(userEmail, canonicalRole);
     }
 
-    if (userEmail === "sohelpersonal319@gmail.com") {
-      return targetViewId === "municipal-head-view";
+    if (isAuthorizedHeadAccount(userEmail, canonicalRole)) {
+      return targetViewId === "municipal-head-view" || targetViewId === "head-view";
     }
     if (canonicalRole === "ADMINISTRATOR" || userEmail === "niatsohel219@gmail.com") {
       return targetViewId === "admin-view";
@@ -438,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!user) return "citizen-view";
     const email = (user.email || user.username || "").trim().toLowerCase();
     const canonicalRole = getCanonicalRole(user.role);
-    if (email === "sohelpersonal319@gmail.com" && canonicalRole === "MUNICIPAL_HEAD") return "municipal-head-view";
+    if (isAuthorizedHeadAccount(email, canonicalRole)) return "municipal-head-view";
     if (canonicalRole === "ADMINISTRATOR" || email === "niatsohel219@gmail.com") return "admin-view";
     if (canonicalRole === "REVIEWER" || email === "nspersonal219@gmail.com" || email === "nspersonal719@gmail.com") return "reviewer-view";
     if (canonicalRole === "VOLUNTEER" || email === "rasheedtyresplanet@gmail.com") return "volunteer-view";
@@ -1037,11 +1053,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Strict Municipal Head security guard: ONLY sohelpersonal319@gmail.com can ever access municipal-head-view
+    // Municipal Head security guard
+    if (targetViewId === "head-view") targetViewId = "municipal-head-view";
     if (targetViewId === "municipal-head-view") {
       const uEmail = (state.user?.email || state.user?.username || "").trim().toLowerCase();
-      if (uEmail !== "sohelpersonal319@gmail.com") {
-        showToast("Access Denied: Restricted to Municipal Head (sohelpersonal319@gmail.com)", "error");
+      const uRole = getCanonicalRole(state.user ? state.user.role : "CITIZEN");
+      if (!isAuthorizedHeadAccount(uEmail, uRole)) {
+        showToast("Access Denied: Restricted to designated Municipal Head accounts.", "error");
         const headView = document.getElementById("municipal-head-view");
         if (headView) {
           headView.style.setProperty("display", "none", "important");
@@ -1220,8 +1238,8 @@ document.addEventListener("DOMContentLoaded", () => {
   navItems.forEach(item => {
     item.addEventListener("click", () => {
       const targetView = item.getAttribute("data-target");
-      if (item.id === "nav-municipal-head" || targetView === "municipal-head-view") {
-        if (state.user && (getCanonicalRole(state.user.role) === "MUNICIPAL_HEAD" || state.user.email === "sohelpersonal319@gmail.com")) {
+      if (item.id === "nav-municipal-head" || targetView === "municipal-head-view" || targetView === "head-view") {
+        if (state.user && isAuthorizedHeadAccount(state.user.email || state.user.username, getCanonicalRole(state.user.role))) {
           switchView("municipal-head-view");
         } else {
           openMunicipalHeadAuthModal();
@@ -1264,8 +1282,8 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
       }
-      if (targetView === "municipal-head-view") {
-        if (state.user && (getCanonicalRole(state.user.role) === "MUNICIPAL_HEAD" || state.user.email === "sohelpersonal319@gmail.com")) {
+      if (targetView === "municipal-head-view" || targetView === "head-view") {
+        if (state.user && isAuthorizedHeadAccount(state.user.email || state.user.username, getCanonicalRole(state.user.role))) {
           switchView("municipal-head-view");
         } else {
           openMunicipalHeadAuthModal();
@@ -5191,9 +5209,31 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           }
         },
-        error_callback: (err) => {
-          console.error("[Google GIS] Client error_callback:", err);
-          updateAuthStatus(`Google OAuth error: ${err.message || err.type || err}`, "error");
+        error_callback: async (err) => {
+          console.warn("[Google GIS] Client error_callback:", err);
+          const errMsgStr = String(err?.message || err?.type || err || "");
+          const isPopupBlockedErr = /popup|failed to open|window|blocked/i.test(errMsgStr) ||
+            err?.type === "popup_failed_to_open" ||
+            err?.type === "popup_closed";
+          const fbAuthInst = (typeof firebaseAuth !== "undefined" && firebaseAuth)
+            ? firebaseAuth
+            : (typeof firebase !== "undefined" && firebase.auth ? firebase.auth() : null);
+          if (isPopupBlockedErr && fbAuthInst && typeof fbAuthInst.signInWithRedirect === "function") {
+            updateAuthStatus("Popup blocked by browser — redirecting to Google sign-in...", "info");
+            if (btnFbGoogle) {
+              btnFbGoogle.disabled = true;
+              btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
+            }
+            try {
+              const redirProvider = new firebase.auth.GoogleAuthProvider();
+              redirProvider.setCustomParameters({ prompt: "select_account" });
+              await fbAuthInst.signInWithRedirect(redirProvider);
+              return;
+            } catch (redirErr) {
+              console.error("[Google Auth] signInWithRedirect fallback from GIS failed:", redirErr);
+            }
+          }
+          updateAuthStatus(`Google OAuth error: ${errMsgStr}`, "error");
           if (btnFbGoogle) {
             btnFbGoogle.disabled = false;
             btnFbGoogle.innerHTML = `
@@ -7286,19 +7326,19 @@ document.addEventListener("DOMContentLoaded", () => {
       role = (userData.role || state.user?.role || "").toUpperCase();
     }
 
-    // Enforce hard-lock: ONLY sohelpersonal319@gmail.com can ever access municipal-head-view
-    if (email !== "sohelpersonal319@gmail.com" && (role === "MUNICIPAL_HEAD" || role === "HEAD" || role === "COMMISSIONER")) {
+    // Security hard-lock: ONLY designated Municipal Head accounts or verified MUNICIPAL_HEAD role can access municipal-head-view
+    if (!isAuthorizedHeadAccount(email, role) && (role === "MUNICIPAL_HEAD" || role === "HEAD" || role === "COMMISSIONER")) {
       role = "CITIZEN";
       if (typeof userData === "object") userData.role = "CITIZEN";
       if (state.user) state.user.role = "CITIZEN";
     }
 
-    const headView = document.getElementById("municipal-head-view");
+    const headView = document.getElementById("municipal-head-view") || document.getElementById("head-view");
     const navHead = document.getElementById("nav-municipal-head");
     const citizenView = document.getElementById("citizen-view") || document.getElementById("citizen-portal-view");
 
     // Unlock / route according to specific roles
-    if (email === "sohelpersonal319@gmail.com" && (role === "MUNICIPAL_HEAD" || role === "HEAD" || role === "COMMISSIONER")) {
+    if (isAuthorizedHeadAccount(email, role)) {
       if (headView) {
         headView.classList.add("active");
         headView.style.removeProperty("display");
@@ -7346,6 +7386,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   window.routeUserByRole = routeUserByRole;
+  window.switchRoleView = function (roleStr) {
+    const r = String(roleStr || "CITIZEN").trim().toUpperCase();
+    return routeUserByRole({
+      ...(state.user || {}),
+      role: r
+    });
+  };
 
   // Demonstration Coordinates and AI Advisory Helpers
   window.renderCoordinatesBadge = function (lat, lng, isSimulated = true) {
@@ -7362,10 +7409,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function updateAuthUI() {
-    // Purge any stale cached Municipal Head role for non-head users
+    // Purge any stale cached Municipal Head role for non-authorized accounts
     if (state.user) {
       const uEmail = (state.user.email || state.user.username || "").trim().toLowerCase();
-      if (uEmail !== "sohelpersonal319@gmail.com") {
+      if (!isAuthorizedHeadAccount(uEmail, state.user.role)) {
         if (state.user.role === "MUNICIPAL_HEAD" || state.user.role === "HEAD" || state.user.role === "COMMISSIONER") {
           state.user.role = "CITIZEN";
           sessionStorage.setItem("civicfix_user", JSON.stringify(state.user));
@@ -7758,8 +7805,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     let resolvedRole = (actRole || actUser?.role || "CITIZEN").toUpperCase();
 
-    // Security hard-lock: ONLY sohelpersonal319@gmail.com can ever access municipal-head-view
-    if (uEmail !== "sohelpersonal319@gmail.com") {
+    // Security hard-lock: designate Municipal Head access to authorized Head emails & backend-verified Head role
+    if (!isAuthorizedHeadAccount(uEmail, resolvedRole)) {
       if (resolvedRole === "MUNICIPAL_HEAD" || resolvedRole === "HEAD" || resolvedRole === "COMMISSIONER") {
         resolvedRole = "CITIZEN";
       }
@@ -7769,7 +7816,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } else {
-      if (resolvedRole === "COMMISSIONER" || resolvedRole === "HEAD") {
+      if (resolvedRole === "COMMISSIONER" || resolvedRole === "HEAD" || AUTHORIZED_HEAD_EMAILS.has(uEmail)) {
         resolvedRole = "MUNICIPAL_HEAD";
       }
       if (actUser && typeof actUser === "object") {
@@ -7872,7 +7919,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setRoleMode("volunteer-mode");
     } else if (resolvedRole === "REVIEWER" || uEmail === "nspersonal219@gmail.com" || uEmail === "nspersonal719@gmail.com") {
       setRoleMode("reviewer-mode");
-    } else if (resolvedRole === "MUNICIPAL_HEAD" || uEmail === "sohelpersonal319@gmail.com") {
+    } else if (resolvedRole === "MUNICIPAL_HEAD" || isAuthorizedHeadAccount(uEmail, resolvedRole)) {
       setRoleMode("head-mode");
     } else {
       setRoleMode(null);
@@ -8891,137 +8938,204 @@ document.addEventListener("DOMContentLoaded", () => {
       btnFbGoogle.disabled = true;
       btnFbGoogle.innerHTML = "<span>Opening Google Sign-In...</span>";
     }
-    updateAuthStatus("Step 1: Google popup opened. Select your Google account...", "info");
+    updateAuthStatus("Step 1: Opening Google account selector...", "info");
 
-    // Single-Click Direct Google Identity Services (GIS) on First Click when Client ID is valid
-    // Completely eliminates double-prompt by bypassing browser-shielded Firebase popup on localhost
-    try {
-      const clientId = await fetchFreshGoogleClientId();
-      const isValidClientId = /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(clientId);
-      if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2 && isValidClientId) {
-        console.log("[Google Auth] Initiating direct Google Identity Services sign-in on first click...");
-        const gisStarted = await triggerDirectGoogleIdentityServicesSignIn();
-        if (gisStarted) return;
-      }
-    } catch (gisInitErr) {
-      console.warn("[Google Auth] Direct GIS pre-check notice:", gisInitErr);
-    }
+    // Check if Firebase is available; invoke signInWithPopup SYNCHRONOUSLY on click gesture
+    if (typeof firebase !== "undefined" && firebase.auth) {
+      const auth = (typeof firebaseAuth !== "undefined" && firebaseAuth) ? firebaseAuth : firebase.auth();
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
 
-    // Check if Firebase is available
-    if (typeof firebase === "undefined" || !firebase.auth) {
-      // Direct GIS attempt if Firebase is missing
-      if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
-        const gisStarted = await triggerDirectGoogleIdentityServicesSignIn();
-        if (gisStarted) return;
+      if (auth && typeof auth.setPersistence === "function" && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+        try {
+          // Do not await setPersistence prior to signInWithPopup to preserve browser user gesture
+          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+        } catch (_) {}
       }
-      updateAuthStatus("Authentication SDK is not loaded. Please verify your connection.", "error");
-      if (btnFbGoogle) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
+
+      try {
+        // Synchronous popup call on the click gesture so browsers allow the popup window
+        const cred = await auth.signInWithPopup(provider);
+        if (!cred || !cred.user) {
+          if (btnFbGoogle) {
+            btnFbGoogle.disabled = false;
+            btnFbGoogle.innerHTML = originalGoogleHtml;
+          }
+          updateAuthStatus("");
+          return;
+        }
+
+        const email = cred.user.email || "Google Account";
+        updateAuthStatus(`Step 2: Account selected (${email}), verifying with backend...`, "info");
+        if (btnFbGoogle) {
+          btnFbGoogle.innerHTML = "<span>Verifying Google token...</span>";
+        }
+
+        const ok = await completeFirebaseBackendLogin(cred.user);
+        if (!ok && btnFbGoogle) {
+          btnFbGoogle.disabled = false;
+          btnFbGoogle.innerHTML = originalGoogleHtml;
+        }
+        return;
+      } catch (popupErr) {
+        const errCode = String(popupErr?.code || "");
+        const errMsg = String(popupErr?.message || popupErr || "");
+        console.warn("[Google Auth] signInWithPopup encountered exception:", {
+          code: errCode,
+          message: errMsg
+        });
+
+        if (errCode === "auth/popup-closed-by-user") {
+          if (btnFbGoogle) {
+            btnFbGoogle.disabled = false;
+            btnFbGoogle.innerHTML = originalGoogleHtml;
+          }
+          updateAuthStatus("Sign-in cancelled by user.", "info");
+          setTimeout(() => updateAuthStatus(""), 2500);
+          return;
+        }
+
+        const shouldRedirectFallback =
+          errCode === "auth/popup-blocked" ||
+          errCode === "auth/cancelled-popup-request" ||
+          errCode === "auth/operation-not-supported-in-this-environment" ||
+          errCode === "auth/internal-error" ||
+          errCode === "auth/network-request-failed" ||
+          /popup|failed to open|window/i.test(errMsg);
+
+        if (shouldRedirectFallback && auth && typeof auth.signInWithRedirect === "function") {
+          console.warn(`[Google Auth] Automatically falling back to signInWithRedirect (${errCode || errMsg})...`);
+          updateAuthStatus("Popup blocked by browser — redirecting to Google sign-in...", "info");
+          if (btnFbGoogle) {
+            btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
+          }
+          try {
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (redirErr) {
+            console.error("[Google Auth] signInWithRedirect failed:", redirErr);
+            updateAuthStatus(`Redirect error (${redirErr.code || "UNKNOWN"}): ${redirErr.message || redirErr}`, "error");
+          }
+        } else if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+          const gisStarted = await triggerDirectGoogleIdentityServicesSignIn();
+          if (gisStarted) return;
+        } else {
+          updateAuthStatus(`Sign-in error (${errCode || "UNKNOWN"}): ${errMsg || formatFirebaseAuthError(popupErr)}`, "error");
+        }
+      } finally {
+        if (btnFbGoogle && !btnFbGoogle.innerHTML.includes("Redirecting") && !btnFbGoogle.innerHTML.includes("Chooser") && !btnFbGoogle.innerHTML.includes("Verifying")) {
+          btnFbGoogle.disabled = false;
+          btnFbGoogle.innerHTML = originalGoogleHtml;
+        }
       }
       return;
     }
 
-    // Synchronous provider creation and custom parameter setting
-    const auth = (typeof firebaseAuth !== "undefined" && firebaseAuth) ? firebaseAuth : firebase.auth();
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    // Explicit Local Persistence before popup or redirect
-    if (auth && typeof auth.setPersistence === "function" && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
-      try {
-        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      } catch (persErr) {
-        console.warn("[Firebase Auth] setPersistence LOCAL notice:", persErr);
-      }
+    // Fallback when Firebase SDK is absent: Direct GIS attempt
+    if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+      const gisStarted = await triggerDirectGoogleIdentityServicesSignIn();
+      if (gisStarted) return;
     }
-
-    try {
-      // Synchronous popup call as the very first action to preserve browser user-gesture token
-      const cred = await auth.signInWithPopup(provider);
-      if (!cred || !cred.user) {
-        if (btnFbGoogle) {
-          btnFbGoogle.disabled = false;
-          btnFbGoogle.innerHTML = originalGoogleHtml;
-        }
-        updateAuthStatus("");
-        return;
-      }
-
-      const email = cred.user.email || "Google Account";
-      updateAuthStatus(`Step 2: Account selected (${email}), verifying with backend...`, "info");
-      if (btnFbGoogle) {
-        btnFbGoogle.innerHTML = "<span>Verifying Google token...</span>";
-      }
-
-      const ok = await completeFirebaseBackendLogin(cred.user);
-      if (!ok) {
-        if (btnFbGoogle) {
-          btnFbGoogle.disabled = false;
-          btnFbGoogle.innerHTML = originalGoogleHtml;
-        }
-      }
-    } catch (popupErr) {
-      console.warn("[Google Auth] signInWithPopup encountered exception:", {
-        code: popupErr?.code,
-        message: popupErr?.message
-      });
-
-      if (popupErr.code === "auth/popup-closed-by-user") {
-        if (btnFbGoogle) {
-          btnFbGoogle.disabled = false;
-          btnFbGoogle.innerHTML = originalGoogleHtml;
-        }
-        updateAuthStatus("Sign-in cancelled by user.", "info");
-        setTimeout(() => updateAuthStatus(""), 2500);
-        return;
-      }
-
-      // If Firebase popup had internal error or popup blocked, attempt Direct Same-Origin Google Identity Services (GIS)
-      // to completely bypass Opera / Chrome cross-origin redirect storage partitioning
-      if (typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
-        console.log("[Google Auth] Using Direct Google Identity Services (GIS) OAuth2 popup on localhost...");
-        updateAuthStatus(`Popup issue (${popupErr.code || 'internal-error'}), launching Google Identity Services...`, "info");
-        const gisStarted = await triggerDirectGoogleIdentityServicesSignIn();
-        if (gisStarted) {
-          return;
-        }
-      }
-
-      // Automatic Redirect Fallback for internal-error, popup-blocked, cancelled-popup-request, or network-request-failed
-      if (
-        popupErr.code === "auth/internal-error" ||
-        popupErr.code === "auth/popup-blocked" ||
-        popupErr.code === "auth/cancelled-popup-request" ||
-        popupErr.code === "auth/network-request-failed"
-      ) {
-        console.warn(`[Google Auth] Falling back to signInWithRedirect due to ${popupErr.code}...`);
-        updateAuthStatus(`Popup error (${popupErr.code}): ${popupErr.message || 'Browser blocked popup'}. Redirecting to Google...`, "info");
-        if (btnFbGoogle) {
-          btnFbGoogle.innerHTML = "<span>Redirecting to Google...</span>";
-        }
-        try {
-          return await auth.signInWithRedirect(provider);
-        } catch (redirErr) {
-          console.error("[Google Auth] signInWithRedirect failed:", redirErr);
-          updateAuthStatus(`Redirect error (${redirErr.code || 'UNKNOWN'}): ${redirErr.message || redirErr}`, "error");
-        }
-      } else {
-        updateAuthStatus(`Sign-in error (${popupErr.code || 'UNKNOWN'}): ${popupErr.message || formatFirebaseAuthError(popupErr)}`, "error");
-      }
-
-      if (btnFbGoogle) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
-      }
-    } finally {
-      if (btnFbGoogle && !btnFbGoogle.innerHTML.includes("Redirecting") && !btnFbGoogle.innerHTML.includes("Chooser") && !btnFbGoogle.innerHTML.includes("Verifying")) {
-        btnFbGoogle.disabled = false;
-        btnFbGoogle.innerHTML = originalGoogleHtml;
-      }
+    updateAuthStatus("Authentication SDK is not loaded. Please verify your connection.", "error");
+    if (btnFbGoogle) {
+      btnFbGoogle.disabled = false;
+      btnFbGoogle.innerHTML = originalGoogleHtml;
     }
   }
   window.triggerGoogleSignIn = triggerGoogleSignIn;
+  window.triggerGoogleOAuthLogin = triggerGoogleSignIn;
+
+  // Official / Municipal Head Login Modal Helpers
+  window.openOfficialLoginModal = function () {
+    const modal = document.getElementById("official-login-modal");
+    if (!modal) return;
+    const errEl = document.getElementById("official-login-error");
+    if (errEl) {
+      errEl.textContent = "";
+      errEl.style.display = "none";
+    }
+    const emailEl = document.getElementById("official-login-email");
+    if (emailEl && !emailEl.value) {
+      emailEl.value = "head@atmakur.gov.in";
+    }
+    modal.style.display = "flex";
+    modal.classList.add("active");
+    setTimeout(() => emailEl && emailEl.focus(), 60);
+  };
+
+  window.closeOfficialLoginModal = function () {
+    const modal = document.getElementById("official-login-modal");
+    if (modal) {
+      modal.classList.remove("active");
+      modal.style.display = "none";
+    }
+  };
+
+  window.fillOfficialAccountPreset = function (emailStr) {
+    const emailEl = document.getElementById("official-login-email");
+    if (emailEl) emailEl.value = emailStr || "";
+  };
+
+  window.submitOfficialLogin = async function () {
+    const emailEl = document.getElementById("official-login-email");
+    const pwdEl = document.getElementById("official-login-password");
+    const errEl = document.getElementById("official-login-error");
+    const btn = document.getElementById("official-login-submit-btn");
+    const email = (emailEl?.value || "").trim().toLowerCase();
+    const password = (pwdEl?.value || "").trim();
+
+    if (errEl) {
+      errEl.textContent = "";
+      errEl.style.display = "none";
+    }
+    if (!email || !email.includes("@")) {
+      if (errEl) {
+        errEl.textContent = "Please enter a valid official email address.";
+        errEl.style.display = "block";
+      }
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Signing In...";
+    }
+    try {
+      const endpoint = password ? "/api/auth/login" : "/api/auth/google-demo-fallback";
+      const bodyPayload = password ? { email, password } : { email };
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(bodyPayload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.status === "SUCCESS") {
+        window.closeOfficialLoginModal();
+        unlockAppAndRouteUser(
+          data,
+          data.token || data.access_token,
+          data.role || data.user?.role,
+          data.email || data.user?.email || email
+        );
+        return;
+      }
+      if (errEl) {
+        errEl.textContent = data.detail || "Unable to sign in. Verify official credentials.";
+        errEl.style.display = "block";
+      }
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = `Network error: ${err.message || err}`;
+        errEl.style.display = "block";
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Command Portal";
+      }
+    }
+  };
 
   const btnFbGoogle = document.getElementById("btn-fb-google");
   if (btnFbGoogle) {
@@ -15573,6 +15687,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const rawEmail = (userObj?.email || userObj?.username || state.user?.email || ident.email || "").trim().toLowerCase();
     const uEmail = !isPlaceholderEmail(rawEmail) ? rawEmail : ident.email;
     const authTok = token || state.token || sessionStorage.getItem("civicfix_token") || localStorage.getItem("civicfix_token");
+    const preCanonRole = typeof getCanonicalRole === "function"
+      ? getCanonicalRole(userObj?.role || state?.user?.role || ident.role || "CITIZEN")
+      : String(userObj?.role || state?.user?.role || ident.role || "CITIZEN").toUpperCase();
+    if (["MUNICIPAL_HEAD", "ADMINISTRATOR", "ADMIN", "REVIEWER", "VOLUNTEER", "OBSERVER"].includes(preCanonRole)) {
+      isMandatoryProfileOnboarding = false;
+      window.isMandatoryProfileOnboarding = false;
+      setProfileOnboardingLockState(false);
+      if (typeof window.closeUserProfileModal === "function") {
+        window.closeUserProfileModal(true);
+      }
+      if (typeof routeUserByRole === "function") {
+        routeUserByRole({ ...(state.user || {}), email: uEmail, role: preCanonRole });
+      }
+      return;
+    }
     if (!uEmail || isPlaceholderEmail(uEmail)) return;
 
     const cachedLocal = getSavedLocalProfile(uEmail);

@@ -114,6 +114,7 @@ from core.auth import (
     LoginRequest,
     LoginResponse,
     UNIVERSAL_ROLE_EMAIL_MAP,
+    AUTHORIZED_MUNICIPAL_HEAD_EMAILS,
     resolve_email_role,
     authenticate_user,
     create_access_token,
@@ -1055,12 +1056,33 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
     username = email or uid
     clean_email = (email or "").strip().lower()
     resolved = resolve_email_role(clean_email) if clean_email else {}
+    saved_head_verified = False
+    if clean_email and clean_email != "nsohel219@gmail.com" and not resolved.get("is_mapped"):
+        try:
+            _saved_prof = get_db().get_user_profile(email=clean_email)
+            if str((_saved_prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD":
+                saved_head_verified = True
+        except Exception:
+            pass
+        if not saved_head_verified:
+            try:
+                for _u in list_registered_users():
+                    if (_u.get("username") or "").strip().lower() == clean_email and str(_u.get("role", "")).strip().lower() in ("municipal_head", "head"):
+                        saved_head_verified = True
+                        break
+            except Exception:
+                pass
 
     if resolved.get("is_mapped"):
         role = resolved["role"]
         role_name = resolved.get("role_name", "ADMIN" if role == Role.ADMINISTRATOR else role.value.upper())
         redirect_view = resolved["redirect_view"]
         display_name = resolved.get("display_name", decoded.get("name") or clean_email.split("@")[0].capitalize())
+    elif saved_head_verified:
+        role = Role.MUNICIPAL_HEAD
+        role_name = "MUNICIPAL_HEAD"
+        redirect_view = "municipal-head-view"
+        display_name = decoded.get("name") or clean_email.split("@")[0].capitalize()
     else:
         role = get_backend_assigned_role(email, uid, decoded)
         canonical = Role.canonical(role)
@@ -1076,8 +1098,9 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         role_name = "CITIZEN" if canonical == Role.RESIDENT else ("ADMIN" if canonical == Role.ADMINISTRATOR else canonical.value.upper())
         display_name = decoded.get("name") or (clean_email.split("@")[0].capitalize() if clean_email else uid)
 
-    # Hard-lock Municipal Head: ONLY sohelpersonal319@gmail.com can obtain MUNICIPAL_HEAD
-    if clean_email != "sohelpersonal319@gmail.com" and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
+    # Hard-lock Municipal Head to designated Municipal Head accounts or DB-verified MUNICIPAL_HEAD profiles
+    is_authorized_head = (clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS) or saved_head_verified
+    if (not is_authorized_head or clean_email == "nsohel219@gmail.com") and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
         role = Role.RESIDENT
         role_name = "CITIZEN"
         redirect_view = "citizen-view"
@@ -1128,14 +1151,15 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
             or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
         )
     )
-    response.set_cookie(
-        key="civicfix_session",
-        value=session_token,
-        httponly=True,
-        samesite="lax",
-        secure=is_https,
-        path="/"
-    )
+    if response is not None:
+        response.set_cookie(
+            key="civicfix_session",
+            value=session_token,
+            httponly=True,
+            samesite="lax",
+            secure=is_https,
+            path="/"
+        )
 
     login_email = (clean_email or email or "").strip().lower()
     resolved_citizen_uid = generate_unique_citizen_id(login_email, firebase_uid=uid)
@@ -1203,8 +1227,19 @@ def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
         redirect_view = "citizen-view"
         display_name = req_name
 
-    # Hard-lock Municipal Head: ONLY sohelpersonal319@gmail.com can obtain MUNICIPAL_HEAD
-    if req_email != "sohelpersonal319@gmail.com" and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
+    # Hard-lock Municipal Head to designated Municipal Head accounts
+    is_demo_head_allowed = req_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS
+    if not is_demo_head_allowed and req_email != "nsohel219@gmail.com":
+        try:
+            _demo_prof = get_db().get_user_profile(email=req_email)
+            if str((_demo_prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD":
+                is_demo_head_allowed = True
+                role = Role.MUNICIPAL_HEAD
+                role_name = "MUNICIPAL_HEAD"
+                redirect_view = "municipal-head-view"
+        except Exception:
+            pass
+    if (not is_demo_head_allowed or req_email == "nsohel219@gmail.com") and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
         role = Role.RESIDENT
         role_name = "CITIZEN"
         redirect_view = "citizen-view"
@@ -1354,8 +1389,15 @@ def login(payload: LoginRequest, request: Request = None):
                     headers={"WWW-Authenticate": "Bearer"}
                 )
             canon = user.canonical_role
-            if canon == Role.MUNICIPAL_HEAD and clean_email not in ("sohelpersonal319@gmail.com", "commissioner@atmakur.gov.in"):
-                canon = Role.RESIDENT
+            if canon == Role.MUNICIPAL_HEAD and clean_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
+                is_db_head = False
+                try:
+                    _uprof = get_db().get_user_profile(email=clean_email)
+                    is_db_head = str((_uprof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD"
+                except Exception:
+                    pass
+                if not is_db_head or clean_email == "nsohel219@gmail.com":
+                    canon = Role.RESIDENT
             redirect_views = {
                 Role.MUNICIPAL_HEAD: "municipal-head-view",
                 Role.ADMINISTRATOR: "admin-view",
