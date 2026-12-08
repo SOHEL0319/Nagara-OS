@@ -12884,12 +12884,14 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   function createMhStreetTelemetryPin(color, isReport = false) {
+    const size = isReport ? 13 : 16;
+    const anchor = Math.round(size / 2);
     return L.divIcon({
       className: "mh-telemetry-pin-icon",
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-      popupAnchor: [0, -12],
-      html: `<div class="mh-pin-beacon${isReport ? " is-report" : ""}" style="--pin-color: ${color};"><span class="mh-pin-pulse-ring"></span><span class="mh-pin-core"></span></div>`
+      iconSize: [size, size],
+      iconAnchor: [anchor, anchor],
+      popupAnchor: [0, -anchor - 2],
+      html: `<div class="mh-static-pin-badge${isReport ? " is-report" : ""}" style="--pin-color: ${color};"></div>`
     });
   }
 
@@ -12946,8 +12948,8 @@ document.addEventListener("DOMContentLoaded", () => {
     applyMhStreetsBasemapLayer(mode);
     if (mhStreetsMapInstance) {
       setTimeout(() => {
-        try { mhStreetsMapInstance.invalidateSize({ animate: true }); } catch (_) {}
-      }, 120);
+        try { mhStreetsMapInstance.invalidateSize({ animate: false }); } catch (_) {}
+      }, 60);
     }
   };
 
@@ -12962,16 +12964,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (mhStreetsMapInstance) {
-      mhStreetsMapInstance.flyTo([st.lat, st.lng], 16, {
-        animate: true,
-        duration: 1.15,
-        easeLinearity: 0.25
-      });
+      mhStreetsMapInstance.setView([st.lat, st.lng], 16, { animate: false });
       const pin = mhStreetsPinLookup[idx];
       if (pin) {
-        setTimeout(() => {
-          try { pin.openPopup(); } catch (_) {}
-        }, 420);
+        try { pin.openPopup(); } catch (_) {}
       }
     }
   };
@@ -13037,12 +13033,19 @@ document.addEventListener("DOMContentLoaded", () => {
           center: [15.8805, 78.5844],
           zoom: 14,
           zoomControl: true,
+          zoomSnap: 0.25,
+          zoomDelta: 0.5,
+          wheelPxPerZoomLevel: 120,
+          wheelDebounceTime: 20,
           zoomAnimation: true,
-          fadeAnimation: true,
-          markerZoomAnimation: true,
+          fadeAnimation: false,
+          markerZoomAnimation: false,
+          scrollWheelZoom: true,
+          doubleClickZoom: true,
+          touchZoom: true,
+          boxZoom: true,
           inertia: true,
-          inertiaDeceleration: 2600,
-          wheelDebounceTime: 40
+          inertiaDeceleration: 2600
         });
         applyMhStreetsBasemapLayer(mhStreetsBasemapMode);
         mhStreetsCorridorsLayer = L.layerGroup().addTo(mhStreetsMapInstance);
@@ -13061,11 +13064,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const { st, activeCount, primaryOfficer, slaStatusText } = entry;
         if (Array.isArray(st.path) && st.path.length >= 2 && mhStreetsCorridorsLayer) {
           L.polyline(st.path, {
+            color: "#0f172a",
+            weight: 6,
+            opacity: 0.78,
+            dashArray: null
+          }).addTo(mhStreetsCorridorsLayer);
+          L.polyline(st.path, {
             color: st.color,
             weight: 4,
-            opacity: 0.85,
-            dashArray: "8 6",
-            className: "mh-corridor-flow-line"
+            opacity: 0.92,
+            dashArray: null
           }).addTo(mhStreetsCorridorsLayer);
         }
 
@@ -13082,6 +13090,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const pinMarker = L.marker([st.lat, st.lng], {
           icon: createMhStreetTelemetryPin(st.color, false)
         })
+          .bindTooltip(`${escapeHtml(st.name)} • ${st.sla}% SLA`, {
+            direction: "top",
+            offset: [0, -10],
+            className: "mh-static-street-tooltip"
+          })
           .bindPopup(popupHtml, { className: "mh-glass-leaflet-popup", maxWidth: 280 })
           .addTo(mhStreetsMarkersLayer);
 
@@ -13098,6 +13111,11 @@ document.addEventListener("DOMContentLoaded", () => {
           L.marker([lat, lng], {
             icon: createMhStreetTelemetryPin(pinColor, true)
           })
+            .bindTooltip(`${escapeHtml(r.issue_type || "Hazard")} • ${escapeHtml(reportStreet)}`, {
+              direction: "top",
+              offset: [0, -8],
+              className: "mh-static-street-tooltip"
+            })
             .bindPopup(
               `<div style="font-weight: 800; color: #f8fafc; margin-bottom: 3px;">${escapeHtml(r.issue_type || "Hazard")}</div>
                <div style="color: #94a3b8; font-size: 0.74rem; margin-bottom: 4px;">${escapeHtml(reportStreet)}</div>
@@ -13110,16 +13128,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (opts && opts.resetView) {
         try { mhStreetsMapInstance.closePopup(); } catch (_) {}
-        mhStreetsMapInstance.flyTo([15.8805, 78.5844], 14, {
-          animate: true,
-          duration: 1.15,
-          easeLinearity: 0.25
-        });
+        mhStreetsMapInstance.setView([15.8805, 78.5844], 14, { animate: false });
       }
 
       setTimeout(() => {
-        try { mhStreetsMapInstance.invalidateSize({ animate: true }); } catch (_) {}
-      }, 120);
+        try { mhStreetsMapInstance.invalidateSize({ animate: false }); } catch (_) {}
+      }, 60);
     } catch (mapErr) {
       console.warn("[Streets Map] Leaflet render notice:", mapErr);
     }
