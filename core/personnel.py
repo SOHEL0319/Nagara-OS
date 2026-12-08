@@ -221,129 +221,24 @@ def get_volunteers_for_zone(ward_or_village: str, store: Optional["PersonnelStor
 
     return []
 
-DEFAULT_SEED_PERSONNEL = [
-    {
-        "id": "ATM-ENG-001",
-        "employee_id": "ATM-ENG-001",
-        "full_name": "K. Surendra Reddy",
-        "role": "Municipal Engineer",
-        "department": "Town Roads & Infrastructure",
-        "assigned_ward": "Ward 4 (Kurnool Road / Municipal Office)",
-        "phone": "+91 94401 23891",
-        "email": "surendra.reddy@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-01T09:00:00Z",
-        "updated_at": "2026-11-01T09:00:00Z"
-    },
-    {
-        "id": "ATM-SUP-002",
-        "employee_id": "ATM-SUP-002",
-        "full_name": "M. Lakshmi Devi",
-        "role": "Ward Supervisor",
-        "department": "Ward Administration & Public Works",
-        "assigned_ward": "Ward 1 (Old Bus Stand / Market Road)",
-        "phone": "+91 94402 34102",
-        "email": "lakshmi.devi@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-01T09:15:00Z",
-        "updated_at": "2026-11-01T09:15:00Z"
-    },
-    {
-        "id": "ATM-REV-003",
-        "employee_id": "ATM-REV-003",
-        "full_name": "G. Rajesh Naidu",
-        "role": "Triage Reviewer",
-        "department": "AI Triage & Operations Cell",
-        "assigned_ward": "Atmakur Central / All Wards",
-        "phone": "+91 94403 45213",
-        "email": "rajesh.naidu@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-02T10:00:00Z",
-        "updated_at": "2026-11-02T10:00:00Z"
-    },
-    {
-        "id": "ATM-SAN-004",
-        "employee_id": "ATM-SAN-004",
-        "full_name": "P. Venkat Ramana",
-        "role": "Sanitation Inspector",
-        "department": "Public Health & Solid Waste",
-        "assigned_ward": "Ward 3 (Bazaar Street / Clock Tower)",
-        "phone": "+91 94404 56324",
-        "email": "venkat.ramana@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-02T11:30:00Z",
-        "updated_at": "2026-11-02T11:30:00Z"
-    },
-    {
-        "id": "ATM-VOL-005",
-        "employee_id": "ATM-VOL-005",
-        "full_name": "Ravi Kumar",
-        "role": "Field Volunteer",
-        "department": "Citizen Field Corps",
-        "assigned_ward": "Karivena Village (Mandal Zone)",
-        "phone": "+91 98480 67435",
-        "email": "ravi.kumar@volunteer.civicfix.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-03T08:45:00Z",
-        "updated_at": "2026-11-03T08:45:00Z"
-    },
-    {
-        "id": "ATM-VOL-006",
-        "employee_id": "ATM-VOL-006",
-        "full_name": "S. Anusha",
-        "role": "Field Volunteer",
-        "department": "Citizen Field Corps",
-        "assigned_ward": "Ward 2 (Nellore Road / RTC Complex)",
-        "phone": "+91 98481 78546",
-        "email": "anusha.s@volunteer.civicfix.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-03T09:10:00Z",
-        "updated_at": "2026-11-03T09:10:00Z"
-    },
-    {
-        "id": "ATM-ENG-007",
-        "employee_id": "ATM-ENG-007",
-        "full_name": "T. Ramanjaneyulu",
-        "role": "Municipal Engineer",
-        "department": "Town Roads & Infrastructure",
-        "assigned_ward": "Pamulapadu Village (Mandal Zone)",
-        "phone": "+91 94405 89657",
-        "email": "ramanjaneyulu@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-04T14:20:00Z",
-        "updated_at": "2026-11-04T14:20:00Z"
-    },
-    {
-        "id": "ATM-SUP-008",
-        "employee_id": "ATM-SUP-008",
-        "full_name": "Ch. Bhaskar Rao",
-        "role": "Ward Supervisor",
-        "department": "Ward Administration & Public Works",
-        "assigned_ward": "Ward 7 (Indira Nagar / Revenue Colony)",
-        "phone": "+91 94406 90768",
-        "email": "bhaskar.rao@atmakur.ap.gov.in",
-        "status": "ACTIVE",
-        "created_at": "2026-11-04T15:00:00Z",
-        "updated_at": "2026-11-04T15:00:00Z"
-    }
-]
+DEFAULT_SEED_PERSONNEL: List[Dict[str, Any]] = []
 
-DEFAULT_SEED_AUDIT = [
-    {
-        "id": "AUD-001",
-        "timestamp": "2026-11-01T08:00:00Z",
-        "actor": "commissioner_prasad",
-        "action": "WORKFORCE_REGISTRY_INIT",
-        "details": "Municipal workforce registry initialized for Atmakur Municipality (AP_KRN_ATM)"
-    },
-    {
-        "id": "AUD-002",
-        "timestamp": "2026-11-04T16:00:00Z",
-        "actor": "commissioner_prasad",
-        "action": "JURISDICTION_ASSIGNMENT",
-        "details": "Active personnel deployed across Town Wards 1–12 and 12 Mandal Villages"
-    }
-]
+DEFAULT_SEED_AUDIT: List[Dict[str, Any]] = []
+
+
+def normalize_workforce_role(role_str: Optional[str]) -> str:
+    """Normalizes workforce designation strictly to Reviewer (REVIEWER) or Volunteer (VOLUNTEER)."""
+    raw = (role_str or "").strip()
+    lower = raw.lower()
+    if any(k in lower for k in ("head", "commissioner", "municipal_head")):
+        raise ValueError("Municipal Head access cannot be assigned via workforce onboarding.")
+    if "admin" in lower and "volunteer" not in lower and "reviewer" not in lower:
+        raise ValueError("Only Reviewer (REVIEWER) and Volunteer (VOLUNTEER) roles are supported.")
+    if "reviewer" in lower or "triage" in lower:
+        return "Reviewer (REVIEWER)"
+    if "volunteer" in lower or not raw:
+        return "Volunteer (VOLUNTEER)"
+    raise ValueError(f"Unsupported role '{raw}'. Allowed roles: Reviewer (REVIEWER), Volunteer (VOLUNTEER).")
 
 
 class PersonnelStore:
@@ -432,7 +327,13 @@ class PersonnelStore:
                 pass
 
         if role and role.upper() != "ALL":
-            records = [r for r in records if r.get("role", "").lower() == role.lower()]
+            role_low = role.lower().strip()
+            if role_low == "reviewer":
+                records = [r for r in records if "reviewer" in (r.get("role") or "").lower()]
+            elif role_low == "volunteer":
+                records = [r for r in records if "volunteer" in (r.get("role") or "").lower()]
+            else:
+                records = [r for r in records if (r.get("role") or "").lower() == role_low]
         if status and status.upper() != "ALL":
             records = [r for r in records if r.get("status", "").upper() == status.upper()]
         if search:
@@ -496,19 +397,9 @@ class PersonnelStore:
                         f"Staff member with email '{email_clean}' or phone '{phone_clean}' is already registered ({existing_id})."
                     )
 
-        # Auto-generate ID if omitted
-        role = payload.get("role", "Field Volunteer").strip()
-        prefix = "ATM-VOL"
-        if "admin" in role.lower():
-            prefix = "ATM-ADM"
-        elif "engineer" in role.lower():
-            prefix = "ATM-ENG"
-        elif "supervisor" in role.lower():
-            prefix = "ATM-SUP"
-        elif "reviewer" in role.lower() or "triage" in role.lower():
-            prefix = "ATM-REV"
-        elif "sanitation" in role.lower():
-            prefix = "ATM-SAN"
+        # Auto-generate ID if omitted; restrict roles strictly to Reviewer / Volunteer
+        role = normalize_workforce_role(payload.get("role", "Volunteer (VOLUNTEER)"))
+        prefix = "ATM-REV" if "reviewer" in role.lower() else "ATM-VOL"
 
         seq_num = len(records) + 1
         emp_id = payload.get("employee_id") or f"{prefix}-{seq_num:03d}"
@@ -579,6 +470,11 @@ class PersonnelStore:
                     if old_val != new_val:
                         target[k] = new_val
                         modified.append(f"phone: '{old_val}' -> '{new_val}'")
+                elif k == "role":
+                    new_val = normalize_workforce_role(new_val)
+                    if old_val != new_val:
+                        target[k] = new_val
+                        modified.append(f"{k}: '{old_val}' -> '{new_val}'")
                 elif k == "status":
                     new_val = new_val.upper()
                     if old_val != new_val:

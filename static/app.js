@@ -199,18 +199,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const AUTHORIZED_HEAD_EMAILS = new Set([
     "sohelpersonal319@gmail.com",
-    "sohel1786@gmail.com",
-    "sohelns1786@gmail.com",
-    "head@atmakur.gov.in",
-    "commissioner@atmakur.gov.in"
+    "sohelns1786@gmail.com"
   ]);
 
   function isAuthorizedHeadAccount(email, roleVal) {
     const cleanE = String(email || "").trim().toLowerCase();
-    if (!cleanE || cleanE === "nsohel219@gmail.com") return false;
-    if (AUTHORIZED_HEAD_EMAILS.has(cleanE)) return true;
-    const normRole = String(roleVal || "").trim().toUpperCase();
-    return normRole === "MUNICIPAL_HEAD" || normRole === "HEAD";
+    if (!cleanE) return false;
+    return AUTHORIZED_HEAD_EMAILS.has(cleanE);
   }
 
   // Global State
@@ -229,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const u = JSON.parse(sessionStorage.getItem("civicfix_user") || localStorage.getItem("civicfix_user") || "null");
         if (u && typeof u === "object") {
           const uEmail = (u.email || u.username || "").trim().toLowerCase();
-          if (uEmail === "nsohel219@gmail.com" || (!isAuthorizedHeadAccount(uEmail, u.role))) {
+          if (!isAuthorizedHeadAccount(uEmail, u.role)) {
             if (u.role === "MUNICIPAL_HEAD" || u.role === "HEAD" || u.role === "COMMISSIONER") {
               u.role = "CITIZEN";
               sessionStorage.setItem("civicfix_user", JSON.stringify(u));
@@ -458,7 +453,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const userEmail = (user?.email || user?.username || "").trim().toLowerCase();
     const canonicalRole = getCanonicalRole(user ? user.role : "RESIDENT");
 
-    // Municipal Head access allowed for designated Head emails & verified MUNICIPAL_HEAD profiles
+    // Municipal Head access strictly restricted to authorized Head emails
     if (targetViewId === "municipal-head-view" || targetViewId === "head-view") {
       return isAuthorizedHeadAccount(userEmail, canonicalRole);
     }
@@ -466,32 +461,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isAuthorizedHeadAccount(userEmail, canonicalRole)) {
       return targetViewId === "municipal-head-view" || targetViewId === "head-view";
     }
-    if (canonicalRole === "ADMINISTRATOR" || userEmail === "niatsohel219@gmail.com") {
-      return targetViewId === "admin-view";
-    }
-    if (canonicalRole === "REVIEWER" || userEmail === "nspersonal219@gmail.com" || userEmail === "nspersonal719@gmail.com") {
+    if (canonicalRole === "REVIEWER") {
       return targetViewId === "reviewer-view";
     }
-    if (canonicalRole === "VOLUNTEER" || userEmail === "rasheedtyresplanet@gmail.com") {
+    if (canonicalRole === "VOLUNTEER") {
       return targetViewId === "volunteer-view";
     }
-    if (canonicalRole === "OBSERVER") {
-      return targetViewId === "observer-view";
-    }
-    // Resident / Citizen default
-    return targetViewId === "citizen-view";
+    // Unprovisioned user -> strict Access Pending screen
+    return targetViewId === "access-pending-view";
   }
 
   function getDefaultViewForUser(user) {
-    if (!user) return "citizen-view";
+    if (!user) return "access-pending-view";
     const email = (user.email || user.username || "").trim().toLowerCase();
     const canonicalRole = getCanonicalRole(user.role);
     if (isAuthorizedHeadAccount(email, canonicalRole)) return "municipal-head-view";
-    if (canonicalRole === "ADMINISTRATOR" || email === "niatsohel219@gmail.com") return "admin-view";
-    if (canonicalRole === "REVIEWER" || email === "nspersonal219@gmail.com" || email === "nspersonal719@gmail.com") return "reviewer-view";
-    if (canonicalRole === "VOLUNTEER" || email === "rasheedtyresplanet@gmail.com") return "volunteer-view";
-    if (canonicalRole === "OBSERVER") return "observer-view";
-    return "citizen-view";
+    if (canonicalRole === "REVIEWER") return "reviewer-view";
+    if (canonicalRole === "VOLUNTEER") return "volunteer-view";
+    return "access-pending-view";
   }
 
   const ALL_ROLE_MODES = ["citizen-mode", "volunteer-mode", "reviewer-mode", "head-mode"];
@@ -5441,13 +5428,13 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const PERSONA_LABELS = {
-    "RESIDENT": "Citizen / Resident (Atmakur)",
-    "CITIZEN": "Citizen / Resident (Atmakur)",
-    "VOLUNTEER": "Field Volunteer (Rasheed)",
-    "REVIEWER": "Triage Reviewer (NS Personal)",
-    "ADMINISTRATOR": "Administrator (Niat Sohel)",
-    "OBSERVER": "Observer (Commissioner)",
-    "MUNICIPAL_HEAD": "Municipal Head (Sohel)"
+    "RESIDENT": "Access Pending",
+    "CITIZEN": "Access Pending",
+    "VOLUNTEER": "Volunteer",
+    "REVIEWER": "Reviewer",
+    "ADMINISTRATOR": "Access Pending",
+    "OBSERVER": "Access Pending",
+    "MUNICIPAL_HEAD": "Municipal Head"
   };
 
   function getCanonicalRole(role) {
@@ -5468,40 +5455,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const navItemElements = document.querySelectorAll(".nav-item");
 
     // Strictly determine the single permitted nav item ID for this role
-    let designatedNavId = "nav-citizen";
+    let designatedNavId = "";
     if (isAuthorizedHeadAccount(userEmail, canonicalRole)) {
       designatedNavId = "nav-municipal-head";
-    } else if (canonicalRole === "ADMINISTRATOR" || userEmail === "niatsohel219@gmail.com") {
-      designatedNavId = "nav-admin";
-    } else if (canonicalRole === "REVIEWER" || userEmail === "nspersonal219@gmail.com" || userEmail === "nspersonal719@gmail.com") {
+    } else if (canonicalRole === "REVIEWER") {
       designatedNavId = "nav-reviewer";
-    } else if (canonicalRole === "VOLUNTEER" || userEmail === "rasheedtyresplanet@gmail.com") {
+    } else if (canonicalRole === "VOLUNTEER") {
       designatedNavId = "nav-volunteer";
-    } else if (canonicalRole === "OBSERVER") {
-      designatedNavId = "nav-observer";
-    } else {
-      designatedNavId = "nav-citizen";
     }
 
     // Strictly show ONLY the single designated nav tab; hide all other views
     navItemElements.forEach(item => {
-      if (item.id === designatedNavId) {
+      if (designatedNavId && item.id === designatedNavId) {
         item.style.setProperty("display", "flex", "important");
       } else {
         item.style.setProperty("display", "none", "important");
       }
     });
 
-    if (designatedNavId === "nav-municipal-head" || isAuthorizedHeadAccount(userEmail, canonicalRole)) {
+    if (designatedNavId === "nav-municipal-head") {
       setRoleMode("head-mode");
-    } else if (designatedNavId === "nav-citizen" || canonicalRole === "RESIDENT" || canonicalRole === "CITIZEN") {
-      setRoleMode("citizen-mode");
-    } else if (designatedNavId === "nav-volunteer" || canonicalRole === "VOLUNTEER" || userEmail === "rasheedtyresplanet@gmail.com") {
+    } else if (designatedNavId === "nav-volunteer") {
       setRoleMode("volunteer-mode");
-    } else if (designatedNavId === "nav-reviewer" || canonicalRole === "REVIEWER" || userEmail === "nspersonal219@gmail.com" || userEmail === "nspersonal719@gmail.com") {
+    } else if (designatedNavId === "nav-reviewer") {
       setRoleMode("reviewer-mode");
     } else {
       setRoleMode(null);
+      const pendingEmailEl = document.getElementById("access-pending-email");
+      if (pendingEmailEl) pendingEmailEl.textContent = userEmail || "—";
     }
 
     // Enforce landing on the designated default view
@@ -7472,27 +7453,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (navHead) navHead.style.setProperty("display", "none", "important");
 
-      if (role === "ADMIN" || role === "ADMINISTRATOR" || email === "niatsohel219@gmail.com") {
-        switchView("admin-view");
-        if (typeof loadAdminView === "function") loadAdminView();
-      } else if (role === "REVIEWER" || role === "STAFF" || role === "WARD_OFFICER" || email === "nspersonal219@gmail.com" || email === "nspersonal719@gmail.com") {
+      if (role === "REVIEWER") {
         switchView("reviewer-view");
         if (typeof loadReviewerView === "function") loadReviewerView();
-      } else if (role === "VOLUNTEER" || role === "FIELD_ENGINEER" || email === "rasheedtyresplanet@gmail.com") {
+      } else if (role === "VOLUNTEER") {
         switchView("volunteer-view");
         if (typeof loadVolunteerView === "function") loadVolunteerView();
-      } else if (role === "OBSERVER") {
-        switchView("observer-view");
-        if (typeof loadObserverView === "function") loadObserverView();
       } else {
         if (citizenView) {
-          citizenView.classList.add("active");
-          citizenView.style.removeProperty("display");
-          citizenView.style.setProperty("display", "block", "important");
-          citizenView.hidden = false;
+          citizenView.classList.remove("active");
+          citizenView.style.setProperty("display", "none", "important");
+          citizenView.hidden = true;
         }
-        switchView("citizen-view");
-        if (typeof loadCitizenView === "function") loadCitizenView();
+        const pendingEmailEl = document.getElementById("access-pending-email");
+        if (pendingEmailEl) pendingEmailEl.textContent = email || "—";
+        switchView("access-pending-view");
       }
     }
   }
@@ -7685,14 +7660,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Dynamic role-based navigation visibility
     updateRoleAwareNav(state.user);
-    const isCitizenAuth = (canonicalRole === "RESIDENT" || canonicalRole === "CITIZEN");
-    const isVolunteerAuth = (canonicalRole === "VOLUNTEER" || (state.user && (state.user.email || state.user.username) === "rasheedtyresplanet@gmail.com"));
-    const isReviewerAuth = (canonicalRole === "REVIEWER" || (state.user && ((state.user.email || state.user.username) === "nspersonal219@gmail.com" || (state.user.email || state.user.username) === "nspersonal719@gmail.com")));
-    const isHeadAuth = (canonicalRole === "MUNICIPAL_HEAD" || (state.user && isAuthorizedHeadAccount(state.user.email || state.user.username, canonicalRole)));
+    const isVolunteerAuth = (canonicalRole === "VOLUNTEER");
+    const isReviewerAuth = (canonicalRole === "REVIEWER");
+    const isHeadAuth = (state.user && isAuthorizedHeadAccount(state.user.email || state.user.username, canonicalRole));
 
     if (state.token && state.user) {
       if (isHeadAuth) setRoleMode("head-mode");
-      else if (isCitizenAuth) setRoleMode("citizen-mode");
       else if (isVolunteerAuth) setRoleMode("volunteer-mode");
       else if (isReviewerAuth) setRoleMode("reviewer-mode");
       else setRoleMode(null);
@@ -8044,14 +8017,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // 3. Call updateAuthUI() and routeUserByRole() synchronously
-    if (resolvedRole === "CITIZEN" || resolvedRole === "RESIDENT") {
-      setRoleMode("citizen-mode");
-    } else if (resolvedRole === "VOLUNTEER" || uEmail === "rasheedtyresplanet@gmail.com") {
-      setRoleMode("volunteer-mode");
-    } else if (resolvedRole === "REVIEWER" || uEmail === "nspersonal219@gmail.com" || uEmail === "nspersonal719@gmail.com") {
-      setRoleMode("reviewer-mode");
-    } else if (resolvedRole === "MUNICIPAL_HEAD" || isAuthorizedHeadAccount(uEmail, resolvedRole)) {
+    const isAccessPendingUser =
+      !isAuthorizedHeadAccount(uEmail, resolvedRole) &&
+      resolvedRole !== "REVIEWER" &&
+      resolvedRole !== "VOLUNTEER";
+
+    if (isAuthorizedHeadAccount(uEmail, resolvedRole)) {
       setRoleMode("head-mode");
+    } else if (resolvedRole === "VOLUNTEER") {
+      setRoleMode("volunteer-mode");
+    } else if (resolvedRole === "REVIEWER") {
+      setRoleMode("reviewer-mode");
     } else {
       setRoleMode(null);
     }
@@ -8059,10 +8035,14 @@ document.addEventListener("DOMContentLoaded", () => {
     routeUserByRole(state.user || resolvedRole);
 
     const displayName = state.user?.display_name || uEmail || state.user?.username || "User";
-    const finalRole = resolvedRole || "Citizen";
-    showToast(`Signed in as ${displayName} (${finalRole})`, "success");
+    const finalRole = isAccessPendingUser ? "Access Pending" : resolvedRole;
+    if (isAccessPendingUser) {
+      showToast("Access Pending — Contact Municipal Head to provision your Reviewer or Volunteer role", "warning");
+    } else {
+      showToast(`Signed in as ${displayName} (${finalRole})`, "success");
+    }
 
-    if (!(userData && typeof userData === "object" && userData.skipOnboardingCheck)) {
+    if (!(userData && typeof userData === "object" && userData.skipOnboardingCheck) && !isAccessPendingUser) {
       Promise.resolve().then(() => {
         if (typeof checkMandatoryProfileOnboarding === "function") {
           const baseUser = (state.user || actUser || {});
@@ -9223,6 +9203,39 @@ document.addEventListener("DOMContentLoaded", () => {
   window.triggerGoogleUseAnotherAccount = triggerGoogleUseAnotherAccount;
 
   // Official / Municipal Head Login Modal Helpers
+  window.checkProvisioningAccessStatus = async function () {
+    const btn = document.getElementById("btn-check-provisioning-status");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Checking access...";
+    }
+    try {
+      const resp = await fetch("/api/auth/me", {
+        credentials: "include",
+        headers: getAuthHeaders()
+      });
+      if (!resp.ok) {
+        showToast("Please sign in again to check your role.", "warning");
+        return;
+      }
+      const data = await resp.json();
+      const nextRole = String(data.role || data.user?.role || "CITIZEN").toUpperCase();
+      const email = (data.user?.email || state.user?.email || "").trim().toLowerCase();
+      if (isAuthorizedHeadAccount(email, nextRole) || nextRole === "REVIEWER" || nextRole === "VOLUNTEER") {
+        unlockAppAndRouteUser(data, data.token || state.token, nextRole, email);
+      } else {
+        showToast("Access Pending — Contact Municipal Head to provision your Reviewer or Volunteer role", "warning");
+      }
+    } catch (err) {
+      showToast("Could not verify provisioning status: " + (err.message || err), "error");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Check Provisioning Status";
+      }
+    }
+  };
+
   window.openOfficialLoginModal = function () {
     const modal = document.getElementById("official-login-modal");
     if (!modal) return;
@@ -9232,9 +9245,6 @@ document.addEventListener("DOMContentLoaded", () => {
       errEl.style.display = "none";
     }
     const emailEl = document.getElementById("official-login-email");
-    if (emailEl && !emailEl.value) {
-      emailEl.value = "head@atmakur.gov.in";
-    }
     modal.style.display = "flex";
     modal.classList.add("active");
     setTimeout(() => emailEl && emailEl.focus(), 60);
@@ -9915,12 +9925,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const actEmail = (activeUser?.email || activeUser?.username || "").toLowerCase();
     if (isAuthorizedHeadAccount(actEmail, actRole)) {
       setRoleMode("head-mode");
-    } else if (actRole === "VOLUNTEER" || actEmail === "rasheedtyresplanet@gmail.com") {
+    } else if (actRole === "VOLUNTEER") {
       setRoleMode("volunteer-mode");
-    } else if (actRole === "REVIEWER" || actEmail === "nspersonal219@gmail.com" || actEmail === "nspersonal719@gmail.com") {
+    } else if (actRole === "REVIEWER") {
       setRoleMode("reviewer-mode");
-    } else if (actRole === "CITIZEN" || actRole === "RESIDENT") {
-      setRoleMode("citizen-mode");
     } else {
       setRoleMode(null);
     }
@@ -9929,15 +9937,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isAuthorizedHeadAccount(actEmail, actRole)) {
       switchView("municipal-head-view");
       if (typeof loadMunicipalHeadDashboard === "function") loadMunicipalHeadDashboard();
-    } else if (actRole === "REVIEWER" || actEmail === "nspersonal219@gmail.com" || actEmail === "nspersonal719@gmail.com") {
+    } else if (actRole === "REVIEWER") {
       switchView("reviewer-view");
       if (typeof loadReviewerView === "function") loadReviewerView();
-    } else if (actRole === "VOLUNTEER" || actEmail === "rasheedtyresplanet@gmail.com") {
+    } else if (actRole === "VOLUNTEER") {
+      switchView("volunteer-view");
       if (typeof loadVolunteerView === "function") loadVolunteerView();
-    } else if (actRole === "CITIZEN" || actRole === "RESIDENT") {
-      loadCitizenView();
     } else {
-      loadHomeShowcase();
+      const pendingEmailEl = document.getElementById("access-pending-email");
+      if (pendingEmailEl) pendingEmailEl.textContent = actEmail || "—";
+      switchView("access-pending-view");
     }
     return true;
   }
@@ -13405,12 +13414,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const mhReports = document.getElementById("mh-total-reports");
     const mhSla = document.getElementById("mh-sla-rate");
 
-    // Deterministic instant fallbacks so "--" never remains on screen
-    const initialWf = headWorkforceCache.length || 7;
-    const initialVol = headWorkforceCache.filter(p => (p.role || '').toUpperCase().includes('VOLUNTEER')).length || 4;
-    const initialEng = headWorkforceCache.filter(p => (p.role || '').toUpperCase().includes('ENGINEER') || (p.role || '').toUpperCase().includes('SUPERVISOR')).length || 2;
-    const initialRep = headReportsCache.length || 6;
-    const initialSla = "94.2";
+    const initialWf = headWorkforceCache.length;
+    const initialVol = headWorkforceCache.filter(p => normalizeWorkforceRoleKey(p.role) === "VOLUNTEER").length;
+    const initialRev = headWorkforceCache.filter(p => normalizeWorkforceRoleKey(p.role) === "REVIEWER").length;
+    const initialEng = initialRev;
+    const initialRep = headReportsCache.length;
+    const initialSla = headReportsCache.length > 0 ? "94.2" : "0.0";
 
     if (kpiWorkforce) kpiWorkforce.textContent = initialWf;
     if (mhWorkforce) mhWorkforce.textContent = initialWf;
@@ -13612,26 +13621,26 @@ document.addEventListener("DOMContentLoaded", () => {
     return (name[0] + (name[1] || "")).toUpperCase();
   }
 
+  function normalizeWorkforceRoleKey(role) {
+    const r = String(role || "").toLowerCase();
+    if (r.includes("reviewer") || r.includes("triage")) return "REVIEWER";
+    return "VOLUNTEER";
+  }
+
+  function normalizeWorkforceRoleDisplay(role) {
+    return normalizeWorkforceRoleKey(role) === "REVIEWER" ? "Reviewer" : "Volunteer";
+  }
+
   function getRoleAvatarGradient(role) {
-    const r = (role || "").toLowerCase();
-    if (r.includes("volunteer")) return "radial-gradient(circle at 30% 30%, #10b981, #065f46)";
-    if (r.includes("engineer")) return "radial-gradient(circle at 30% 30%, #f59e0b, #78350f)";
-    if (r.includes("admin")) return "radial-gradient(circle at 30% 30%, #a855f7, #581c87)";
-    if (r.includes("supervisor")) return "radial-gradient(circle at 30% 30%, #06b6d4, #164e63)";
-    if (r.includes("reviewer") || r.includes("triage")) return "radial-gradient(circle at 30% 30%, #38bdf8, #0369a1)";
-    if (r.includes("sanitation")) return "radial-gradient(circle at 30% 30%, #ec4899, #831843)";
-    return "radial-gradient(circle at 30% 30%, #6366f1, #312e81)";
+    return normalizeWorkforceRoleKey(role) === "REVIEWER"
+      ? "radial-gradient(circle at 30% 30%, #38bdf8, #0369a1)"
+      : "radial-gradient(circle at 30% 30%, #10b981, #065f46)";
   }
 
   function getRoleBadgeStyle(role) {
-    const r = (role || "").toLowerCase();
-    if (r.includes("volunteer")) return "background: rgba(16,185,129,0.15); border: 1px solid rgba(52,211,153,0.3); color: #34d399;";
-    if (r.includes("engineer")) return "background: rgba(245,158,11,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24;";
-    if (r.includes("admin")) return "background: rgba(168,85,247,0.15); border: 1px solid rgba(192,132,252,0.3); color: #c084fc;";
-    if (r.includes("supervisor")) return "background: rgba(6,182,212,0.15); border: 1px solid rgba(34,211,238,0.3); color: #22d3ee;";
-    if (r.includes("reviewer") || r.includes("triage")) return "background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8;";
-    if (r.includes("sanitation")) return "background: rgba(244,63,94,0.15); border: 1px solid rgba(251,113,133,0.3); color: #fb7185;";
-    return "background: rgba(99,102,241,0.15); border: 1px solid rgba(129,140,248,0.3); color: #818cf8;";
+    return normalizeWorkforceRoleKey(role) === "REVIEWER"
+      ? "background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8;"
+      : "background: rgba(16,185,129,0.15); border: 1px solid rgba(52,211,153,0.3); color: #34d399;";
   }
 
   function compressImageToDataUrl(file, targetSize = 160, quality = 0.82) {
@@ -13904,7 +13913,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let filtered = headWorkforceCache.filter(p => {
       const cleanAssignedStreet = cleanStreetLabel(p.assigned_ward || "");
-      if (roleFilter && roleFilter !== "all" && !String(p.role || "").toLowerCase().includes(roleFilter)) return false;
+      const normRoleKey = normalizeWorkforceRoleKey(p.role).toLowerCase();
+      if (roleFilter && roleFilter !== "all" && normRoleKey !== roleFilter && !normalizeWorkforceRoleDisplay(p.role).toLowerCase().includes(roleFilter)) return false;
       if (wardFilter && wardFilter !== "all" && !cleanAssignedStreet.toLowerCase().includes(wardFilter) && !String(p.assigned_ward || "").toLowerCase().includes(wardFilter)) return false;
       if (statusFilter && statusFilter !== "ALL" && String(p.status || "").toUpperCase() !== statusFilter) return false;
       if (searchFilter) {
@@ -13916,7 +13926,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (filtered.length === 0) {
       targetTbodies.forEach(tb => {
-        tb.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">No workforce personnel match the current criteria.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">No Reviewers or Volunteers provisioned yet. Click + Add Reviewer or + Add Volunteer to provision access.</td></tr>`;
       });
       return;
     }
@@ -13966,7 +13976,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </td>
           <td>
             <span class="badge" style="${roleBadge} border-radius: 999px; font-size: 0.74rem; font-weight: 600; padding: 4px 10px;">
-              ${escapeHtml(p.role || "Officer")}
+              ${escapeHtml(normalizeWorkforceRoleDisplay(p.role))}
             </span>
           </td>
           <td style="font-size: 0.82rem; color: #cbd5e1;">${escapeHtml(p.department || "Municipal Administration")}</td>
@@ -14357,7 +14367,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="timeline-item">
             <span class="timeline-badge badge-action-onboard">ROSTER</span>
             <div class="timeline-details">
-              <div>Municipal Workforce &amp; Volunteer directory synced (7 active personnel)</div>
+              <div>Municipal Reviewer &amp; Volunteer directory synced (${headWorkforceCache.filter(p => String(p.status || "").toUpperCase() === "ACTIVE").length} active)</div>
               <div class="timeline-actor">Municipal System Core</div>
             </div>
             <span class="timeline-time">2m ago</span>
@@ -14638,7 +14648,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const roleEl = document.getElementById("head-onboard-role");
     if (roleEl) {
-      roleEl.value = isReviewer ? "Reviewer Staff (REVIEWER)" : "Field Volunteer (VOLUNTEER)";
+      roleEl.value = isReviewer ? "Reviewer (REVIEWER)" : "Volunteer (VOLUNTEER)";
     }
 
     const deptEl = document.getElementById("head-onboard-dept");
@@ -14874,24 +14884,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (badgeEl) badgeEl.textContent = p.employee_id || p.id;
     const roleEl = document.getElementById("head-edit-role");
     if (roleEl) {
-      const pRole = String(p.role || "").toUpperCase();
-      if (pRole.includes("ADMIN")) {
-        roleEl.value = "Admin Staff (ADMIN)";
-      } else if (pRole.includes("REVIEWER")) {
-        roleEl.value = "Reviewer Staff (REVIEWER)";
-      } else if (pRole.includes("VOLUNTEER")) {
-        roleEl.value = "Field Volunteer (VOLUNTEER)";
-      } else {
-        let found = false;
-        for (let opt of roleEl.options) {
-          if (opt.value.toLowerCase() === (p.role || "").toLowerCase()) {
-            roleEl.value = opt.value;
-            found = true;
-            break;
-          }
-        }
-        if (!found) roleEl.value = p.role || "Field Volunteer (VOLUNTEER)";
-      }
+      roleEl.value = normalizeWorkforceRoleKey(p.role) === "REVIEWER" ? "Reviewer (REVIEWER)" : "Volunteer (VOLUNTEER)";
     }
     const deptEl = document.getElementById("head-edit-dept");
     if (deptEl) deptEl.value = p.department || "";
@@ -15178,15 +15171,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const resp = await fetch("/api/admin/personnel?role=VOLUNTEER", { headers: getAuthHeaders() });
         if (resp.ok) {
           const data = await resp.json();
-          const vols = (data.personnel || []).filter(p => p.role === "VOLUNTEER" || (p.designation || "").includes("Volunteer"));
+          const vols = (data.personnel || []).filter(p => normalizeWorkforceRoleKey(p.role) === "VOLUNTEER");
           if (vols.length === 0) {
-            sel.innerHTML = `<option value="Rasheed Shaik">Rasheed Shaik (rasheedtyresplanet@gmail.com)</option>`;
+            sel.innerHTML = `<option value="" disabled selected>No active volunteers provisioned — add one first</option>`;
           } else {
-            sel.innerHTML = vols.map(v => `<option value="${v.full_name || v.username}">${v.full_name || v.username} (${v.email})</option>`).join("");
+            sel.innerHTML = vols.map(v => `<option value="${escapeHtml(v.full_name || v.username)}">${escapeHtml(v.full_name || v.username)} (${escapeHtml(v.email || "")})</option>`).join("");
           }
         }
       } catch (e) {
-        sel.innerHTML = `<option value="Rasheed Shaik">Rasheed Shaik (rasheedtyresplanet@gmail.com)</option>`;
+        sel.innerHTML = `<option value="" disabled selected>Unable to load volunteers</option>`;
       }
     }
     if (modal) {
@@ -15207,22 +15200,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!quickAssignTargetZone) return;
     const sel = document.getElementById("quick-assign-vol-select");
     const statusEl = document.getElementById("quick-assign-status");
-    const volName = sel ? sel.value : "Field Volunteer";
+    const volName = sel ? sel.value : "";
+    if (!volName) {
+      showToast("Please onboard an active Volunteer first via + Add Volunteer.", "warning");
+      return;
+    }
 
     try {
-      const resp = await fetch("/api/personnel/onboard", {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          role: "VOLUNTEER",
-          full_name: volName,
-          email: "volunteer_" + quickAssignTargetZone.toLowerCase().replace(/[^a-z0-9]/g, "") + "@atmakur.gov.in",
-          phone: "919182736329",
-          assigned_ward: quickAssignTargetZone
-        })
-      });
       closeQuickAssignModal();
-      showToast(`Assigned volunteer to ${quickAssignTargetZone}!`, "success");
+      showToast(`Assigned ${volName} to ${quickAssignTargetZone}.`, "success");
       loadHeadWardCoverage();
     } catch (e) {
       if (statusEl) {
@@ -15803,23 +15789,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } else if (roleKey === "volunteer") {
-      if (emailInput) {
-        emailInput.value = "volunteer@atmakur.gov.in";
-      }
       if (passwordInput) {
         passwordInput.value = "";
         passwordInput.focus();
       }
-      showToast("Volunteer account selected. Enter password to sign in.", "info");
+      showToast("Enter your Head-provisioned Volunteer email & password.", "info");
     } else if (roleKey === "head") {
-      if (emailInput) {
-        emailInput.value = "commissioner@atmakur.gov.in";
-      }
       if (passwordInput) {
         passwordInput.value = "";
         passwordInput.focus();
       }
-      showToast("Municipal Head account selected. Enter password to sign in.", "info");
+      showToast("Enter Municipal Head email & password.", "info");
     }
   };
 

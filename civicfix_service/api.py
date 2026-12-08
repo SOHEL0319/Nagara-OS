@@ -924,8 +924,8 @@ class FirebaseLoginRequest(BaseModel):
     demo_mode: Optional[bool] = Field(None, description="Optional demo mode flag")
 
 class GoogleDemoFallbackRequest(BaseModel):
-    email: Optional[str] = Field("nsohel219@gmail.com", description="Citizen Google email")
-    name: Optional[str] = Field(None, description="Citizen display name")
+    email: Optional[str] = Field(None, description="Google account email")
+    name: Optional[str] = Field(None, description="Display name")
     id_token: Optional[str] = Field(None, description="Client token if provided")
     demo_mode: Optional[bool] = Field(True, description="Demo mode flag")
 
@@ -1051,18 +1051,20 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
                     logger.debug(f"[Firebase Login] tokeninfo probe note: {tokeninfo_err}")
 
     from core.firebase_auth import AuthServiceUnavailableError
+    raw_payload_email = (payload.email or "").strip().lower() if payload and payload.email else ""
     can_demo_fallback = is_demo_env and not is_expired and not token_str.startswith("INVALID_") and (
-        is_explicit_demo
-        or isinstance(verification_err, AuthServiceUnavailableError)
-        or bool(payload.email)
-        or (bool(decoded) and bool(decoded.get("uid")))
+        bool(raw_payload_email and "@" in raw_payload_email)
+        and (
+            is_explicit_demo
+            or isinstance(verification_err, AuthServiceUnavailableError)
+            or bool(payload.email)
+            or (bool(decoded) and bool(decoded.get("uid")))
+        )
     )
 
     if not decoded or "uid" not in decoded:
         if can_demo_fallback:
-            fallback_email = (payload.email or "nsohel219@gmail.com").strip().lower()
-            if "@" not in fallback_email:
-                fallback_email = "nsohel219@gmail.com"
+            fallback_email = raw_payload_email
             demo_name = payload.name or fallback_email.split("@")[0].capitalize()
             demo_uid = f"demo_google_{fallback_email.replace('@', '_').replace('.', '_')}"
             decoded = {
@@ -1093,26 +1095,28 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         role_name = resolved.get("role_name", "ADMIN" if role == Role.ADMINISTRATOR else role.value.upper())
         redirect_view = resolved["redirect_view"]
         display_name = resolved.get("display_name", decoded.get("name") or clean_email.split("@")[0].capitalize())
+        is_provisioned = True
+        access_pending = False
     else:
         role = get_backend_assigned_role(email, uid, decoded)
         canonical = Role.canonical(role)
-        redirect_views = {
-            Role.MUNICIPAL_HEAD: "municipal-head-view",
-            Role.ADMINISTRATOR: "admin-view",
-            Role.REVIEWER: "reviewer-view",
-            Role.VOLUNTEER: "volunteer-view",
-            Role.RESIDENT: "citizen-view",
-            Role.OBSERVER: "observer-view",
-        }
-        redirect_view = redirect_views.get(canonical, "citizen-view")
-        role_name = "CITIZEN" if canonical == Role.RESIDENT else ("ADMIN" if canonical == Role.ADMINISTRATOR else canonical.value.upper())
+        # Strict Head-controlled provisioning: non-Head, non-provisioned emails cannot enter Reviewer/Volunteer dashboards
+        if clean_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and canonical in (Role.MUNICIPAL_HEAD, Role.REVIEWER, Role.VOLUNTEER, Role.ADMINISTRATOR):
+            role = Role.RESIDENT
+            canonical = Role.RESIDENT
+        is_provisioned = clean_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS
+        access_pending = not is_provisioned
+        redirect_view = "municipal-head-view" if is_provisioned else "access-pending-view"
+        role_name = "MUNICIPAL_HEAD" if is_provisioned else "CITIZEN"
         display_name = decoded.get("name") or (clean_email.split("@")[0].capitalize() if clean_email else uid)
 
     # Hard-lock Municipal Head strictly to AUTHORIZED_MUNICIPAL_HEAD_EMAILS
     if clean_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
         role = Role.RESIDENT
         role_name = "CITIZEN"
-        redirect_view = "citizen-view"
+        redirect_view = "access-pending-view"
+        is_provisioned = False
+        access_pending = True
         display_name = decoded.get("name") or (clean_email.split("@")[0].capitalize() if clean_email else uid)
 
     if clean_email and "@" in clean_email:
@@ -1211,6 +1215,8 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
         "name": display_name,
         "role": role_name,
         "redirect_view": redirect_view,
+        "is_provisioned": is_provisioned,
+        "access_pending": access_pending,
         "is_complete": profile_is_complete,
         "profile": profile_data,
         "user": user_dict
@@ -1219,45 +1225,41 @@ def firebase_login(payload: FirebaseLoginRequest, response: Response, request: R
 @app.post("/api/auth/google-demo-fallback")
 def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
     """
-    Dedicated offline/local demo authentication fallback for Continue with Google.
-    Provides immediate zero-friction municipal citizen authentication when Google Firebase OAuth
-    is unreachable or running in local demonstration mode.
+    Local Google demonstration login resolver.
+    Requires an explicit email and resolves roles strictly via Head-provisioned registry.
     """
-    req_email = (payload.email if payload and payload.email else "nsohel219@gmail.com").strip().lower()
+    req_email = (payload.email if payload and payload.email else "").strip().lower()
     if not req_email or "@" not in req_email:
-        req_email = "nsohel219@gmail.com"
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Explicit email address is required."
+        )
 
-    req_name = (payload.name if payload and payload.name else None) or ("NS Sohel" if req_email == "nsohel219@gmail.com" else req_email.split("@")[0].capitalize())
+    req_name = (payload.name if payload and payload.name else None) or req_email.split("@")[0].capitalize()
     demo_uid = f"demo_google_{req_email.replace('@', '_').replace('.', '_')}"
 
     resolved = resolve_email_role(req_email)
     if resolved.get("is_mapped"):
         role = resolved["role"]
-        role_name = resolved.get("role_name", "ADMIN" if role == Role.ADMINISTRATOR else role.value.upper())
+        role_name = resolved.get("role_name", role.value.upper())
         redirect_view = resolved["redirect_view"]
         display_name = resolved.get("display_name", req_name)
+        is_provisioned = True
+        access_pending = False
     else:
         role = Role.RESIDENT
         role_name = "CITIZEN"
-        redirect_view = "citizen-view"
+        redirect_view = "access-pending-view"
         display_name = req_name
+        is_provisioned = False
+        access_pending = True
 
-    # Hard-lock Municipal Head to designated Municipal Head accounts
-    is_demo_head_allowed = req_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS
-    if not is_demo_head_allowed and req_email != "nsohel219@gmail.com":
-        try:
-            _demo_prof = get_db().get_user_profile(email=req_email)
-            if str((_demo_prof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD":
-                is_demo_head_allowed = True
-                role = Role.MUNICIPAL_HEAD
-                role_name = "MUNICIPAL_HEAD"
-                redirect_view = "municipal-head-view"
-        except Exception:
-            pass
-    if (not is_demo_head_allowed or req_email == "nsohel219@gmail.com") and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
+    if req_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and (role == Role.MUNICIPAL_HEAD or role_name == "MUNICIPAL_HEAD"):
         role = Role.RESIDENT
         role_name = "CITIZEN"
-        redirect_view = "citizen-view"
+        redirect_view = "access-pending-view"
+        is_provisioned = False
+        access_pending = True
         display_name = req_name
 
     user = AuthenticatedUser(
@@ -1289,6 +1291,8 @@ def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
     user_dict = user.to_dict()
     user_dict["name"] = display_name
     user_dict["citizen_uid"] = demo_citizen_uid
+    user_dict["is_provisioned"] = is_provisioned
+    user_dict["access_pending"] = access_pending
     if getattr(user, "raw_role", None) in ("citizen", "staff"):
         user_dict["role"] = user.raw_role
     else:
@@ -1303,6 +1307,8 @@ def google_demo_fallback(payload: GoogleDemoFallbackRequest = None):
         "email": req_email,
         "role": role_name,
         "redirect_view": redirect_view,
+        "is_provisioned": is_provisioned,
+        "access_pending": access_pending,
         "user": user_dict,
         "provider": "google_demo_fallback"
     }
@@ -1405,23 +1411,16 @@ def login(payload: LoginRequest, request: Request = None):
                 )
             canon = user.canonical_role
             if canon == Role.MUNICIPAL_HEAD and clean_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
-                is_db_head = False
-                try:
-                    _uprof = get_db().get_user_profile(email=clean_email)
-                    is_db_head = str((_uprof or {}).get("role", "")).strip().upper() == "MUNICIPAL_HEAD"
-                except Exception:
-                    pass
-                if not is_db_head or clean_email == "nsohel219@gmail.com":
-                    canon = Role.RESIDENT
+                canon = Role.RESIDENT
             redirect_views = {
                 Role.MUNICIPAL_HEAD: "municipal-head-view",
                 Role.ADMINISTRATOR: "admin-view",
                 Role.REVIEWER: "reviewer-view",
                 Role.VOLUNTEER: "volunteer-view",
-                Role.RESIDENT: "citizen-view",
+                Role.RESIDENT: "access-pending-view",
                 Role.OBSERVER: "observer-view",
             }
-            redirect_view = redirect_views.get(canon, "citizen-view")
+            redirect_view = redirect_views.get(canon, "access-pending-view")
             role_str = "CITIZEN" if canon == Role.RESIDENT else ("ADMIN" if canon == Role.ADMINISTRATOR else canon.value.upper())
             token = create_access_token(
                 username=user.username,
@@ -1591,12 +1590,11 @@ def demo_login(payload: DemoLoginRequest, request: Request = None):
 
     p_key = payload.persona.lower().strip()
 
-    # Reject privileged staff persona keys and staff email bypasses
+    # Reject privileged staff persona keys and privileged email bypasses
     privileged_keys = {
-        "sohelpersonal319@gmail.com", "municipal_head", "head", "commissioner",
-        "niatsohel219@gmail.com", "admin", "administrator",
-        "nspersonal219@gmail.com", "reviewer",
-        "rasheedtyresplanet@gmail.com", "volunteer"
+        "sohelpersonal319@gmail.com", "sohelns1786@gmail.com",
+        "municipal_head", "head", "commissioner",
+        "admin", "administrator", "reviewer", "volunteer"
     }
     if p_key in privileged_keys:
         raise HTTPException(
@@ -1700,8 +1698,8 @@ def demo_login(payload: DemoLoginRequest, request: Request = None):
 
 
 @app.get("/api/auth/me")
-def get_me(request: Request, current_user: Optional[AuthenticatedUser] = Depends(get_current_user_optional)):
-    """Returns verified user identity, citizen_uid, profile completeness, and role for active session (Bearer or HttpOnly cookie)."""
+def get_me(request: Request, response: Response, current_user: Optional[AuthenticatedUser] = Depends(get_current_user_optional)):
+    """Returns verified user identity, citizen_uid, profile completeness, and live Head-provisioned role (Bearer or HttpOnly cookie)."""
     if current_user is None and request is not None:
         cookie_tok = (request.cookies.get("civicfix_session") or "").strip()
         if cookie_tok:
@@ -1717,22 +1715,55 @@ def get_me(request: Request, current_user: Optional[AuthenticatedUser] = Depends
     clean_ident = (current_user.email or current_user.username or "").strip().lower()
     active_db = get_db()
     prof = None
+    is_provisioned = False
+    access_pending = True
+    refreshed_token = None
     if "@" in clean_ident:
         try:
             resolved = resolve_role_for_email(clean_ident, db=active_db)
+            resolved_role = resolved["role"]
             resolved_role_name = resolved.get("role_name", "CITIZEN")
+            is_provisioned = bool(resolved.get("is_provisioned", resolved.get("is_mapped", False)))
+            access_pending = bool(resolved.get("access_pending", not is_provisioned))
             user_dict["role"] = resolved_role_name
-            user_dict["canonical_role"] = resolved["role"].value if hasattr(resolved["role"], "value") else str(resolved["role"]).lower()
-            user_dict["redirect_view"] = resolved.get("redirect_view", "citizen-view")
+            user_dict["canonical_role"] = resolved_role.value if hasattr(resolved_role, "value") else str(resolved_role).lower()
+            user_dict["redirect_view"] = resolved.get("redirect_view", "access-pending-view")
+            user_dict["is_provisioned"] = is_provisioned
+            user_dict["access_pending"] = access_pending
             prof = active_db.get_user_profile(email=clean_ident, default_role=resolved_role_name)
             if prof:
                 prof["role"] = resolved_role_name
+            refreshed_token = create_access_token(
+                username=clean_ident,
+                role=resolved_role,
+                display_name=resolved.get("display_name") or current_user.display_name,
+                email=clean_ident,
+            )
+            if response is not None and refreshed_token:
+                is_https = bool(
+                    request is not None and (
+                        request.url.scheme == "https"
+                        or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+                    )
+                )
+                response.set_cookie(
+                    key="civicfix_session",
+                    value=refreshed_token,
+                    httponly=True,
+                    samesite="lax",
+                    secure=is_https,
+                    path="/",
+                )
         except Exception:
             prof = None
     if clean_ident not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS and str(user_dict.get("role", "")).lower() in ("municipal_head", "head"):
         user_dict["role"] = "CITIZEN"
         user_dict["canonical_role"] = "resident"
-        user_dict["redirect_view"] = "citizen-view"
+        user_dict["redirect_view"] = "access-pending-view"
+        is_provisioned = False
+        access_pending = True
+        user_dict["is_provisioned"] = False
+        user_dict["access_pending"] = True
 
     citizen_uid = (
         (prof or {}).get("citizen_uid")
@@ -1742,8 +1773,13 @@ def get_me(request: Request, current_user: Optional[AuthenticatedUser] = Depends
         user_dict["citizen_uid"] = citizen_uid
     return {
         "status": "AUTHENTICATED",
+        "token": refreshed_token,
+        "access_token": refreshed_token,
         "citizen_uid": citizen_uid,
         "role": user_dict.get("role"),
+        "redirect_view": user_dict.get("redirect_view", "access-pending-view"),
+        "is_provisioned": is_provisioned,
+        "access_pending": access_pending,
         "is_complete": bool((prof or {}).get("is_complete", False)),
         "profile": prof,
         "user": user_dict,
@@ -4873,17 +4909,16 @@ def list_municipal_personnel(
     )
 
     if caller_email:
-        if caller_email not in ["sohelpersonal319@gmail.com"]:
+        if caller_email not in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Forbidden: '{caller_email}' is not authorized to access municipal personnel."
             )
     else:
-        # Standard RBAC check if no specific email filter/header is passed
-        if not current_user or not (current_user.role in [Role.MUNICIPAL_HEAD, Role.ADMINISTRATOR, Role.ADMIN] or current_user.has_permission(Permission.USER_MANAGE)):
+        if not current_user or (current_user.canonical_role != Role.MUNICIPAL_HEAD):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Forbidden: Administrative privileges or USER_MANAGE permission required."
+                detail="Forbidden: Municipal Head privileges required."
             )
     store = get_personnel_store()
     records = list(store.list_personnel(role=role, status=personnel_status, search=search))
@@ -4932,8 +4967,8 @@ def list_municipal_personnel(
 def _verify_personnel_admin_access(request: Request, current_user: Optional[AuthenticatedUser]) -> AuthenticatedUser:
     """
     Authorizes municipal personnel management.
-    Strictly restricted to Municipal Head (sohelpersonal319@gmail.com or Role.MUNICIPAL_HEAD).
-    Admin (Role.ADMINISTRATOR / Role.ADMIN) and any other roles are rejected with HTTP 403 Forbidden.
+    Strictly restricted to Municipal Head (sohelpersonal319@gmail.com, sohelns1786@gmail.com).
+    All other roles are rejected with HTTP 403 Forbidden.
     """
     caller_header_email = (
         (request.headers.get("X-User-Email") or request.headers.get("X-Email") or "").strip().lower()
@@ -4941,13 +4976,13 @@ def _verify_personnel_admin_access(request: Request, current_user: Optional[Auth
     )
 
     if caller_header_email:
-        if caller_header_email in ["sohelpersonal319@gmail.com"]:
+        if caller_header_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
             if current_user and current_user.canonical_role == Role.MUNICIPAL_HEAD:
                 return current_user
             return AuthenticatedUser(
                 username=caller_header_email,
                 role=Role.MUNICIPAL_HEAD,
-                display_name="Sohel (Municipal Head & Commissioner)",
+                display_name="Sohel (Municipal Head)",
                 email=caller_header_email
             )
         else:
@@ -4964,15 +4999,10 @@ def _verify_personnel_admin_access(request: Request, current_user: Optional[Auth
         )
 
     user_email = (current_user.email or current_user.username or "").strip().lower()
-    if user_email in ["nsohel219@gmail.com"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Forbidden: Only Municipal Head is authorized to manage municipal personnel."
-        )
-
-    if user_email in ["sohelpersonal319@gmail.com"] or current_user.canonical_role == Role.MUNICIPAL_HEAD:
-        if user_email not in ["nsohel219@gmail.com"]:
-            return current_user
+    if user_email in AUTHORIZED_MUNICIPAL_HEAD_EMAILS:
+        return current_user
+    if current_user.canonical_role == Role.MUNICIPAL_HEAD and "@" not in user_email:
+        return current_user
 
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
@@ -4994,7 +5024,9 @@ def create_municipal_personnel(
     try:
         record = store.add_personnel(payload.model_dump(), actor=actor_name)
     except ValueError as ve:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(ve))
+        err_msg = str(ve)
+        code = status.HTTP_400_BAD_REQUEST if any(k in err_msg for k in ("Unsupported role", "Only Reviewer", "Municipal Head")) else status.HTTP_409_CONFLICT
+        raise HTTPException(status_code=code, detail=err_msg)
     try:
         active_db = get_db()
         active_db.upsert_personnel_record(record)
@@ -5028,7 +5060,10 @@ def update_municipal_personnel(
         updates_dict["avatar_url"] = updates_dict["photo_url"]
     if "profile_pic" in updates_dict and "avatar_url" not in updates_dict:
         updates_dict["avatar_url"] = updates_dict["profile_pic"]
-    updated = store.update_personnel(person_id, updates_dict, actor=actor_name)
+    try:
+        updated = store.update_personnel(person_id, updates_dict, actor=actor_name)
+    except ValueError as ve:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ve))
     if not updated:
         raise HTTPException(status_code=404, detail=f"Personnel ID '{person_id}' not found.")
     try:

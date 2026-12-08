@@ -640,6 +640,38 @@
         </section>
 
         <!-- =============================================================
+             ACCESS PENDING VIEW (UNPROVISIONED SIGNED-IN USERS)
+             ============================================================= -->
+        <section id="access-pending-view" class="view-panel">
+          <div style="min-height: calc(100vh - 140px); display: flex; align-items: center; justify-content: center; padding: 28px 16px;">
+            <div class="card glass-v43-card" style="max-width: 540px; width: 100%; padding: 32px 28px; text-align: center; background: linear-gradient(180deg, rgba(16, 24, 42, 0.94), rgba(10, 15, 28, 0.98)); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 20px; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);">
+              <div style="width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #f59e0b;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 8px;">ATMAKUR MUNICIPAL COMMAND &bull; ACCESS CONTROL</div>
+              <h2 id="access-pending-title" style="font-size: 1.32rem; font-weight: 800; color: #f8fafc; line-height: 1.35; margin: 0 0 12px 0;">
+                Access Pending — Contact Municipal Head to provision your Reviewer or Volunteer role
+              </h2>
+              <p style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin: 0 0 18px 0;">
+                Your account is signed in, but no active <strong>Reviewer</strong> or <strong>Volunteer</strong> assignment has been provisioned by the Municipal Head yet.
+              </p>
+              <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.8rem; color: #94a3b8; margin-bottom: 22px;">
+                <span>Signed in as:</span>
+                <strong id="access-pending-email" style="color: #f8fafc;">—</strong>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                <button type="button" class="btn btn-primary" id="btn-check-provisioning-status" onclick="checkProvisioningAccessStatus()" style="background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; font-weight: 700; padding: 10px 18px; border-radius: 999px;">
+                  Check Provisioning Status
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="handleSignOut()" style="padding: 10px 18px; border-radius: 999px;">
+                  Sign Out / Switch Account
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================
              PAGE 1B: CITIZEN PORTAL (COMMUNITY REPORTING & TRACKING)
              ============================================================= -->
         <section id="citizen-view" class="view-panel">
@@ -3384,13 +3416,8 @@
                     / Designation</label>
                   <select id="head-workforce-filter-role" class="search-input" style="width: 100%; font-size: 0.82rem;">
                     <option value="ALL" selected>All Roles</option>
-                    <option value="VOLUNTEER">Field Volunteer (VOLUNTEER)</option>
-                    <option value="REVIEWER">Reviewer Staff (REVIEWER)</option>
-                    <option value="ADMIN">Admin Staff (ADMIN)</option>
-                    <option value="Municipal Engineer">Municipal Engineer</option>
-                    <option value="Street Supervisor">Street Supervisor</option>
-                    <option value="Sanitation Inspector">Sanitation Inspector</option>
-                    <option value="Triage Officer">Triage Officer</option>
+                    <option value="REVIEWER">Reviewer (REVIEWER)</option>
+                    <option value="VOLUNTEER">Volunteer (VOLUNTEER)</option>
                   </select>
                   <select id="mh-role-filter" style="display:none;" hidden></select>
                 </div>
@@ -4921,17 +4948,11 @@
           aria-label="Close Official Login" style="padding: 4px 8px; font-size: 0.9rem; line-height: 1;">✕</button>
       </div>
 
-      <div class="official-quick-pills" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="fillOfficialAccountPreset('head@atmakur.gov.in')">Municipal Head</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="fillOfficialAccountPreset('nspersonal219@gmail.com')">Reviewer</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="fillOfficialAccountPreset('rasheedtyresplanet@gmail.com')">Volunteer</button>
-      </div>
-
       <form id="official-login-form" onsubmit="event.preventDefault(); submitOfficialLogin();">
         <div style="margin-bottom: 12px;">
           <label for="official-login-email" style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; color: var(--text-secondary);">Official Email</label>
           <input type="email" id="official-login-email" class="search-input"
-            placeholder="head@atmakur.gov.in" autocomplete="email" required style="width: 100%; box-sizing: border-box;" />
+            placeholder="name@domain.com" autocomplete="email" required style="width: 100%; box-sizing: border-box;" />
         </div>
         <div style="margin-bottom: 14px;">
           <label for="official-login-password" style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; color: var(--text-secondary);">Command Password (optional in Demo Mode)</label>
@@ -4976,8 +4997,7 @@
       <div
         style="background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.25); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
         <strong style="color: var(--accent-cyan);">Master Admin Security Policy:</strong> Access to this command center
-        is restricted exclusively to authorized Municipal Commissioners. Please sign in via the GovTech Gateway using
-        the designated Municipal Head email (<code>sohelpersonal319@gmail.com</code>).
+        is restricted exclusively to designated Municipal Head accounts (<code>sohelpersonal319@gmail.com</code>, <code>sohelns1786@gmail.com</code>).
       </div>
 
       <div id="head-auth-error-msg" class="auth-error-banner"
@@ -5019,12 +5039,12 @@
         aria-label="Select Personnel Track">
         <button type="button" role="tab" id="head-onboard-tab-reviewer" class="mh-onboard-role-tab"
           data-role="REVIEWER" aria-selected="false" onclick="switchHeadOnboardRoleTab('REVIEWER')">
-          <span class="mh-onboard-tab-title">Reviewer — Street Triage Officer</span>
+          <span class="mh-onboard-tab-title">Reviewer (REVIEWER)</span>
           <span class="mh-onboard-tab-desc">QA AI hazards, audit evidence &amp; verify SLA closures</span>
         </button>
         <button type="button" role="tab" id="head-onboard-tab-volunteer" class="mh-onboard-role-tab active"
           data-role="VOLUNTEER" aria-selected="true" onclick="switchHeadOnboardRoleTab('VOLUNTEER')">
-          <span class="mh-onboard-tab-title">Volunteer — Street Guardian</span>
+          <span class="mh-onboard-tab-title">Volunteer (VOLUNTEER)</span>
           <span class="mh-onboard-tab-desc">On-ground verification, street mobilization &amp; cleanup</span>
         </button>
       </div>
@@ -5091,15 +5111,8 @@
               / Role *</label>
             <select id="head-onboard-role" class="search-input" style="width: 100%;"
               onchange="syncHeadOnboardTabFromSelect(this.value)">
-              <option value="Field Volunteer (VOLUNTEER)" selected>Field Volunteer (VOLUNTEER)</option>
-              <option value="Reviewer Staff (REVIEWER)">Reviewer Staff (REVIEWER)</option>
-              <option value="Admin Staff (ADMIN)">Admin Staff (ADMIN)</option>
-              <option value="Municipal Engineer">Municipal Engineer (Field Ops)</option>
-              <option value="Ward Supervisor">Ward Supervisor (Field Ops)</option>
-              <option value="Sanitation Inspector">Sanitation Inspector (Field Ops)</option>
-              <option value="Triage Officer">Triage Officer</option>
-              <option value="Field Volunteer Coordinator">Field Volunteer Coordinator</option>
-              <option value="Administrative Officer">Administrative Officer</option>
+              <option value="Volunteer (VOLUNTEER)" selected>Volunteer (VOLUNTEER)</option>
+              <option value="Reviewer (REVIEWER)">Reviewer (REVIEWER)</option>
             </select>
           </div>
           <div>
@@ -5224,15 +5237,8 @@
               style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">Designation
               / Role *</label>
             <select id="head-edit-role" class="search-input" style="width: 100%;">
-              <option value="Field Volunteer (VOLUNTEER)">Field Volunteer (VOLUNTEER)</option>
-              <option value="Reviewer Staff (REVIEWER)">Reviewer Staff (REVIEWER)</option>
-              <option value="Admin Staff (ADMIN)">Admin Staff (ADMIN)</option>
-              <option value="Municipal Engineer">Municipal Engineer (Field Ops)</option>
-              <option value="Ward Supervisor">Ward Supervisor (Field Ops)</option>
-              <option value="Sanitation Inspector">Sanitation Inspector (Field Ops)</option>
-              <option value="Triage Officer">Triage Officer</option>
-              <option value="Field Volunteer Coordinator">Field Volunteer Coordinator</option>
-              <option value="Administrative Officer">Administrative Officer</option>
+              <option value="Volunteer (VOLUNTEER)">Volunteer (VOLUNTEER)</option>
+              <option value="Reviewer (REVIEWER)">Reviewer (REVIEWER)</option>
             </select>
           </div>
           <div>
