@@ -1879,10 +1879,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof L !== "undefined") {
       if (!pickerMap) {
         pickerMap = L.map("picker-map-container").setView([pickerLat, pickerLon], 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        let pickerTileErrors = 0;
+        let pickerFallbackUsed = false;
+        const pickerOsmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(pickerMap);
+        });
+        pickerOsmTiles.on("tileerror", () => {
+          pickerTileErrors += 1;
+          if (!pickerFallbackUsed && pickerTileErrors >= 4 && pickerMap) {
+            pickerFallbackUsed = true;
+            try { pickerMap.removeLayer(pickerOsmTiles); } catch (_) {}
+            L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+              maxZoom: 19,
+              attribution: "&copy; Esri"
+            }).addTo(pickerMap);
+          }
+        });
+        pickerOsmTiles.addTo(pickerMap);
 
         pickerMarker = L.marker([pickerLat, pickerLon], { draggable: true }).addTo(pickerMap);
 
@@ -4328,12 +4342,26 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!state.leafletMap) {
       // Default to Atmakur demonstration jurisdiction center
       state.leafletMap = L.map("map-container").setView([15.8770, 78.5830], 13);
-      const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      let civicTileErrors = 0;
+      let civicFallbackUsed = false;
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
       });
       tiles.on("tileerror", () => {
-        if (offlineBanner) offlineBanner.style.display = "block";
+        civicTileErrors += 1;
+        if (!civicFallbackUsed && civicTileErrors >= 4 && state.leafletMap) {
+          civicFallbackUsed = true;
+          try { state.leafletMap.removeLayer(tiles); } catch (_) {}
+          const esriFallback = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: "&copy; Esri"
+          });
+          esriFallback.on("tileerror", () => {
+            if (offlineBanner) offlineBanner.style.display = "block";
+          });
+          esriFallback.addTo(state.leafletMap);
+        }
       });
       tiles.addTo(state.leafletMap);
 
@@ -12557,6 +12585,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let headActiveTab = "workforce";
   let mhStreetsMapInstance = null;
   let mhStreetsMarkersLayer = null;
+  let mhStreetsCorridorsLayer = null;
+  let mhStreetsBaseLayer = null;
+  let mhStreetsBasemapMode = "street";
+  let mhStreetsPinLookup = {};
+  let mhActiveCorridorIndex = -1;
 
   function mhSvgIcon(kind, color = "currentColor", size = 15) {
     const attrs = `class="mh-svg-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
@@ -12776,32 +12809,208 @@ document.addEventListener("DOMContentLoaded", () => {
   window.renderHeroSplineChart = renderHeroSplineChart;
 
   const ATMAKUR_STREET_CORRIDORS = [
-    { name: "Kurnool Road", lat: 15.8819, lng: 78.5785, corridor: "Municipal Office Corridor", sla: 95, color: "#38bdf8" },
-    { name: "Old Bus Stand / Market Road", lat: 15.8804, lng: 78.5844, corridor: "Commercial Core", sla: 96, color: "#10b981" },
-    { name: "Karivena Road Junction", lat: 15.8902, lng: 78.5542, corridor: "Western Entry Corridor", sla: 91, color: "#f59e0b" },
-    { name: "Srisailam Highway Stretch", lat: 15.8915, lng: 78.5968, corridor: "Northeast Highway", sla: 89, color: "#38bdf8" },
-    { name: "Nandyal Road", lat: 15.8714, lng: 78.5861, corridor: "Southern Arterial", sla: 92, color: "#10b981" },
-    { name: "RTC Colony Main Street", lat: 15.8772, lng: 78.5801, corridor: "Transit Residential Belt", sla: 94, color: "#38bdf8" },
-    { name: "Indira Nagar Main Road", lat: 15.8861, lng: 78.5892, corridor: "Eastern Residential Corridor", sla: 93, color: "#10b981" },
-    { name: "Town Hall Road", lat: 15.8832, lng: 78.5829, corridor: "Civic Heritage Avenue", sla: 97, color: "#f59e0b" }
+    {
+      name: "Kurnool Road",
+      lat: 15.8819,
+      lng: 78.5785,
+      corridor: "Municipal Office Corridor",
+      sla: 95,
+      color: "#38bdf8",
+      path: [[15.8828, 78.5715], [15.8819, 78.5785], [15.8808, 78.5834]]
+    },
+    {
+      name: "Old Bus Stand / Market Road",
+      lat: 15.8804,
+      lng: 78.5844,
+      corridor: "Commercial Core",
+      sla: 96,
+      color: "#10b981",
+      path: [[15.8808, 78.5820], [15.8804, 78.5844], [15.8794, 78.5872]]
+    },
+    {
+      name: "Karivena Road Junction",
+      lat: 15.8902,
+      lng: 78.5542,
+      corridor: "Western Entry Corridor",
+      sla: 91,
+      color: "#f59e0b",
+      path: [[15.8920, 78.5488], [15.8902, 78.5542], [15.8878, 78.5608]]
+    },
+    {
+      name: "Srisailam Highway Stretch",
+      lat: 15.8915,
+      lng: 78.5968,
+      corridor: "Northeast Highway",
+      sla: 89,
+      color: "#38bdf8",
+      path: [[15.8874, 78.5912], [15.8915, 78.5968], [15.8955, 78.6025]]
+    },
+    {
+      name: "Nandyal Road",
+      lat: 15.8714,
+      lng: 78.5861,
+      corridor: "Southern Arterial",
+      sla: 92,
+      color: "#10b981",
+      path: [[15.8780, 78.5848], [15.8714, 78.5861], [15.8658, 78.5876]]
+    },
+    {
+      name: "RTC Colony Main Street",
+      lat: 15.8772,
+      lng: 78.5801,
+      corridor: "Transit Residential Belt",
+      sla: 94,
+      color: "#38bdf8",
+      path: [[15.8788, 78.5768], [15.8772, 78.5801], [15.8758, 78.5835]]
+    },
+    {
+      name: "Indira Nagar Main Road",
+      lat: 15.8861,
+      lng: 78.5892,
+      corridor: "Eastern Residential Corridor",
+      sla: 93,
+      color: "#10b981",
+      path: [[15.8842, 78.5862], [15.8861, 78.5892], [15.8884, 78.5924]]
+    },
+    {
+      name: "Town Hall Road",
+      lat: 15.8832,
+      lng: 78.5829,
+      corridor: "Civic Heritage Avenue",
+      sla: 97,
+      color: "#f59e0b",
+      path: [[15.8814, 78.5810], [15.8832, 78.5829], [15.8851, 78.5846]]
+    }
   ];
 
-  function renderStreetMapView() {
+  function createMhStreetTelemetryPin(color, isReport = false) {
+    return L.divIcon({
+      className: "mh-telemetry-pin-icon",
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+      popupAnchor: [0, -12],
+      html: `<div class="mh-pin-beacon${isReport ? " is-report" : ""}" style="--pin-color: ${color};"><span class="mh-pin-pulse-ring"></span><span class="mh-pin-core"></span></div>`
+    });
+  }
+
+  function applyMhStreetsBasemapLayer(mode) {
+    if (!mhStreetsMapInstance || typeof L === "undefined") return;
+    mhStreetsBasemapMode = mode === "satellite" ? "satellite" : "street";
+
+    const btnStreet = document.getElementById("mh-map-mode-street");
+    const btnSat = document.getElementById("mh-map-mode-satellite");
+    if (btnStreet) btnStreet.classList.toggle("active", mhStreetsBasemapMode === "street");
+    if (btnSat) btnSat.classList.toggle("active", mhStreetsBasemapMode === "satellite");
+
+    if (mhStreetsBaseLayer) {
+      try { mhStreetsMapInstance.removeLayer(mhStreetsBaseLayer); } catch (_) {}
+      mhStreetsBaseLayer = null;
+    }
+
+    if (mhStreetsBasemapMode === "satellite") {
+      const satImagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "&copy; Esri World Imagery"
+      });
+      const satLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "&copy; Esri Reference"
+      });
+      mhStreetsBaseLayer = L.layerGroup([satImagery, satLabels]).addTo(mhStreetsMapInstance);
+    } else {
+      let streetTileErrors = 0;
+      let fallbackActivated = false;
+      const osmStreet = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap",
+        className: "mh-street-tiles"
+      });
+      osmStreet.on("tileerror", () => {
+        streetTileErrors += 1;
+        if (!fallbackActivated && streetTileErrors >= 4 && mhStreetsMapInstance && mhStreetsBasemapMode === "street") {
+          fallbackActivated = true;
+          try { mhStreetsMapInstance.removeLayer(osmStreet); } catch (_) {}
+          const esriStreetFallback = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: "&copy; Esri",
+            className: "mh-street-tiles"
+          });
+          mhStreetsBaseLayer = esriStreetFallback.addTo(mhStreetsMapInstance);
+        }
+      });
+      mhStreetsBaseLayer = osmStreet.addTo(mhStreetsMapInstance);
+    }
+  }
+
+  window.setMhStreetsBasemap = function(mode) {
+    applyMhStreetsBasemapLayer(mode);
+    if (mhStreetsMapInstance) {
+      setTimeout(() => {
+        try { mhStreetsMapInstance.invalidateSize({ animate: true }); } catch (_) {}
+      }, 120);
+    }
+  };
+
+  window.focusAtmakurStreetCorridor = function(corridorIdx) {
+    const idx = Number(corridorIdx);
+    const st = ATMAKUR_STREET_CORRIDORS[idx];
+    if (!st) return;
+    mhActiveCorridorIndex = idx;
+
+    document.querySelectorAll("#mh-street-corridor-grid .mh-street-corridor-card").forEach((card, cIdx) => {
+      card.classList.toggle("active", cIdx === idx);
+    });
+
+    if (mhStreetsMapInstance) {
+      mhStreetsMapInstance.flyTo([st.lat, st.lng], 16, {
+        animate: true,
+        duration: 1.15,
+        easeLinearity: 0.25
+      });
+      const pin = mhStreetsPinLookup[idx];
+      if (pin) {
+        setTimeout(() => {
+          try { pin.openPopup(); } catch (_) {}
+        }, 420);
+      }
+    }
+  };
+
+  window.refreshMhStreetMap = function() {
+    mhActiveCorridorIndex = -1;
+    renderStreetMapView({ resetView: true });
+  };
+
+  function renderStreetMapView(opts = {}) {
     const grid = document.getElementById("mh-street-corridor-grid");
     const reports = Array.isArray(headReportsCache) ? headReportsCache : [];
     const staffList = Array.isArray(headWorkforceCache) ? headWorkforceCache : [];
 
+    const corridorStats = ATMAKUR_STREET_CORRIDORS.map((st) => {
+      const keyToken = st.name.split("/")[0].trim().toLowerCase();
+      const streetReports = reports.filter(r => {
+        const loc = `${r.location_text || ""} ${r.address || ""} ${r.ward || ""}`.toLowerCase();
+        return loc.includes(keyToken);
+      });
+      const streetStaff = staffList.filter(p => cleanStreetLabel(p.assigned_ward).toLowerCase().includes(keyToken));
+      const activeCount = streetReports.filter(r => !["RESOLVED", "VERIFIED", "CLOSED"].includes(String(r.status || "").toUpperCase())).length;
+      const primaryOfficer = streetStaff[0] ? (streetStaff[0].full_name || streetStaff[0].username || "Atmakur Field Officer") : "Atmakur Field Crew";
+      const slaStatusText = st.sla >= 94 ? "On Track" : (st.sla >= 90 ? "Monitored" : "Priority Watch");
+      return {
+        st,
+        activeCount,
+        crewCount: streetStaff.length || 1,
+        primaryOfficer,
+        slaStatusText
+      };
+    });
+
     if (grid) {
-      grid.innerHTML = ATMAKUR_STREET_CORRIDORS.map(st => {
-        const keyToken = st.name.split("/")[0].trim().toLowerCase();
-        const streetReports = reports.filter(r => {
-          const loc = `${r.location_text || ""} ${r.address || ""} ${r.ward || ""}`.toLowerCase();
-          return loc.includes(keyToken);
-        });
-        const streetStaff = staffList.filter(p => cleanStreetLabel(p.assigned_ward).toLowerCase().includes(keyToken));
-        const activeCount = streetReports.filter(r => !["RESOLVED", "VERIFIED", "CLOSED"].includes(String(r.status || "").toUpperCase())).length;
+      grid.innerHTML = corridorStats.map((entry, idx) => {
+        const { st, activeCount, crewCount } = entry;
+        const isActive = mhActiveCorridorIndex === idx ? " active" : "";
         return `
-          <div class="mh-street-corridor-card">
+          <div class="mh-street-corridor-card${isActive}" role="button" tabindex="0" onclick="focusAtmakurStreetCorridor(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusAtmakurStreetCorridor(${idx});}">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
               <div class="mh-inline-icon-label" style="font-weight: 700; color: #f8fafc; font-size: 0.88rem;">
                 ${mhSvgIcon("pin", st.color, 15)}
@@ -12811,7 +13020,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div style="font-size: 0.74rem; color: #94a3b8;">${escapeHtml(st.corridor)}</div>
             <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: #cbd5e1; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);">
-              <span>Assigned Crew: <strong style="color:#f8fafc;">${streetStaff.length || 1}</strong></span>
+              <span>Assigned Crew: <strong style="color:#f8fafc;">${crewCount}</strong></span>
               <span>Open Reports: <strong style="color:${activeCount > 0 ? '#f59e0b' : '#10b981'};">${activeCount}</strong></span>
             </div>
           </div>
@@ -12825,28 +13034,58 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       if (!mhStreetsMapInstance) {
         mhStreetsMapInstance = L.map("mh-streets-leaflet-map", {
-          center: [15.8819, 78.5844],
+          center: [15.8805, 78.5844],
           zoom: 14,
-          zoomControl: true
+          zoomControl: true,
+          zoomAnimation: true,
+          fadeAnimation: true,
+          markerZoomAnimation: true,
+          inertia: true,
+          inertiaDeceleration: 2600,
+          wheelDebounceTime: 40
         });
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-          attribution: "&copy; OpenStreetMap &copy; CARTO",
-          maxZoom: 19
-        }).addTo(mhStreetsMapInstance);
+        applyMhStreetsBasemapLayer(mhStreetsBasemapMode);
+        mhStreetsCorridorsLayer = L.layerGroup().addTo(mhStreetsMapInstance);
         mhStreetsMarkersLayer = L.layerGroup().addTo(mhStreetsMapInstance);
-      } else if (mhStreetsMarkersLayer) {
-        mhStreetsMarkersLayer.clearLayers();
+      } else {
+        if (mhStreetsCorridorsLayer) mhStreetsCorridorsLayer.clearLayers();
+        if (mhStreetsMarkersLayer) mhStreetsMarkersLayer.clearLayers();
+        if (!mhStreetsBaseLayer) {
+          applyMhStreetsBasemapLayer(mhStreetsBasemapMode);
+        }
       }
 
-      ATMAKUR_STREET_CORRIDORS.forEach(st => {
-        L.circleMarker([st.lat, st.lng], {
-          radius: 9,
-          color: st.color,
-          fillColor: st.color,
-          fillOpacity: 0.45,
-          weight: 2
-        }).bindPopup(`<strong>${escapeHtml(st.name)}</strong><br/>${escapeHtml(st.corridor)} • ${st.sla}% SLA`)
+      mhStreetsPinLookup = {};
+
+      corridorStats.forEach((entry, idx) => {
+        const { st, activeCount, primaryOfficer, slaStatusText } = entry;
+        if (Array.isArray(st.path) && st.path.length >= 2 && mhStreetsCorridorsLayer) {
+          L.polyline(st.path, {
+            color: st.color,
+            weight: 4,
+            opacity: 0.85,
+            dashArray: "8 6",
+            className: "mh-corridor-flow-line"
+          }).addTo(mhStreetsCorridorsLayer);
+        }
+
+        const popupHtml = `
+          <div style="font-weight: 800; color: #f8fafc; font-size: 0.86rem; margin-bottom: 4px;">${escapeHtml(st.name)}</div>
+          <div style="color: #94a3b8; font-size: 0.72rem; margin-bottom: 8px;">${escapeHtml(st.corridor)}</div>
+          <div style="display: grid; gap: 4px; font-size: 0.75rem; border-top: 1px solid rgba(255,255,255,0.10); padding-top: 6px;">
+            <div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:#94a3b8;">Active Reports</span><strong style="color:${activeCount > 0 ? '#f59e0b' : '#10b981'};">${activeCount}</strong></div>
+            <div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:#94a3b8;">Assigned Officer</span><strong style="color:#f8fafc;">${escapeHtml(primaryOfficer)}</strong></div>
+            <div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:#94a3b8;">SLA Status</span><strong style="color:#10b981;">${st.sla}% (${escapeHtml(slaStatusText)})</strong></div>
+          </div>
+        `;
+
+        const pinMarker = L.marker([st.lat, st.lng], {
+          icon: createMhStreetTelemetryPin(st.color, false)
+        })
+          .bindPopup(popupHtml, { className: "mh-glass-leaflet-popup", maxWidth: 280 })
           .addTo(mhStreetsMarkersLayer);
+
+        mhStreetsPinLookup[idx] = pinMarker;
       });
 
       reports.forEach(r => {
@@ -12855,20 +13094,32 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
           const stUp = String(r.status || "NEW").toUpperCase();
           const pinColor = ["RESOLVED", "VERIFIED"].includes(stUp) ? "#10b981" : "#f59e0b";
-          L.circleMarker([lat, lng], {
-            radius: 7,
-            color: pinColor,
-            fillColor: pinColor,
-            fillOpacity: 0.75,
-            weight: 2
-          }).bindPopup(`<strong>${escapeHtml(r.issue_type || "Hazard")}</strong><br/>${escapeHtml(cleanStreetLabel(r.address || r.location_text || "Atmakur Street"))}<br/>Status: ${escapeHtml(stUp)}`)
+          const reportStreet = cleanStreetLabel(r.address || r.location_text || "Atmakur Street");
+          L.marker([lat, lng], {
+            icon: createMhStreetTelemetryPin(pinColor, true)
+          })
+            .bindPopup(
+              `<div style="font-weight: 800; color: #f8fafc; margin-bottom: 3px;">${escapeHtml(r.issue_type || "Hazard")}</div>
+               <div style="color: #94a3b8; font-size: 0.74rem; margin-bottom: 4px;">${escapeHtml(reportStreet)}</div>
+               <div style="font-size: 0.74rem;">Status: <strong style="color:${pinColor};">${escapeHtml(stUp)}</strong></div>`,
+              { className: "mh-glass-leaflet-popup", maxWidth: 260 }
+            )
             .addTo(mhStreetsMarkersLayer);
         }
       });
 
+      if (opts && opts.resetView) {
+        try { mhStreetsMapInstance.closePopup(); } catch (_) {}
+        mhStreetsMapInstance.flyTo([15.8805, 78.5844], 14, {
+          animate: true,
+          duration: 1.15,
+          easeLinearity: 0.25
+        });
+      }
+
       setTimeout(() => {
-        try { mhStreetsMapInstance.invalidateSize(); } catch (_) {}
-      }, 90);
+        try { mhStreetsMapInstance.invalidateSize({ animate: true }); } catch (_) {}
+      }, 120);
     } catch (mapErr) {
       console.warn("[Streets Map] Leaflet render notice:", mapErr);
     }
