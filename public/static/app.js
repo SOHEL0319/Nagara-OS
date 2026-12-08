@@ -12920,25 +12920,25 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       let streetTileErrors = 0;
       let fallbackActivated = false;
-      const osmStreet = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      const esriPrimaryStreet = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
-        attribution: "&copy; OpenStreetMap",
+        attribution: "&copy; Esri World Street Map",
         className: "mh-street-tiles"
       });
-      osmStreet.on("tileerror", () => {
+      esriPrimaryStreet.on("tileerror", () => {
         streetTileErrors += 1;
         if (!fallbackActivated && streetTileErrors >= 4 && mhStreetsMapInstance && mhStreetsBasemapMode === "street") {
           fallbackActivated = true;
-          try { mhStreetsMapInstance.removeLayer(osmStreet); } catch (_) {}
-          const esriStreetFallback = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          try { mhStreetsMapInstance.removeLayer(esriPrimaryStreet); } catch (_) {}
+          const osmStreetFallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
-            attribution: "&copy; Esri",
+            attribution: "&copy; OpenStreetMap",
             className: "mh-street-tiles"
           });
-          mhStreetsBaseLayer = esriStreetFallback.addTo(mhStreetsMapInstance);
+          mhStreetsBaseLayer = osmStreetFallback.addTo(mhStreetsMapInstance);
         }
       });
-      mhStreetsBaseLayer = osmStreet.addTo(mhStreetsMapInstance);
+      mhStreetsBaseLayer = esriPrimaryStreet.addTo(mhStreetsMapInstance);
     }
   }
 
@@ -18534,11 +18534,30 @@ document.addEventListener("DOMContentLoaded", () => {
         }).catch(() => {});
       }
     } else {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/static/sw.js").catch(err => {
-          console.warn("[SW] Registration error:", err);
-        });
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController && !swReloading) {
+          swReloading = true;
+          window.location.reload();
+        }
       });
+      const registerSw = () => {
+        navigator.serviceWorker.register("/static/sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            if (reg && typeof reg.update === "function") {
+              reg.update().catch(() => {});
+            }
+          })
+          .catch(err => {
+            console.warn("[SW] Registration error:", err);
+          });
+      };
+      if (document.readyState === "complete") {
+        registerSw();
+      } else {
+        window.addEventListener("load", registerSw);
+      }
     }
   }
 

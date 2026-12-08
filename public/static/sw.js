@@ -1,7 +1,8 @@
 // Nagara OS • Service Worker (Offline-First Field Capture & Shell Caching)
-const CACHE_NAME = 'nagara-os-v53';
+const CACHE_NAME = 'nagara-os-v54';
 const SHELL_ASSETS = [
   '/',
+  '/static/index.html',
   '/static/style.css',
   '/static/app.js',
   '/static/manifest.json',
@@ -12,9 +13,13 @@ const SHELL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(SHELL_ASSETS).catch((err) => {
-        console.warn('[SW] Pre-caching asset failed:', err);
-      });
+      return Promise.all(
+        SHELL_ASSETS.map((assetUrl) =>
+          cache.add(new Request(assetUrl, { cache: 'reload' })).catch((err) => {
+            console.warn('[SW] Pre-caching asset failed:', assetUrl, err);
+          })
+        )
+      );
     }).then(() => self.skipWaiting())
   );
 });
@@ -23,11 +28,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       );
     }).then(() => self.clients.claim())
   );
@@ -37,16 +40,25 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Never intercept /api/* or non-GET requests: let browser handle natively
-  if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') {
+  // Never intercept cross-origin requests (map tiles, CDNs, Firebase), /api/*, or non-GET requests
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || req.method !== 'GET') {
     return;
   }
 
-  // Network-first with cache fallback for HTML navigation and static assets
+  // Network-first with cache fallback for navigation (index.html), JS, CSS, and same-origin static assets
+  const isCoreAsset =
+    req.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/app.js') ||
+    url.pathname.endsWith('/style.css');
+
+  const fetchReq = isCoreAsset ? new Request(req, { cache: 'no-cache' }) : req;
+
   event.respondWith(
-    fetch(req)
+    fetch(fetchReq)
       .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && req.method === 'GET') {
+        if (networkRes && networkRes.status === 200) {
           const resClone = networkRes.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(req, resClone);
