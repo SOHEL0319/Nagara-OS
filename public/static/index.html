@@ -2252,20 +2252,59 @@
             <!-- Volunteer KPI Metric Row -->
             <div class="volunteer-kpi-grid">
               <div class="vol-metric-card vol-metric-available">
-                <div class="vol-metric-label">Available Field Tasks</div>
+                <div class="vol-metric-label">Open Field Reports</div>
                 <div id="vol-stat-available" class="vol-metric-val val-cyan">0</div>
-                <div class="vol-metric-sub">Open for community claim</div>
+                <div class="vol-metric-sub">Reviewer-approved for dispatch</div>
               </div>
               <div class="vol-metric-card vol-metric-claimed">
-                <div class="vol-metric-label">Claimed by Me</div>
+                <div class="vol-metric-label">My Assigned Tasks</div>
                 <div id="vol-stat-claimed" class="vol-metric-val val-emerald">0</div>
-                <div class="vol-metric-sub">In-progress inspections</div>
+                <div class="vol-metric-sub">Active field responsibility</div>
               </div>
               <div class="vol-metric-card vol-metric-verified">
-                <div class="vol-metric-label">Field Verified</div>
+                <div class="vol-metric-label">Verified Solved</div>
                 <div id="vol-stat-verified" class="vol-metric-val val-gold">0</div>
-                <div class="vol-metric-sub">Completed with evidence</div>
+                <div class="vol-metric-sub">Closed with after-work proof</div>
               </div>
+            </div>
+          </div>
+
+          <!-- Smoked Optical Glass Civic Milestone & MLA / Commissioner Rewards Card -->
+          <div class="card vol-rewards-card" id="vol-rewards-card">
+            <div class="vol-rewards-header">
+              <div>
+                <div class="vol-rewards-eyebrow">10-SOLVE CIVIC RECOGNITION PROGRAM</div>
+                <h3 class="vol-rewards-title">Civic Milestone &amp; MLA / Commissioner Rewards</h3>
+                <p id="vol-rewards-tier-desc" class="vol-rewards-sub">Complete 10 verified civic repairs to unlock your Municipal Commissioner Commendation &amp; MLA Honors.</p>
+              </div>
+              <div class="vol-rewards-counters">
+                <div class="vol-rewards-stat-pill">
+                  <span class="vol-rewards-stat-label">Verified Solves</span>
+                  <strong id="vol-rewards-total-solved" class="vol-rewards-stat-val">0</strong>
+                </div>
+                <div class="vol-rewards-stat-pill is-gold">
+                  <span class="vol-rewards-stat-label">Milestones Earned</span>
+                  <strong id="vol-rewards-milestones-count" class="vol-rewards-stat-val">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div id="vol-milestone-celebration-banner" class="vol-milestone-celebration-banner" style="display: none;"></div>
+
+            <div class="vol-rewards-progress-wrap">
+              <div class="vol-rewards-progress-meta">
+                <span id="vol-rewards-progress-text">0 / 10 Problems Solved toward next MLA / Commissioner Reward</span>
+                <span id="vol-rewards-next-label">Target: 10 Solves</span>
+              </div>
+              <div class="vol-rewards-progress-track">
+                <div id="vol-rewards-progress-bar" class="vol-rewards-progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div id="vol-rewards-badges" class="vol-rewards-badges-row">
+              <span class="vol-reward-tier-pill is-locked">10 Solves: Atmakur Municipal Commissioner Commendation</span>
+              <span class="vol-reward-tier-pill is-locked">20 Solves: Local MLA Civic Excellence Medal</span>
+              <span class="vol-reward-tier-pill is-locked">30+ Solves: Nagara-OS Distinguished Public Service Award</span>
             </div>
           </div>
 
@@ -2274,14 +2313,26 @@
             <div class="volunteer-queue-header">
               <div>
                 <h3 class="volunteer-queue-title">
-                  <span>Volunteer Ground-Truth Verification Queue</span>
-                  <span id="vol-assigned-ward-badge" class="badge volunteer-assigned-badge">Assigned Zone: Mandal-Wide Open Pool (All 32 Wards &amp; 20 GPs)</span>
+                  <span>Field Dispatch &amp; Completion Workspace</span>
+                  <span id="vol-assigned-ward-badge" class="badge volunteer-assigned-badge">Assigned Zone: Atmakur Mandal Open Dispatch Pool</span>
                 </h3>
-                <p class="volunteer-queue-subtitle">Physical field inspection for reports that passed dual-reviewer verification (<code>REVIEWER_VERIFIED</code>)</p>
+                <p class="volunteer-queue-subtitle">Claim Reviewer-approved civic reports, mobilize municipal repair crews, and upload after-work completion photos.</p>
               </div>
               <button class="btn btn-secondary btn-sm volunteer-refresh-btn" id="vol-btn-refresh">
                 <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
-                <span>Refresh Tasks</span>
+                <span>Refresh Feed</span>
+              </button>
+            </div>
+
+            <div class="vol-section-tabs" role="tablist">
+              <button type="button" class="vol-section-tab-btn active" id="vol-tab-open" data-vol-tab="open">
+                Open Field Reports (<span id="vol-tab-count-open">0</span>)
+              </button>
+              <button type="button" class="vol-section-tab-btn" id="vol-tab-claimed" data-vol-tab="claimed">
+                My Assigned Field Responsibility (<span id="vol-tab-count-claimed">0</span>)
+              </button>
+              <button type="button" class="vol-section-tab-btn" id="vol-tab-solved" data-vol-tab="solved">
+                Solved Reports Archive (<span id="vol-tab-count-solved">0</span>)
               </button>
             </div>
 
@@ -2289,12 +2340,12 @@
               <table class="data-table volunteer-data-table">
                 <thead>
                   <tr>
-                    <th>Report ID</th>
+                    <th>Report &amp; Proof</th>
                     <th>Category &amp; Severity</th>
-                    <th>Coordinates / Location</th>
+                    <th>Coordinates / Street</th>
                     <th>Status</th>
-                    <th>Triage Notes</th>
-                    <th style="text-align: right;">Ground-Truth Action</th>
+                    <th>Field Notes &amp; Guidance</th>
+                    <th style="text-align: right;">Field Execution Action</th>
                   </tr>
                 </thead>
                 <tbody id="vol-tasks-tbody">
@@ -2513,6 +2564,18 @@
                   style="margin-bottom: 16px; border-radius: var(--radius-md); overflow: hidden; background: #000; text-align: center; max-height: 240px; display: flex; align-items: center; justify-content: center;">
                   <img id="rev-inspect-img" src="" alt="Citizen Evidence"
                     style="max-height: 240px; width: auto; object-fit: contain;">
+                </div>
+
+                <!-- Before vs After Completion Proof Comparison (Visible when Volunteer closes with After Photo) -->
+                <div id="rev-before-after-box" class="before-after-photo-grid" style="display: none; margin-bottom: 16px;">
+                  <div class="before-after-photo-card">
+                    <span class="before-after-label is-before">Before (Citizen Report Photo)</span>
+                    <img id="rev-ba-before-img" src="" alt="Before Photo">
+                  </div>
+                  <div class="before-after-photo-card">
+                    <span class="before-after-label is-after">After (Volunteer Completion Proof)</span>
+                    <img id="rev-ba-after-img" src="" alt="After Completion Photo">
+                  </div>
                 </div>
 
                 <!-- Advisory AI Edge Assessment Box -->
@@ -3473,7 +3536,7 @@
                       <th>Assigned Street</th>
                       <th>Contact</th>
                       <th>Status</th>
-                      <th>Assigned Reports</th>
+                      <th>Solved &amp; MLA Rewards</th>
                       <th style="text-align: right;">Administrative Actions</th>
                     </tr>
                   </thead>
@@ -5671,6 +5734,67 @@
           <button class="btn btn-primary" id="vol-modal-submit-btn" style="display: none;">Submit Field
             Verification</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       VOLUNTEER AFTER-WORK COMPLETION PHOTO PROOF MODAL
+       ============================================================= -->
+  <div id="vol-complete-modal" class="modal-overlay">
+    <div class="modal-card vol-completion-modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px; margin: 0;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          <span>Submit After-Work Completion Photo Proof</span>
+        </h3>
+        <button type="button" class="btn-close-modal" id="vol-complete-modal-close">✕</button>
+      </div>
+      <div style="padding: 20px;">
+        <div class="vol-guidance-banner">
+          Mobilize municipal sanitation/road crew to site coordinates, complete on-ground repair, and upload after-work photo proof to close.
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <span style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Report Ticket</span>
+            <div id="vol-complete-report-id" style="font-size: 1.1rem; font-weight: 800; color: #38bdf8;">CF-2026-0000</div>
+          </div>
+          <div id="vol-complete-location" style="font-size: 0.8rem; color: #cbd5e1; text-align: right;">Atmakur</div>
+        </div>
+
+        <div class="before-after-photo-grid" style="margin-bottom: 14px;">
+          <div class="before-after-photo-card">
+            <span class="before-after-label is-before">Before (Citizen Photo)</span>
+            <img id="vol-complete-before-img" src="" alt="Citizen Before Photo">
+          </div>
+          <div class="before-after-photo-card">
+            <span class="before-after-label is-after">After (Mandatory Proof)</span>
+            <img id="vol-complete-after-img" src="" alt="After Completion Proof" style="display: none;">
+            <div id="vol-complete-after-placeholder" class="before-after-placeholder">Capture or upload completion photo</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <input type="file" id="vol-complete-file-input" accept="image/*" capture="environment" style="display: none;">
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="vol-complete-btn-upload">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Capture / Upload After-Work Photo *</span>
+            </button>
+            <span id="vol-complete-file-name" style="font-size: 0.76rem; color: #94a3b8;">Required before closing</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label for="vol-complete-notes" style="font-size: 0.78rem; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 5px;">Crew Execution &amp; Repair Summary</label>
+          <textarea id="vol-complete-notes" class="search-input" rows="2" style="width: 100%;" placeholder="Describe road/sanitation repair work completed on site..."></textarea>
+        </div>
+
+        <div id="vol-complete-error" style="display: none; background: rgba(244,63,94,0.16); border: 1px solid rgba(244,63,94,0.4); color: #fda4af; padding: 9px 12px; border-radius: 8px; font-size: 0.8rem;"></div>
+      </div>
+      <div style="border-top: 1px solid rgba(255,255,255,0.1); padding: 14px 20px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn-secondary" id="vol-complete-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="vol-complete-submit-btn" disabled>Upload Photo Proof &amp; Mark Resolved</button>
       </div>
     </div>
   </div>

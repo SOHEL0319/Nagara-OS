@@ -1214,8 +1214,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (targetViewId === "analytics-view") loadAnalytics();
     if (targetViewId === "map-view") initOrUpdateMap();
     if (targetViewId === "wizard-view") ensureWizardInit();
-    if (targetViewId === "volunteer-view") loadVolunteerView();
-    if (targetViewId === "reviewer-view") loadReviewerView();
+    if (targetViewId === "volunteer-view") {
+      stopReviewerLivePolling();
+      loadVolunteerView();
+      if (typeof startVolunteerLivePolling === "function") startVolunteerLivePolling();
+    } else {
+      if (typeof stopVolunteerLivePolling === "function") stopVolunteerLivePolling();
+    }
+    if (targetViewId === "reviewer-view") {
+      loadReviewerView();
+      if (typeof startReviewerLivePolling === "function") startReviewerLivePolling();
+    } else {
+      if (typeof stopReviewerLivePolling === "function") stopReviewerLivePolling();
+    }
     if (targetViewId === "municipal-head-view") loadMunicipalHeadDashboard();
     if (targetViewId === "admin-view") loadAdminView();
     if (targetViewId === "observer-view") loadObserverView();
@@ -6471,6 +6482,7 @@ document.addEventListener("DOMContentLoaded", () => {
     formData.append("location_source", locSource);
     formData.append("location_verified", "true");
     formData.append("source", "CITIZEN_PORTAL");
+    formData.append("status", "PENDING_REVIEW");
     formData.append("idempotency_key", idempotencyKey);
     const citNameVal = (prof?.full_name || prof?.display_name || state?.user?.display_name || "").trim();
     const citPhoneVal = (prof?.phone || "").trim();
@@ -6573,7 +6585,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const receiptPayload = res.report || {
           report_id: repId,
           id: repId,
-          status: "NEW",
+          status: "PENDING_REVIEW",
           category: category,
           issue_type: category,
           sla_due_at: (res.report && res.report.sla_due_at) || null,
@@ -7025,11 +7037,11 @@ document.addEventListener("DOMContentLoaded", () => {
       s3 = "completed";
       s4 = "completed";
       s5 = "active";
-    } else if (status === "REVIEWER_VERIFIED") {
+    } else if (status === "REVIEWER_VERIFIED" || status === "APPROVED_FOR_VOLUNTEER") {
       s2 = "completed";
       s3 = "completed";
       s4 = "active";
-    } else if (status === "UNDER_REVIEW" || status === "PENDING_SECOND_REVIEW") {
+    } else if (status === "UNDER_REVIEW" || status === "PENDING_REVIEW" || status === "SUBMITTED" || status === "PENDING_SECOND_REVIEW") {
       s2 = "active";
     } else {
       s1 = "active";
@@ -7123,7 +7135,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     }
 
-    const showWaBadge = (status === "REVIEWER_VERIFIED" || status === "FIELD_TRUE_VERIFIED" || status === "ASSIGNED" || status === "IN_PROGRESS" || isResolved);
+    const showWaBadge = (status === "APPROVED_FOR_VOLUNTEER" || status === "REVIEWER_VERIFIED" || status === "FIELD_TRUE_VERIFIED" || status === "ASSIGNED" || status === "IN_PROGRESS" || isResolved);
     const waPill = showWaBadge ? `
       <div style="font-size: 0.74rem; color: #059669; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; background: rgba(5,150,105,0.08); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(5,150,105,0.25);">
         <span>WhatsApp Dispatch: <strong>${escapeHtml(rep.whatsapp_delivery_status || 'DEMO_DISPATCHED')}</strong> via <code>${escapeHtml(rep.whatsapp_sender || '+919182736329')}</code></span>
@@ -10730,179 +10742,412 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  async function loadVolunteerView() {
+  let volunteerActiveTab = "open";
+  let volunteerPipelineCache = { open_reports: [], my_claimed: [], solved_reports: [], rewards_summary: null };
+  let volunteerLivePollTimer = null;
+  let volCompleteActiveReportId = null;
+  let volCompletePhotoFile = null;
+
+  function startVolunteerLivePolling() {
+    stopVolunteerLivePolling();
+    volunteerLivePollTimer = setInterval(() => {
+      if (document.body && document.body.classList.contains("volunteer-mode")) {
+        loadVolunteerView({ silent: true });
+      } else {
+        stopVolunteerLivePolling();
+      }
+    }, 10000);
+  }
+  window.startVolunteerLivePolling = startVolunteerLivePolling;
+
+  function stopVolunteerLivePolling() {
+    if (volunteerLivePollTimer !== null) {
+      clearInterval(volunteerLivePollTimer);
+      volunteerLivePollTimer = null;
+    }
+  }
+  window.stopVolunteerLivePolling = stopVolunteerLivePolling;
+
+  function renderVolunteerRewardsCard(summary) {
+    const data = summary || { solved_count: 0, milestones_earned: 0, progress_in_tier: 0, next_milestone_target: 10, just_unlocked: false, rewards: [] };
+    const solved = Math.max(0, Number(data.solved_count || 0));
+    const milestones = Math.max(0, Number(data.milestones_earned || Math.floor(solved / 10)));
+    const progressInTier = solved > 0 && solved % 10 === 0 ? 10 : (solved % 10);
+    const pct = Math.min(100, Math.round((progressInTier / 10) * 100));
+    const nextTarget = Number(data.next_milestone_target || (Math.floor(solved / 10) + 1) * 10);
+
+    const totalEl = document.getElementById("vol-rewards-total-solved");
+    const milEl = document.getElementById("vol-rewards-milestones-count");
+    const progTextEl = document.getElementById("vol-rewards-progress-text");
+    const nextLabelEl = document.getElementById("vol-rewards-next-label");
+    const barEl = document.getElementById("vol-rewards-progress-bar");
+    const tierDescEl = document.getElementById("vol-rewards-tier-desc");
+    const bannerEl = document.getElementById("vol-milestone-celebration-banner");
+    const badgesEl = document.getElementById("vol-rewards-badges");
+
+    if (totalEl) totalEl.textContent = String(solved);
+    if (milEl) milEl.textContent = String(milestones);
+    if (progTextEl) {
+      progTextEl.textContent = solved > 0 && solved % 10 === 0
+        ? `10 / 10 Milestone Completed! (${solved} Total Verified Solves)`
+        : `${solved % 10} / 10 Problems Solved toward next MLA / Commissioner Reward`;
+    }
+    if (nextLabelEl) nextLabelEl.textContent = `Target: ${nextTarget} Solves`;
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (tierDescEl && data.current_tier_title) {
+      tierDescEl.textContent = data.current_tier_title;
+    }
+
+    if (bannerEl) {
+      if (solved >= 10 && (data.just_unlocked || solved % 10 === 0 || milestones > 0)) {
+        const latestReward = Array.isArray(data.rewards) && data.rewards.length > 0 ? data.rewards[data.rewards.length - 1] : null;
+        bannerEl.style.display = "block";
+        bannerEl.innerHTML = `<strong>Milestone Unlocked (${solved} Verified Solves):</strong> ${escapeHtml(latestReward ? latestReward.title : "Atmakur Municipal Commissioner & MLA Civic Recognition")} — Issued by ${escapeHtml(latestReward ? latestReward.issuer : "Municipal Commissioner & Local MLA")}.`;
+      } else {
+        bannerEl.style.display = "none";
+      }
+    }
+
+    if (badgesEl) {
+      const unlockedList = Array.isArray(data.rewards) ? data.rewards : [];
+      const unlockedTiers = new Set(unlockedList.map(r => Number(r.tier || r.milestone_solves)));
+      const staticTiers = [
+        { tier: 10, label: "10 Solves: Atmakur Municipal Commissioner Commendation" },
+        { tier: 20, label: "20 Solves: Local MLA Civic Excellence Medal" },
+        { tier: 30, label: "30+ Solves: Nagara-OS Distinguished Public Service Award" }
+      ];
+      const extraTiers = unlockedList.filter(r => Number(r.tier) > 30).map(r => ({ tier: r.tier, label: `${r.tier} Solves: ${r.title}` }));
+      badgesEl.innerHTML = [...staticTiers, ...extraTiers].map(t => {
+        const isUnlocked = solved >= t.tier || unlockedTiers.has(t.tier);
+        return `<span class="vol-reward-tier-pill ${isUnlocked ? 'is-unlocked' : 'is-locked'}">${mhSvgIcon(isUnlocked ? "check" : "shield", "currentColor", 13)}<span>${escapeHtml(t.label)}</span></span>`;
+      }).join("");
+    }
+  }
+
+  function setVolunteerActiveTab(tabKey) {
+    volunteerActiveTab = tabKey || "open";
+    document.querySelectorAll(".vol-section-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-vol-tab") === volunteerActiveTab);
+    });
+    renderVolunteerPipelineTable();
+  }
+
+  function setupVolunteerTabBindings() {
+    document.querySelectorAll(".vol-section-tab-btn").forEach(btn => {
+      if (!btn._volTabBound) {
+        btn._volTabBound = true;
+        btn.addEventListener("click", () => setVolunteerActiveTab(btn.getAttribute("data-vol-tab")));
+      }
+    });
+  }
+
+  function openVolunteerCompleteModal(repId) {
+    const allItems = [
+      ...(volunteerPipelineCache.my_claimed || []),
+      ...(volunteerPipelineCache.open_reports || [])
+    ];
+    const rep = allItems.find(r => (r.report_id || r.id) === repId);
+    volCompleteActiveReportId = repId;
+    volCompletePhotoFile = null;
+
+    const modal = document.getElementById("vol-complete-modal");
+    const idEl = document.getElementById("vol-complete-report-id");
+    const locEl = document.getElementById("vol-complete-location");
+    const beforeImg = document.getElementById("vol-complete-before-img");
+    const afterImg = document.getElementById("vol-complete-after-img");
+    const afterPh = document.getElementById("vol-complete-after-placeholder");
+    const fileInput = document.getElementById("vol-complete-file-input");
+    const fileNameEl = document.getElementById("vol-complete-file-name");
+    const notesEl = document.getElementById("vol-complete-notes");
+    const errEl = document.getElementById("vol-complete-error");
+    const submitBtn = document.getElementById("vol-complete-submit-btn");
+
+    if (idEl) idEl.textContent = repId || "-";
+    if (locEl) locEl.textContent = cleanStreetLabel((rep && (rep.address || rep.ward)) || "Atmakur Mandal");
+    if (beforeImg) {
+      beforeImg.src = normalizeEvidenceUrl(rep && (rep.annotated_image_path || rep.image_path)) || EVIDENCE_FALLBACK_SVG;
+      beforeImg.onerror = () => { beforeImg.src = EVIDENCE_FALLBACK_SVG; };
+    }
+    if (afterImg) { afterImg.src = ""; afterImg.style.display = "none"; }
+    if (afterPh) afterPh.style.display = "flex";
+    if (fileInput) fileInput.value = "";
+    if (fileNameEl) fileNameEl.textContent = "Required before closing";
+    if (notesEl) notesEl.value = "";
+    if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Upload Photo Proof & Mark Resolved";
+    }
+    if (modal) modal.classList.add("active");
+  }
+
+  function closeVolunteerCompleteModal() {
+    const modal = document.getElementById("vol-complete-modal");
+    if (modal) modal.classList.remove("active");
+    volCompleteActiveReportId = null;
+    volCompletePhotoFile = null;
+  }
+
+  function initVolunteerCompleteModalControls() {
+    const closeBtn = document.getElementById("vol-complete-modal-close");
+    const cancelBtn = document.getElementById("vol-complete-cancel-btn");
+    const uploadBtn = document.getElementById("vol-complete-btn-upload");
+    const fileInput = document.getElementById("vol-complete-file-input");
+    const submitBtn = document.getElementById("vol-complete-submit-btn");
+
+    if (closeBtn && !closeBtn._bound) {
+      closeBtn._bound = true;
+      closeBtn.addEventListener("click", closeVolunteerCompleteModal);
+    }
+    if (cancelBtn && !cancelBtn._bound) {
+      cancelBtn._bound = true;
+      cancelBtn.addEventListener("click", closeVolunteerCompleteModal);
+    }
+    if (uploadBtn && fileInput && !uploadBtn._bound) {
+      uploadBtn._bound = true;
+      uploadBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        const fileNameEl = document.getElementById("vol-complete-file-name");
+        const afterImg = document.getElementById("vol-complete-after-img");
+        const afterPh = document.getElementById("vol-complete-after-placeholder");
+        const errEl = document.getElementById("vol-complete-error");
+        if (!f) return;
+        volCompletePhotoFile = f;
+        if (fileNameEl) fileNameEl.textContent = f.name;
+        if (errEl) errEl.style.display = "none";
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (afterImg) { afterImg.src = ev.target.result; afterImg.style.display = "block"; }
+          if (afterPh) afterPh.style.display = "none";
+        };
+        reader.readAsDataURL(f);
+        if (submitBtn) submitBtn.disabled = false;
+      });
+    }
+    if (submitBtn && !submitBtn._bound) {
+      submitBtn._bound = true;
+      submitBtn.addEventListener("click", async () => {
+        if (!volCompleteActiveReportId) return;
+        const errEl = document.getElementById("vol-complete-error");
+        if (!volCompletePhotoFile) {
+          if (errEl) {
+            errEl.textContent = "After-work completion photo proof is mandatory before closing.";
+            errEl.style.display = "block";
+          }
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Uploading Completion Proof...";
+        try {
+          const fd = new FormData();
+          fd.append("completion_photo", volCompletePhotoFile, volCompletePhotoFile.name || "after_proof.jpg");
+          const notesVal = document.getElementById("vol-complete-notes")?.value?.trim() || "On-ground municipal crew repair completed with photo proof.";
+          fd.append("notes", notesVal);
+          const hdrs = getAuthHeaders();
+          delete hdrs["Content-Type"];
+          delete hdrs["content-type"];
+          const resp = await fetch(`/api/volunteer/reports/${encodeURIComponent(volCompleteActiveReportId)}/complete`, {
+            method: "POST",
+            headers: hdrs,
+            credentials: "include",
+            body: fd
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            if (errEl) {
+              errEl.textContent = data.detail || "Failed to upload completion proof.";
+              errEl.style.display = "block";
+            }
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Upload Photo Proof & Mark Resolved";
+            return;
+          }
+          closeVolunteerCompleteModal();
+          if (data.rewards_summary) renderVolunteerRewardsCard(data.rewards_summary);
+          if (typeof showToast === "function") {
+            showToast(data.message || `Task ${volCompleteActiveReportId} resolved with after-work proof!`, data.milestone_unlocked ? "success" : "success");
+          }
+          setVolunteerActiveTab("solved");
+          await loadVolunteerView();
+        } catch (err) {
+          if (errEl) {
+            errEl.textContent = "Upload failed: " + err.message;
+            errEl.style.display = "block";
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Upload Photo Proof & Mark Resolved";
+        }
+      });
+    }
+  }
+
+  function renderVolunteerPipelineTable() {
+    const tbody = document.getElementById("vol-tasks-tbody");
+    if (!tbody) return;
+    const list = volunteerActiveTab === "claimed"
+      ? (volunteerPipelineCache.my_claimed || [])
+      : (volunteerActiveTab === "solved"
+        ? (volunteerPipelineCache.solved_reports || [])
+        : (volunteerPipelineCache.open_reports || []));
+
+    if (list.length === 0) {
+      const emptyMsg = volunteerActiveTab === "claimed"
+        ? "You have no active claimed responsibilities. Accept a report from Open Field Reports to mobilize crew."
+        : (volunteerActiveTab === "solved"
+          ? "No solved reports in your archive yet. Upload after-work photo proof on claimed tasks to complete."
+          : "No Reviewer-approved field reports currently open in Atmakur Mandal.");
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8; padding: 30px;">${escapeHtml(emptyMsg)}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(rep => {
+      const repId = rep.report_id || rep.id;
+      const beforeUrl = normalizeEvidenceUrl(rep.annotated_image_path || rep.image_path) || EVIDENCE_FALLBACK_SVG;
+      const afterUrl = normalizeEvidenceUrl(rep.after_photo_path || rep.resolution_photo_path);
+      const streetLabel = cleanStreetLabel(rep.address || (rep.ward ? `Ward ${rep.ward}` : "Atmakur Mandal"));
+      const sevRaw = (rep.estimated_severity || "MEDIUM").toUpperCase();
+      const sevBadge = (sevRaw === "CRITICAL" || sevRaw === "HIGH") ? "badge-high" : (sevRaw === "MEDIUM" ? "badge-medium" : "badge-low");
+      const st = (rep.status || "APPROVED_FOR_VOLUNTEER").toUpperCase();
+      const hasCoords = rep.latitude != null && rep.longitude != null;
+      const gmapsUrl = rep.google_maps_url || (hasCoords ? `https://www.google.com/maps/dir/?api=1&destination=${rep.latitude},${rep.longitude}` : "");
+      const cName = rep.citizen_name || rep.reporter_name || "Verified Citizen";
+      const cPhone = rep.citizen_phone || rep.reporter_phone || "";
+      const notes = rep.field_verification_notes || rep.ai_summary || rep.notes || "Approved by Reviewer for municipal field action";
+      const guidanceHtml = volunteerActiveTab === "claimed"
+        ? `<div class="vol-guidance-banner" style="margin:6px 0 0;padding:7px 9px;font-size:0.74rem;">Mobilize municipal sanitation/road crew to site coordinates, complete on-ground repair, and upload after-work photo proof to close.</div>`
+        : `<div style="font-size:0.78rem;color:#cbd5e1;max-width:260px;">${escapeHtml(notes)}</div>`;
+
+      const photosHtml = volunteerActiveTab === "solved" && afterUrl
+        ? `<div class="before-after-photo-grid" style="min-width:170px;max-width:210px;">
+             <div class="before-after-photo-card" style="min-height:64px;"><span class="before-after-label is-before" style="font-size:0.6rem;padding:2px 4px;">Before</span><img src="${beforeUrl}" alt="Before" style="height:56px;" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;"></div>
+             <div class="before-after-photo-card" style="min-height:64px;"><span class="before-after-label is-after" style="font-size:0.6rem;padding:2px 4px;">After</span><img src="${afterUrl}" alt="After Proof" style="height:56px;" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;"></div>
+           </div>`
+        : `<div style="display:flex;align-items:center;gap:8px;">
+             <img src="${beforeUrl}" alt="Site Photo" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.16);" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;">
+             <strong class="report-id-code">${escapeHtml(repId)}</strong>
+           </div>`;
+
+      let actionBtnHtml = "";
+      if (volunteerActiveTab === "open") {
+        actionBtnHtml = `<button type="button" class="btn btn-primary btn-sm btn-vol-accept-claim" data-id="${escapeHtml(repId)}" style="background:#10b981;border-color:#10b981;font-weight:700;">Accept &amp; Take Responsibility</button>`;
+      } else if (volunteerActiveTab === "claimed") {
+        actionBtnHtml = `<button type="button" class="btn btn-primary btn-sm btn-vol-open-complete" data-id="${escapeHtml(repId)}" style="background:#0284c7;border-color:#38bdf8;font-weight:700;">Upload After-Work Photo &amp; Complete</button>`;
+      } else {
+        actionBtnHtml = `<span class="badge badge-high" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(52,211,153,0.4);">Verified Solved</span>`;
+      }
+
+      return `
+        <tr>
+          <td>
+            ${photosHtml}
+            ${volunteerActiveTab === "solved" ? `<div style="margin-top:4px;"><strong class="report-id-code">${escapeHtml(repId)}</strong></div>` : ""}
+          </td>
+          <td>
+            <div style="font-weight:700;text-transform:capitalize;color:#f8fafc;">${escapeHtml((rep.issue_type || rep.category || "Hazard").replace(/_/g, " "))}</div>
+            <span class="badge ${sevBadge}" style="margin-top:4px;">${escapeHtml(sevRaw)}</span>
+          </td>
+          <td>
+            <div class="mh-inline-icon-label" style="font-weight:600;color:#e2e8f0;">${mhSvgIcon("pin", "#38bdf8", 14)}<span>${escapeHtml(streetLabel)}</span></div>
+            <div style="margin-top:4px;">${renderCoordinatesBadge(rep.latitude, rep.longitude, true)}</div>
+            ${gmapsUrl ? `<div style="margin-top:6px;"><a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="gmaps-dir-btn">${mhSvgIcon("map", "currentColor", 13)}<span>Navigate in Google Maps</span></a></div>` : ""}
+            <div style="margin-top:5px;font-size:0.74rem;color:#94a3b8;">${escapeHtml(cName)}${cPhone ? ` • <a href="tel:${escapeHtml(cPhone)}" style="color:#34d399;text-decoration:none;font-weight:600;">${escapeHtml(cPhone)}</a>` : ""}</div>
+          </td>
+          <td><span class="badge" style="background: rgba(56,189,248,0.16); color: #7dd3fc; white-space: nowrap;">${escapeHtml(st)}</span></td>
+          <td>${guidanceHtml}</td>
+          <td style="text-align: right;">${actionBtnHtml}</td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll(".btn-vol-accept-claim").forEach(btn => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const reportId = btn.getAttribute("data-id");
+        btn.disabled = true;
+        btn.textContent = "Locking Task...";
+        const claimed = await window.claimVolunteerTask(reportId);
+        if (claimed) {
+          volunteerActiveTab = "claimed";
+          document.querySelectorAll(".vol-section-tab-btn").forEach(tb => {
+            tb.classList.toggle("active", tb.getAttribute("data-vol-tab") === "claimed");
+          });
+        }
+        await loadVolunteerView();
+      });
+    });
+
+    tbody.querySelectorAll(".btn-vol-open-complete").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openVolunteerCompleteModal(btn.getAttribute("data-id"));
+      });
+    });
+  }
+
+  async function loadVolunteerView(opts = {}) {
+    const silent = !!(opts && opts.silent);
+    setupVolunteerTabBindings();
+    initVolunteerCompleteModalControls();
+
     const tbody = document.getElementById("vol-tasks-tbody");
     const statAvailable = document.getElementById("vol-stat-available");
     const statClaimed = document.getElementById("vol-stat-claimed");
     const statVerified = document.getElementById("vol-stat-verified");
 
     if (!tbody) return;
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading volunteer field queue...</td></tr>`;
-
-    // Determine volunteer's assigned ward/village
-    let volWard = state.user?.assigned_ward || "";
-    if (!volWard && state.user?.email) {
-      try {
-        const pResp = await fetch("/api/admin/personnel", { headers: getAuthHeaders() });
-        if (pResp.ok) {
-          const pData = await pResp.json();
-          const meRec = (pData.personnel || []).find(p => (p.email || "").toLowerCase() === (state.user.email || "").toLowerCase());
-          if (meRec && meRec.assigned_ward) {
-            volWard = meRec.assigned_ward;
-            if (state.user) state.user.assigned_ward = volWard;
-          }
-        }
-      } catch (_) {}
+    if (!silent) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading volunteer field queue...</td></tr>`;
     }
-    if (!volWard) volWard = "Atmakur Central / All Wards";
 
     const badgeEl = document.getElementById("vol-assigned-ward-badge");
     if (badgeEl) {
-      badgeEl.textContent = `Assigned Zone: Mandal-Wide Open Pool (All 32 Wards & 20 GPs)`;
+      badgeEl.textContent = `Assigned Zone: Atmakur Mandal Open Dispatch Pool`;
     }
 
     try {
-      const resp = await fetch("/api/reports?limit=100", {
-        headers: getAuthHeaders()
+      const resp = await fetch("/api/volunteer/reports?limit=200", {
+        headers: getAuthHeaders(),
+        credentials: "include"
       });
-      const data = await resp.json();
+      const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 30px;">Error loading tasks: ${data.detail || 'Access denied'}</td></tr>`;
+        if (!silent) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 30px;">Error loading tasks: ${escapeHtml(data.detail || "Access denied")}</td></tr>`;
+        }
         return;
       }
 
-      const allReports = data.reports || [];
-      // Mandal-Wide Open Volunteer Pool: All Reviewer-accepted, claimed, and in-progress reports
-      const openTasks = allReports.filter(r => ["REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN", "VERIFIED"].includes(r.status));
-      const myEmail = (state?.user?.email || state?.user?.username || "").toLowerCase();
-      const claimedTasks = allReports.filter(r => ["ASSIGNED", "CLAIMED", "IN_PROGRESS"].includes(r.status) || (r.assigned_to && r.assigned_to.toLowerCase() === myEmail));
-      const verifiedReports = allReports.filter(r => ["FIELD_TRUE_VERIFIED", "FIELD_FALSE_REJECTED", "RESOLVED", "COMPLETED"].includes(r.status));
+      const openTasks = Array.isArray(data.open_reports) ? data.open_reports : [];
+      const claimedTasks = Array.isArray(data.my_claimed) ? data.my_claimed : [];
+      const solvedTasks = Array.isArray(data.solved_reports) ? data.solved_reports : [];
+      volunteerPipelineCache = {
+        open_reports: openTasks,
+        my_claimed: claimedTasks,
+        solved_reports: solvedTasks,
+        rewards_summary: data.rewards_summary || null
+      };
 
-      let pendingGroundTruth = allReports.filter(r => ["REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN", "VERIFIED", "ASSIGNED", "CLAIMED", "IN_PROGRESS"].includes(r.status));
-
-      if (citizenDetectedLocation && citizenDetectedLocation.lat && citizenDetectedLocation.lng) {
-        pendingGroundTruth.forEach(r => {
-          if (r.latitude != null && r.longitude != null) {
-            const dLat = (r.latitude - citizenDetectedLocation.lat) * Math.PI / 180;
-            const dLon = (r.longitude - citizenDetectedLocation.lng) * Math.PI / 180;
-            const a = Math.sin(dLat/2)**2 + Math.cos(citizenDetectedLocation.lat * Math.PI / 180) * Math.cos(r.latitude * Math.PI / 180) * Math.sin(dLon/2)**2;
-            r._distM = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-          } else {
-            r._distM = 9999999;
-          }
-        });
-        pendingGroundTruth.sort((a, b) => a._distM - b._distM);
-      } else {
-        pendingGroundTruth.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-      }
+      const cntOpenEl = document.getElementById("vol-tab-count-open");
+      const cntClaimedEl = document.getElementById("vol-tab-count-claimed");
+      const cntSolvedEl = document.getElementById("vol-tab-count-solved");
+      if (cntOpenEl) cntOpenEl.textContent = String(openTasks.length);
+      if (cntClaimedEl) cntClaimedEl.textContent = String(claimedTasks.length);
+      if (cntSolvedEl) cntSolvedEl.textContent = String(solvedTasks.length);
 
       if (statAvailable) animateCounter(statAvailable, openTasks.length);
       if (statClaimed) animateCounter(statClaimed, claimedTasks.length);
-      if (statVerified) animateCounter(statVerified, verifiedReports.length);
+      if (statVerified) animateCounter(statVerified, (data.rewards_summary && data.rewards_summary.solved_count) ?? solvedTasks.length);
 
-      if (pendingGroundTruth.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #CBD5E1; padding: 30px;">No Reviewer-accepted reports currently awaiting field execution in Atmakur Mandal (Queue clear).</td></tr>`;
-        return;
+      if (data.rewards_summary) {
+        renderVolunteerRewardsCard(data.rewards_summary);
       }
 
-      tbody.innerHTML = pendingGroundTruth.map(rep => {
-        const repId = rep.report_id || rep.id;
-        const locBadge = renderCoordinatesBadge(rep.latitude, rep.longitude, true);
-        const wardLabel = rep.address || (rep.ward ? `Ward ${rep.ward}` : "Atmakur Mandal");
-        const sevRaw = (rep.estimated_severity || "LOW").toUpperCase();
-        const sevBadge = (sevRaw === "CRITICAL" || sevRaw === "HIGH") ? "badge-high" : (sevRaw === "MEDIUM" ? "badge-medium" : "badge-low");
-        const notes = rep.ai_summary || rep.notes || rep.description || "Verified by reviewer — ready for field execution";
-        const cName = rep.citizen_name || rep.created_by || "Verified Citizen";
-        const cPhone = rep.citizen_phone || "";
-        const cEmail = rep.citizen_email || rep.submitted_by || "";
-        const cleanPhoneDigits = cPhone ? cPhone.replace(/\D/g, "") : "";
-        const waPhone = cleanPhoneDigits.length === 10 ? "91" + cleanPhoneDigits : cleanPhoneDigits;
-        const distLabel = (rep._distM != null && rep._distM < 9000000) ? (rep._distM < 1000 ? `${Math.round(rep._distM)}m away` : `${(rep._distM/1000).toFixed(1)}km away`) : "";
-        const hasCoords = rep.latitude != null && rep.longitude != null;
-        const gmapsUrl = rep.google_maps_url || (hasCoords ? `https://www.google.com/maps/dir/?api=1&destination=${rep.latitude},${rep.longitude}` : "");
-        const st = (rep.status || "REVIEWER_VERIFIED").toUpperCase();
-        const isClaimed = ["ASSIGNED", "CLAIMED", "IN_PROGRESS"].includes(st);
-        const isInProgress = st === "IN_PROGRESS";
-
-        return `
-          <tr>
-            <td><strong class="report-id-code">${escapeHtml(repId)}</strong></td>
-            <td>
-              <span style="font-weight: 600; text-transform: capitalize;">${escapeHtml((rep.issue_type || rep.category || '').replace('_', ' '))}</span>
-              <span class="badge ${sevBadge}" style="margin-left: 6px;">${escapeHtml(sevRaw)}</span>
-            </td>
-            <td>
-              <div>${escapeHtml(wardLabel)}</div>
-              <div style="margin-top: 4px;">${locBadge}</div>
-              ${gmapsUrl ? `
-                <div style="margin-top: 6px;">
-                  <a href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="gmaps-dir-btn" title="Open turn-by-turn directions in Google Maps">
-                    <span>🧭</span><span>Navigate in Google Maps</span>
-                  </a>
-                </div>
-              ` : ''}
-              ${distLabel ? `<div style="font-size:0.72rem; color:#38BDF8; font-weight:600; margin-top:4px;">📍 ${escapeHtml(distLabel)}</div>` : ''}
-              <div style="margin-top: 6px; padding: 6px 8px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.28); border-radius: 8px; font-size: 0.75rem; color: #E2E8F0;">
-                <div>👤 <strong>${escapeHtml(cName)}</strong> <span style="color:#34D399; font-size:0.7rem;">(✓ Verified)</span></div>
-                ${cEmail ? `<div style="color:#94A3B8; font-size:0.71rem; margin-top:2px;">✉️ ${escapeHtml(cEmail)}</div>` : ''}
-                ${cPhone ? `
-                  <div style="margin-top:4px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <a href="tel:${escapeHtml(cPhone)}" style="color:#34D399; font-weight:700; text-decoration:none;">📞 ${escapeHtml(cPhone)}</a>
-                    <span style="color:#64748B;">•</span>
-                    <a href="https://wa.me/${escapeHtml(waPhone)}?text=Hello%20${encodeURIComponent(cName)},%20CivicFix%20volunteer%20regarding%20report%20${escapeHtml(repId)}" target="_blank" rel="noopener noreferrer" style="color:#25d366; font-weight:700; text-decoration:none;">WhatsApp ↗</a>
-                  </div>
-                ` : ''}
-              </div>
-            </td>
-            <td><span class="badge" style="background: rgba(59,130,246,0.18); color: #93C5FD; white-space: nowrap;">${escapeHtml(st)}</span></td>
-            <td style="font-size: 0.8rem; color: #CBD5E1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(notes)}</td>
-            <td style="text-align: right;">
-              <div style="display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap;">
-                <button type="button" class="btn btn-primary btn-sm btn-vol-claim-task" data-id="${escapeHtml(repId)}" ${isClaimed ? 'disabled' : ''} style="background: ${isClaimed ? 'rgba(16,185,129,0.22)' : '#10B981'}; border-color: #10B981; padding: 5px 10px; font-size: 0.76rem; font-weight: 700;">${isClaimed ? '✓ Claimed' : '🙋 Claim Task'}</button>
-                <button type="button" class="btn btn-secondary btn-sm btn-vol-in-process" data-id="${escapeHtml(repId)}" ${isInProgress ? 'disabled' : ''} style="background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #FBBF24; padding: 5px 10px; font-size: 0.76rem; font-weight: 700;">${isInProgress ? '🔧 Working' : '🔧 In Process'}</button>
-                <button type="button" class="btn btn-primary btn-sm btn-vol-complete-task" data-id="${escapeHtml(repId)}" style="background: #0284C7; border-color: #38BDF8; color: #FFFFFF; padding: 5px 10px; font-size: 0.76rem; font-weight: 700;">✅ Complete</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      // Bind the 3 Field Volunteer Execution Controls
-      tbody.querySelectorAll(".btn-vol-claim-task").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const reportId = btn.getAttribute("data-id");
-          btn.disabled = true;
-          btn.textContent = "Claiming...";
-          await window.claimVolunteerTask(reportId, "Claimed by field volunteer for execution");
-          await loadVolunteerView();
-        });
-      });
-
-      tbody.querySelectorAll(".btn-vol-in-process").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const reportId = btn.getAttribute("data-id");
-          btn.disabled = true;
-          btn.textContent = "Updating...";
-          await window.markVolunteerTaskInProcess(reportId);
-          await loadVolunteerView();
-        });
-      });
-
-      tbody.querySelectorAll(".btn-vol-complete-task").forEach(btn => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const reportId = btn.getAttribute("data-id");
-          btn.disabled = true;
-          btn.textContent = "Completing...";
-          await window.completeVolunteerTask(reportId);
-          await loadVolunteerView();
-        });
-      });
-
+      renderVolunteerPipelineTable();
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 30px;">Error loading volunteer view: ${err.message}</td></tr>`;
+      if (!silent) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-rose); padding: 30px;">Error loading volunteer view: ${escapeHtml(err.message)}</td></tr>`;
+      }
     }
   }
   window.loadVolunteerView = loadVolunteerView;
@@ -10936,38 +11181,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  window.claimVolunteerTask = async function (reportId, notes = "Claimed for on-site field execution") {
+  window.claimVolunteerTask = async function (reportId, notes = "Claimed for on-site field crew mobilization") {
     try {
-      const resp = await fetch(`/api/v1/reports/${encodeURIComponent(reportId)}/claim`, {
+      const resp = await fetch(`/api/volunteer/reports/${encodeURIComponent(reportId)}/claim`, {
         method: "POST",
         headers: getAuthHeaders(),
+        credentials: "include",
         body: JSON.stringify({ notes })
       });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.status === 409) {
+        if (typeof showToast === "function") showToast(data.detail || "Already claimed by another volunteer.", "warning");
+        return null;
+      }
       if (resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        if (typeof showToast === "function") showToast(`Task ${reportId} claimed.`, "success");
+        if (typeof showToast === "function") showToast(`Task ${reportId} claimed! Mobilize municipal crew and upload after-work photo proof to close.`, "success");
         return data;
       }
+      if (typeof showToast === "function") showToast(data.detail || "Unable to claim report.", "error");
+      return null;
     } catch (e) {
-      console.warn("Claim task error:", e);
+      if (typeof showToast === "function") showToast(`Claim error: ${e.message}`, "error");
+      return null;
     }
-    return await window.updateVolunteerTaskStatus(reportId, "ASSIGNED", notes);
   };
 
   window.markVolunteerTaskInProcess = async function (reportId, notes = "Field volunteer work currently in process") {
-    const res = await window.updateVolunteerTaskStatus(reportId, "IN_PROGRESS", notes);
-    if (res && typeof showToast === "function") {
-      showToast(`Task ${reportId} marked In Process.`, "info");
-    }
-    return res;
+    return await window.claimVolunteerTask(reportId, notes);
   };
 
-  window.completeVolunteerTask = async function (reportId, notes = "Field volunteer completed task remediation") {
-    const res = await window.updateVolunteerTaskStatus(reportId, "RESOLVED", notes);
-    if (res && typeof showToast === "function") {
-      showToast(`Task ${reportId} completed and citizen tracker updated!`, "success");
-    }
-    return res;
+  window.completeVolunteerTask = async function (reportId) {
+    openVolunteerCompleteModal(reportId);
+    return true;
   };
 
   window.verifyVolunteerOnSite = function (reportId, wardLabel, repLat, repLng) {
@@ -11015,7 +11260,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         stopReviewerLivePolling();
       }
-    }, 12000);
+    }, 10000);
   }
   window.startReviewerLivePolling = startReviewerLivePolling;
 
@@ -11121,12 +11366,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const hdrs = getAuthHeaders();
-      let resp = await fetch("/api/reports?limit=200", { headers: hdrs });
+      let resp = await fetch("/api/reviewer/reports?limit=200", { headers: hdrs, credentials: "include" });
       if (!resp.ok) {
-        try {
-          const fallbackResp = await fetch("/api/public/reports?limit=200", { headers: hdrs });
-          if (fallbackResp.ok) resp = fallbackResp;
-        } catch (_) {}
+        resp = await fetch("/api/reports?limit=200", { headers: hdrs, credentials: "include" });
       }
       const data = await resp.json();
       if (!resp.ok) {
@@ -11137,9 +11379,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const allReports = data.reports || [];
-      // Filter out rejected, flagged, and blurry/rejected image quality reports
       reviewerCachedReports = allReports.filter(r => {
-        if (r.status === "REJECTED" || r.status === "FLAGGED") return false;
         if (["REJECTED_BLURRY", "REJECTED_BLANK", "REJECTED_DARK", "BLURRY"].includes(r.image_quality)) return false;
         return true;
       });
@@ -11148,15 +11388,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Compute counts
-      const pendingReps = reviewerCachedReports.filter(r => ["NEW", "UNDER_REVIEW", "PENDING_REVIEW", "PENDING_SECOND_REVIEW"].includes(r.status));
-      const acceptedReps = reviewerCachedReports.filter(r => ["REVIEWER_VERIFIED", "VERIFIED", "IN_PROCESS", "IN_PROGRESS", "ASSIGNED", "RESOLVED", "CLOSED", "COMPLETED"].includes(r.status));
+      const pendingReps = reviewerCachedReports.filter(r => ["NEW", "SUBMITTED", "UNDER_REVIEW", "PENDING_REVIEW", "PENDING_SECOND_REVIEW"].includes(r.status));
+      const acceptedReps = reviewerCachedReports.filter(r => ["APPROVED_FOR_VOLUNTEER", "REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN", "VERIFIED", "IN_PROCESS", "IN_PROGRESS", "ASSIGNED", "RESOLVED", "CLOSED", "COMPLETED"].includes(r.status));
+      const rejectedReps = reviewerCachedReports.filter(r => ["REJECTED", "FIELD_FALSE_REJECTED"].includes(r.status));
 
       const kpiPending = document.getElementById("rev-kpi-pending");
       const kpiAccepted = document.getElementById("rev-kpi-accepted");
       const kpiRejected = document.getElementById("rev-kpi-rejected");
       if (kpiPending) kpiPending.textContent = pendingReps.length;
       if (kpiAccepted) kpiAccepted.textContent = acceptedReps.length;
-      if (kpiRejected) kpiRejected.textContent = 0;
+      if (kpiRejected) kpiRejected.textContent = rejectedReps.length;
 
       const countPendingTab = document.getElementById("rev-count-pending-tab");
       const countAcceptedTab = document.getElementById("rev-count-accepted-tab");
@@ -11182,9 +11423,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeTab = reviewerActiveTab || reviewerFilterTab || "pending";
     let displayList = reviewerCachedReports || [];
     if (activeTab === "pending") {
-      displayList = displayList.filter(r => ["NEW", "UNDER_REVIEW", "PENDING_REVIEW", "PENDING_SECOND_REVIEW"].includes(r.status));
+      displayList = displayList.filter(r => ["NEW", "SUBMITTED", "UNDER_REVIEW", "PENDING_REVIEW", "PENDING_SECOND_REVIEW"].includes(r.status));
     } else if (activeTab === "accepted") {
-      displayList = displayList.filter(r => ["REVIEWER_VERIFIED", "VERIFIED", "IN_PROCESS", "IN_PROGRESS", "ASSIGNED", "RESOLVED", "CLOSED", "COMPLETED"].includes(r.status));
+      displayList = displayList.filter(r => ["APPROVED_FOR_VOLUNTEER", "REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN", "VERIFIED", "IN_PROCESS", "IN_PROGRESS", "ASSIGNED", "RESOLVED", "CLOSED", "COMPLETED"].includes(r.status));
     } else if (activeTab === "completed") {
       displayList = displayList.filter(r => ["RESOLVED", "CLOSED", "COMPLETED"].includes(r.status));
     }
@@ -11223,8 +11464,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const gmapsUrl = rep.google_maps_url || (hasCoords ? `https://www.google.com/maps/dir/?api=1&destination=${rep.latitude},${rep.longitude}` : "");
 
       let stBadge = "badge-low";
-      if (["REVIEWER_VERIFIED", "VERIFIED", "RESOLVED", "CLOSED", "COMPLETED"].includes(status)) stBadge = "badge-high";
+      if (["APPROVED_FOR_VOLUNTEER", "REVIEWER_VERIFIED", "VERIFIED", "RESOLVED", "CLOSED", "COMPLETED"].includes(status)) stBadge = "badge-high";
       else if (["PENDING_SECOND_REVIEW", "IN_PROCESS", "IN_PROGRESS", "ASSIGNED"].includes(status)) stBadge = "badge-medium";
+      const afterThumbUrl = normalizeEvidenceUrl(rep.after_photo_path || rep.resolution_photo_path);
 
       const inspectBtnHtml = `<button type="button" class="btn btn-secondary btn-sm btn-rev-inspect" data-id="${escapeHtml(repId)}" style="padding: 4px 8px; font-size: 0.72rem;" title="Inspect Evidence">🔍 Inspect</button>`;
       const acceptBtnHtml = `<button type="button" class="btn btn-primary btn-sm btn-rev-inline-accept" data-id="${escapeHtml(repId)}" style="padding: 4px 8px; font-size: 0.72rem; background: #059669; border-color: #10B981; color: #fff; font-weight: 700; border-radius: 6px; white-space: nowrap;" title="Accept &amp; Dispatch to Field Volunteer">✓ Accept</button>`;
@@ -11256,7 +11498,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <tr class="rev-queue-row" data-id="${escapeHtml(repId)}" style="cursor: pointer;">
           <td style="font-family: monospace; font-weight: 700; color: #38BDF8;">${escapeHtml(repId)}</td>
           <td>
-            <img src="${thumbUrl}" class="rev-row-thumb" alt="Photo" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;" title="Click to inspect evidence" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <img src="${thumbUrl}" class="rev-row-thumb" alt="Before" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;" title="Citizen Before Photo" />
+              ${afterThumbUrl ? `<img src="${afterThumbUrl}" class="rev-row-thumb" style="border-color:#10b981;" alt="After" onerror="this.onerror=null;this.src=EVIDENCE_FALLBACK_SVG;" title="Volunteer After Proof" />` : ""}
+            </div>
           </td>
           <td>
             <div style="display:flex; flex-direction:column; gap:4px;">
@@ -11476,53 +11721,40 @@ document.addEventListener("DOMContentLoaded", () => {
   window.rejectReportAsReviewer = async function (reportId, skipConfirm = false) {
     const targetId = reportId || getActiveReviewerReportId();
     if (!targetId) return;
+    let reasonText = document.getElementById("rev-q1-notes")?.value?.trim() || "";
     if (!skipConfirm) {
-      const confirmReject = confirm(`Permanently reject and delete Report ${targetId}? This will purge the record from the database.`);
-      if (!confirmReject) return;
+      const promptRes = prompt(`Reject Report ${targetId}? Enter rejection reason (it will be kept out of Volunteer pool):`, reasonText || "Insufficient evidence / invalid report");
+      if (promptRes === null) return;
+      reasonText = promptRes.trim() || "Rejected by Reviewer";
+    } else if (!reasonText) {
+      reasonText = "Rejected by Reviewer";
     }
 
     try {
-      let resp = await fetch(`/api/reports/${encodeURIComponent(targetId)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders()
+      const resp = await fetch(`/api/reviewer/reports/${encodeURIComponent(targetId)}/review`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        credentials: "include",
+        body: JSON.stringify({
+          decision: "REJECT",
+          ai_correction_notes: reasonText
+        })
       });
 
-      if (!resp.ok && resp.status !== 404) {
-        resp = await fetch(`/api/v1/reports/${encodeURIComponent(targetId)}`, {
-          method: "DELETE",
-          headers: getAuthHeaders()
-        });
-      }
-
-      if (!resp.ok && resp.status !== 404) {
-        resp = await fetch(`/api/reviewer/reports/${encodeURIComponent(targetId)}/review`, {
-          method: "POST",
-          headers: getAuthHeaders(),
-          body: JSON.stringify({
-            decision: "REJECT",
-            ai_correction_notes: document.getElementById("rev-q1-notes")?.value?.trim() || "Rejected and purged by reviewer"
-          })
-        });
-      }
-
       const res = await resp.json().catch(() => ({}));
-      if (resp.ok || res.status === "DELETED" || res.deleted || res.status === "REJECTED") {
-        reviewerCachedReports = (reviewerCachedReports || []).filter(r => (r.report_id || r.id) !== targetId);
-        if (typeof window !== "undefined") {
-          window.reviewerCachedReports = reviewerCachedReports;
-        }
+      if (resp.ok || res.status === "REJECTED" || res.status === "DELETED" || res.deleted) {
         if (typeof window.closeReviewerInspectionView === "function") {
           window.closeReviewerInspectionView();
         } else {
           reviewerActiveReport = null;
         }
-        showToast("Report " + targetId + " permanently rejected and purged from database.", "info");
+        showToast("Report " + targetId + " marked REJECTED and kept out of Volunteer pool.", "info");
         await loadReviewerView();
       } else {
-        alert(res.detail || "Failed to delete report.");
+        alert(res.detail || "Failed to reject report.");
       }
     } catch (err) {
-      alert("Error purging report: " + err.message);
+      alert("Error rejecting report: " + err.message);
     }
   };
 
@@ -11568,7 +11800,7 @@ document.addEventListener("DOMContentLoaded", () => {
         })
       });
       const res = await resp.json().catch(() => ({}));
-      if (resp.ok && (res.status === "REVIEWER_VERIFIED" || res.status === "PENDING_SECOND_REVIEW" || res.status === "REJECTED" || res.status === "DELETED" || res.deleted || res.status === "SUCCESS")) {
+      if (resp.ok && (res.status === "APPROVED_FOR_VOLUNTEER" || res.status === "REVIEWER_VERIFIED" || res.status === "PENDING_SECOND_REVIEW" || res.status === "REJECTED" || res.status === "DELETED" || res.deleted || res.status === "SUCCESS")) {
         const msg = decision === "IMMEDIATE_ACTION"
           ? `⚡ Report ${targetId} escalated for IMMEDIATE CRITICAL ACTION & dispatched to Field Volunteers!`
           : `✓ Report ${targetId} accepted and dispatched to Field Volunteers.`;
@@ -11711,6 +11943,19 @@ document.addEventListener("DOMContentLoaded", () => {
         this.onerror = null;
         this.src = EVIDENCE_FALLBACK_SVG;
       };
+    }
+    const revBaBox = document.getElementById("rev-before-after-box");
+    const revBaBefore = document.getElementById("rev-ba-before-img");
+    const revBaAfter = document.getElementById("rev-ba-after-img");
+    const revAfterUrl = normalizeEvidenceUrl(rep.after_photo_path || rep.resolution_photo_path);
+    if (revBaBox) {
+      if (revAfterUrl) {
+        revBaBox.style.display = "grid";
+        if (revBaBefore) revBaBefore.src = normalizeEvidenceUrl(rep.annotated_image_path || rep.image_path) || EVIDENCE_FALLBACK_SVG;
+        if (revBaAfter) revBaAfter.src = revAfterUrl;
+      } else {
+        revBaBox.style.display = "none";
+      }
     }
     if (confEl) {
       const confVal = rep.ai_confidence ? (rep.ai_confidence * 100).toFixed(1) + "%" : "Advisory";
@@ -12617,7 +12862,9 @@ document.addEventListener("DOMContentLoaded", () => {
       check: '<polyline points="20 6 9 17 4 12"/>',
       alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
       doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
-      map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>'
+      map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
+      award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
     };
     return `<svg ${attrs}>${paths[kind] || paths.pin}</svg>`;
   }
@@ -13939,6 +14186,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const toggleIconHtml = isActive ? mhSvgIcon("pause", "currentColor", 13) : mhSvgIcon("play", "currentColor", 13);
       const toggleTargetStatus = isActive ? "INACTIVE" : "ACTIVE";
       const taskCount = p.active_assignments_count !== undefined ? p.active_assignments_count : (p.assigned_reports?.length || 0);
+      const solvedCount = Math.max(0, Number(p.solved_count || 0));
+      const earnedRewards = Array.isArray(p.rewards) ? p.rewards : [];
+      const topRewardLabel = earnedRewards.length > 0
+        ? earnedRewards[earnedRewards.length - 1].title
+        : (solvedCount >= 20 ? "MLA Civic Excellence Medal" : (solvedCount >= 10 ? "Commissioner Commendation" : ""));
       const cleanStreet = cleanStreetLabel(p.assigned_ward || "Kurnool Road");
 
       const initials = getPersonnelInitials(p.full_name);
@@ -13994,9 +14246,12 @@ document.addEventListener("DOMContentLoaded", () => {
             </span>
           </td>
           <td style="text-align: center;">
-            <span class="badge" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #f8fafc; font-weight: 700; border-radius: 999px; padding: 3px 10px;">
-              ${taskCount}
-            </span>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <span class="badge" style="background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; font-weight: 700; border-radius: 999px; padding: 3px 10px;">
+                ${solvedCount} Solved • ${taskCount} Active
+              </span>
+              ${topRewardLabel ? `<span class="mh-reward-badge" title="${escapeHtml(topRewardLabel)}">${mhSvgIcon("award", "#fbbf24", 12)} <span>${escapeHtml(topRewardLabel.split("(")[0].trim())}</span></span>` : ""}
+            </div>
           </td>
           <td style="text-align: right; white-space: nowrap;">
             <div style="display: inline-flex; gap: 6px;">
@@ -14151,6 +14406,13 @@ document.addEventListener("DOMContentLoaded", () => {
           </td>
           <td>
             <span class="badge badge-status" style="font-size: 0.72rem;">${escapeHtml(rStatus)}</span>
+            ${(r.after_photo_path || r.resolution_photo_path) ? `
+              <div style="display:flex;gap:4px;margin-top:4px;align-items:center;">
+                <a href="${escapeHtml(normalizeEvidenceUrl(r.image_path || r.annotated_image_path))}" target="_blank" rel="noopener noreferrer" style="font-size:0.68rem;color:#94a3b8;text-decoration:underline;">Before</a>
+                <span style="color:#475569;">/</span>
+                <a href="${escapeHtml(normalizeEvidenceUrl(r.after_photo_path || r.resolution_photo_path))}" target="_blank" rel="noopener noreferrer" style="font-size:0.68rem;color:#34d399;font-weight:700;text-decoration:underline;">After Proof</a>
+              </div>
+            ` : ""}
           </td>
           <td style="font-size: 0.82rem; color: #e2e8f0;">
             ${assignee}

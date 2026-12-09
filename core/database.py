@@ -96,11 +96,13 @@ def retry_on_db_lock(max_retries: int = 5, initial_delay: float = 0.05, max_dela
 
 VALID_STATUSES = [
     "NEW",
+    "SUBMITTED",
     "PENDING_REVIEW",
     "UNDER_REVIEW",
     "PENDING_SECOND_REVIEW",
     "SECOND_REVIEW_OPEN",
     "REVIEWER_VERIFIED",
+    "APPROVED_FOR_VOLUNTEER",
     "FIELD_TRUE_VERIFIED",
     "FIELD_FALSE_REJECTED",
     "VERIFIED",
@@ -135,7 +137,9 @@ ALLOWED_REPORT_COLUMNS = frozenset({
     "corroboration_count", "civic_priority_score", "sla_due_at", "sla_status",
     "after_photo_path", "closure_ai_verified",
     "citizen_uid", "citizen_name", "citizen_phone", "citizen_email",
-    "reporter_email", "reporter_name", "reporter_phone"
+    "reporter_email", "reporter_name", "reporter_phone",
+    "reviewed_by", "reviewed_at", "rejection_reason",
+    "claimed_by_email", "claimed_by_name", "claimed_at", "resolved_at"
 })
 
 def haversine_distance_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -468,7 +472,22 @@ class DatabaseManager:
                     conn.execute("ALTER TABLE reports ADD COLUMN reporter_name TEXT")
                 if "reporter_phone" not in cols:
                     conn.execute("ALTER TABLE reports ADD COLUMN reporter_phone TEXT")
+                if "reviewed_by" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN reviewed_by TEXT")
+                if "reviewed_at" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN reviewed_at TEXT")
+                if "rejection_reason" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN rejection_reason TEXT")
+                if "claimed_by_email" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN claimed_by_email TEXT")
+                if "claimed_by_name" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN claimed_by_name TEXT")
+                if "claimed_at" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN claimed_at TEXT")
+                if "resolved_at" not in cols:
+                    conn.execute("ALTER TABLE reports ADD COLUMN resolved_at TEXT")
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_reports_citizen_uid ON reports(citizen_uid)")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_reports_claimed_email ON reports(claimed_by_email)")
 
             # 2. Status Lifecycle Audit Table
             conn.execute("""
@@ -620,10 +639,14 @@ class DatabaseManager:
                 email TEXT DEFAULT '',
                 status TEXT DEFAULT 'ACTIVE',
                 avatar_url TEXT DEFAULT '',
+                solved_count INTEGER DEFAULT 0,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             )
         """)
+        p_cols = [r[1] for r in conn.execute("PRAGMA table_info(personnel)").fetchall()]
+        if "solved_count" not in p_cols:
+            conn.execute("ALTER TABLE personnel ADD COLUMN solved_count INTEGER DEFAULT 0")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_personnel_email ON personnel(email);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_personnel_status ON personnel(status);")
 
@@ -997,6 +1020,7 @@ class DatabaseManager:
         created_at = record.get("created_at") or now_iso
         updated_at = record.get("updated_at") or now_iso
         clean_status = (record.get("status") or "ACTIVE").strip().upper()
+        solved_val = max(0, int(record.get("solved_count") or 0))
 
         with self._profile_connection() as conn:
             cursor = conn.cursor()
@@ -1005,8 +1029,8 @@ class DatabaseManager:
                 cursor.execute("""
                     INSERT INTO personnel (
                         id, employee_id, full_name, role, canonical_role, department,
-                        assigned_ward, phone, email, status, avatar_url, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        assigned_ward, phone, email, status, avatar_url, solved_count, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         employee_id = excluded.employee_id,
                         full_name = excluded.full_name,
@@ -1018,6 +1042,10 @@ class DatabaseManager:
                         email = excluded.email,
                         status = excluded.status,
                         avatar_url = excluded.avatar_url,
+                        solved_count = CASE
+                            WHEN excluded.solved_count > COALESCE(personnel.solved_count, 0) THEN excluded.solved_count
+                            ELSE COALESCE(personnel.solved_count, 0)
+                        END,
                         updated_at = excluded.updated_at
                 """, (
                     person_id,
@@ -1031,6 +1059,7 @@ class DatabaseManager:
                     clean_email,
                     clean_status,
                     (record.get("avatar_url") or "").strip(),
+                    solved_val,
                     created_at,
                     updated_at,
                 ))
@@ -1049,6 +1078,7 @@ class DatabaseManager:
             "email": clean_email,
             "canonical_role": canon_role,
             "status": clean_status,
+            "solved_count": solved_val,
             "created_at": created_at,
             "updated_at": updated_at,
         }
@@ -1739,6 +1769,162 @@ class DatabaseManager:
 
         return self.get_report(report_id)
 
+    @retry_on_db_lock(max_retries=8, initial_delay=0.03, max_delay=0.4)
+    def claim_report_for_volunteer(
+        self,
+        report_id: str,
+        volunteer_email: str,
+        volunteer_name: str = "",
+        notes: Optional[str] = None,
+    ) -> tuple[str, Optional[Dict[str, Any]]]:
+        """
+        Atomically claims an APPROVED_FOR_VOLUNTEER / REVIEWER_VERIFIED report for a volunteer.
+        Returns ("NOT_FOUND", None), ("CONFLICT", current_report), or ("CLAIMED", updated_report).
+        """
+        clean_email = (volunteer_email or "").strip().lower()
+        clean_name = (volunteer_name or clean_email.split("@")[0] or "Field Volunteer").strip()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self._connection() as conn:
+            conn.isolation_level = None
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute("SELECT status, claimed_by_user_id FROM reports WHERE report_id = ?", (report_id,))
+                row = cursor.fetchone()
+                if not row:
+                    cursor.execute("ROLLBACK")
+                    return ("NOT_FOUND", None)
+
+                old_status = row[0]
+                cursor.execute("PRAGMA table_info(reports)")
+                r_cols = {r[1] for r in cursor.fetchall()}
+
+                set_clauses = [
+                    "status = 'IN_PROGRESS'",
+                    "claimed_by_user_id = ?",
+                    "updated_at = ?",
+                ]
+                set_params: List[Any] = [clean_email, now_iso]
+                if "claimed_by_email" in r_cols:
+                    set_clauses.append("claimed_by_email = ?")
+                    set_params.append(clean_email)
+                if "claimed_by_name" in r_cols:
+                    set_clauses.append("claimed_by_name = ?")
+                    set_params.append(clean_name)
+                if "claimed_at" in r_cols:
+                    set_clauses.append("claimed_at = ?")
+                    set_params.append(now_iso)
+
+                where_parts = [
+                    "report_id = ?",
+                    "UPPER(status) IN ('APPROVED_FOR_VOLUNTEER', 'REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED')",
+                    "(claimed_by_user_id IS NULL OR claimed_by_user_id = '')",
+                ]
+                if "claimed_by_email" in r_cols:
+                    where_parts.append("(claimed_by_email IS NULL OR claimed_by_email = '')")
+
+                update_sql = f"UPDATE reports SET {', '.join(set_clauses)} WHERE {' AND '.join(where_parts)}"
+                cursor.execute(update_sql, (*set_params, report_id))
+                if cursor.rowcount != 1:
+                    cursor.execute("ROLLBACK")
+                    return ("CONFLICT", self.get_report(report_id))
+
+                audit_note = notes or f"Accepted responsibility by Volunteer {clean_name} ({clean_email})"
+                cursor.execute("""
+                    INSERT INTO status_history (report_id, old_status, new_status, changed_by, timestamp, notes)
+                    VALUES (?, ?, 'IN_PROGRESS', ?, ?, ?)
+                """, (report_id, old_status, clean_email, now_iso, audit_note))
+                cursor.execute("COMMIT")
+            except Exception:
+                try:
+                    cursor.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+        return ("CLAIMED", self.get_report(report_id))
+
+    @retry_on_db_lock(max_retries=8, initial_delay=0.03, max_delay=0.4)
+    def complete_report_with_photo(
+        self,
+        report_id: str,
+        after_photo_path: str,
+        completed_by_email: str,
+        notes: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Marks an IN_PROGRESS report as RESOLVED with mandatory after-work proof photo."""
+        clean_email = (completed_by_email or "").strip().lower()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self._connection() as conn:
+            conn.isolation_level = None
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute("SELECT status FROM reports WHERE report_id = ?", (report_id,))
+                row = cursor.fetchone()
+                if not row:
+                    cursor.execute("ROLLBACK")
+                    return None
+                old_status = row[0]
+
+                cursor.execute("PRAGMA table_info(reports)")
+                r_cols = {r[1] for r in cursor.fetchall()}
+
+                clauses = ["status = 'RESOLVED'", "updated_at = ?", "after_photo_path = ?", "resolution_photo_path = ?"]
+                params: List[Any] = [now_iso, after_photo_path, after_photo_path]
+                if "resolved_at" in r_cols:
+                    clauses.append("resolved_at = ?")
+                    params.append(now_iso)
+                if "verified_by_user_id" in r_cols:
+                    clauses.append("verified_by_user_id = ?")
+                    params.append(clean_email)
+                if notes and "field_verification_notes" in r_cols:
+                    clauses.append("field_verification_notes = ?")
+                    params.append(notes)
+
+                cursor.execute(f"UPDATE reports SET {', '.join(clauses)} WHERE report_id = ?", (*params, report_id))
+                audit_note = notes or f"Field repair completed with after-photo proof by {clean_email}"
+                cursor.execute("""
+                    INSERT INTO status_history (report_id, old_status, new_status, changed_by, timestamp, notes)
+                    VALUES (?, ?, 'RESOLVED', ?, ?, ?)
+                """, (report_id, old_status, clean_email, now_iso, audit_note))
+                cursor.execute("COMMIT")
+            except Exception:
+                try:
+                    cursor.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+        return self.get_report(report_id)
+
+    @retry_on_db_lock()
+    def increment_personnel_solved_count(self, email: str, delta: int = 1) -> int:
+        """Atomically increments solved_count on the personnel record matching email."""
+        clean_email = (email or "").strip().lower()
+        if not clean_email:
+            return 0
+        now_iso = datetime.now(timezone.utc).isoformat()
+        new_count = 0
+        with self._profile_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            try:
+                cursor.execute(
+                    "UPDATE personnel SET solved_count = COALESCE(solved_count, 0) + ?, updated_at = ? WHERE LOWER(email) = ?",
+                    (int(delta), now_iso, clean_email),
+                )
+                cursor.execute("SELECT solved_count FROM personnel WHERE LOWER(email) = ? LIMIT 1", (clean_email,))
+                row = cursor.fetchone()
+                if row and row[0] is not None:
+                    new_count = int(row[0])
+                conn.execute("COMMIT")
+            except Exception:
+                try:
+                    conn.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+        return new_count
+
     def get_hotspots_analytics(self) -> Dict[str, Any]:
         """
         Computes SLA compliance metrics, ward/GP defect density,
@@ -2317,24 +2503,30 @@ class DatabaseManager:
                     query += f" AND {legacy_sql}"
                     params.extend(legacy_params)
             elif "VOLUNTEER" in user_role:
-                # Ward-Free Mandal-Wide Open Volunteer Pool:
-                # Reports verified/accepted by reviewers ('REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED')
-                # are visible to ALL volunteers across Atmakur Mandal without ward restrictions.
-                # Reports claimed by this volunteer are also visible.
-                # Intake reports (NEW, UNDER_REVIEW, ASSIGNED) respect assigned ward if present.
+                # Ward-Free Mandal-Wide Open Volunteer Pool + Personal Claims/Solves
+                clean_v_ident = (user_ident or "").strip().lower()
+                clean_v_email = (user_email or (clean_v_ident if "@" in clean_v_ident else "")).strip().lower()
+                has_claimed_email_col = "claimed_by_email" in r_cols_rls
+                claim_match = "LOWER(COALESCE(claimed_by_user_id, '')) IN (?, ?)"
+                claim_params: List[Any] = [clean_v_ident or "__none__", clean_v_email or "__none__"]
+                if has_claimed_email_col and clean_v_email:
+                    claim_match = f"({claim_match} OR LOWER(COALESCE(claimed_by_email, '')) = ?)"
+                    claim_params.append(clean_v_email)
+
                 if assigned_ward:
-                    query += """ AND (
-                        claimed_by_user_id = ? OR claimed_by_user_id = ? 
-                        OR status IN ('REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED')
-                        OR (address LIKE ? AND status IN ('NEW', 'UNDER_REVIEW', 'ASSIGNED'))
+                    query += f""" AND (
+                        {claim_match}
+                        OR UPPER(status) IN ('APPROVED_FOR_VOLUNTEER', 'REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED', 'RESOLVED')
+                        OR (address LIKE ? AND UPPER(status) IN ('NEW', 'UNDER_REVIEW', 'ASSIGNED'))
                     )"""
-                    params.extend([user_ident, user_email, f"%{assigned_ward}%"])
+                    params.extend(claim_params)
+                    params.append(f"%{assigned_ward}%")
                 else:
-                    query += """ AND (
-                        claimed_by_user_id = ? OR claimed_by_user_id = ? 
-                        OR status IN ('REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED', 'NEW', 'UNDER_REVIEW', 'ASSIGNED')
+                    query += f""" AND (
+                        {claim_match}
+                        OR UPPER(status) IN ('APPROVED_FOR_VOLUNTEER', 'REVIEWER_VERIFIED', 'SECOND_REVIEW_OPEN', 'VERIFIED', 'RESOLVED', 'NEW', 'UNDER_REVIEW', 'ASSIGNED')
                     )"""
-                    params.extend([user_ident, user_email])
+                    params.extend(claim_params)
             # REVIEWER, ADMINISTRATOR, MUNICIPAL_HEAD have full visibility
 
             if status and status.upper() != "ALL":

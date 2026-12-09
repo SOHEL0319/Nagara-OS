@@ -183,6 +183,8 @@ from core.personnel import (
     normalize_phone,
     normalize_zone,
     get_volunteers_for_zone,
+    compute_volunteer_rewards,
+    _enrich_personnel_rewards,
 )
 
 WHATSAPP_SENDER_NUMBER = os.environ.get("WHATSAPP_SENDER_NUMBER", "9182736329")
@@ -717,6 +719,7 @@ class CreateReportRequest(BaseModel):
     citizen_name: Optional[str] = None
     citizen_phone: Optional[str] = None
     citizen_email: Optional[str] = None
+    status: Optional[str] = None
 
 # --- Groq AI Request Models ---
 
@@ -2775,6 +2778,12 @@ def create_report(
             if (resolved_cit_email and "@" in resolved_cit_email and not resolved_cit_email.endswith("@civicfix.local"))
             else (current_user.username if current_user else (resolved_cit_email or "system"))
         )
+        req_status_upper = (getattr(payload, "status", None) or "").strip().upper()
+        initial_status = (
+            "PENDING_REVIEW"
+            if (is_citizen_submission or req_status_upper in ("PENDING_REVIEW", "SUBMITTED"))
+            else "NEW"
+        )
         report = get_db().create_report(
             issue_type=payload.issue_type,
             confidence=payload.confidence,
@@ -2792,7 +2801,7 @@ def create_report(
             location_timestamp=payload.location_timestamp,
             address=addr,
             notes=payload.notes,
-            status="NEW",
+            status=initial_status,
             created_by=effective_created_by,
             idempotency_key=idemp_key,
             ai_summary=ai_summary,
@@ -3042,7 +3051,7 @@ def list_reports(
             limit=limit,
             offset=offset
         )
-        is_staff = current_user is not None and (current_user.canonical_role in [Role.REVIEWER, Role.ADMINISTRATOR, Role.MUNICIPAL_HEAD, Role.OBSERVER] or current_user.has_permission(Permission.REPORTS_VIEW_ALL))
+        is_staff = current_user is not None and (current_user.canonical_role in [Role.REVIEWER, Role.VOLUNTEER, Role.ADMINISTRATOR, Role.MUNICIPAL_HEAD, Role.OBSERVER] or current_user.has_permission(Permission.REPORTS_VIEW_ALL))
         reps = data.get("reports", [])
         if not status:
             reps = [r for r in reps if r.get("status") not in ("REJECTED", "FLAGGED")]
@@ -4924,6 +4933,15 @@ def list_municipal_personnel(
     records = list(store.list_personnel(role=role, status=personnel_status, search=search))
     try:
         db_records = get_db().list_personnel_records(role=role, status=personnel_status, search=search)
+        db_solved_by_email = {
+            (dr.get("email") or "").strip().lower(): max(0, int(dr.get("solved_count") or 0))
+            for dr in db_records
+            if dr.get("email")
+        }
+        for rec in records:
+            rmail = (rec.get("email") or "").strip().lower()
+            if rmail and rmail in db_solved_by_email:
+                rec["solved_count"] = max(max(0, int(rec.get("solved_count") or 0)), db_solved_by_email[rmail])
         seen_keys = {(r.get("id") or r.get("employee_id") or "").strip() for r in records}
         seen_emails = {(r.get("email") or "").strip().lower() for r in records if r.get("email")}
         for dr in db_records:
@@ -4937,6 +4955,7 @@ def list_municipal_personnel(
                     seen_emails.add(dmail)
     except Exception:
         pass
+    records = [_enrich_personnel_rewards(r) for r in records]
     stats = store.get_stats()
     audit_logs = store.get_audit_log(limit=50)
 
@@ -5383,6 +5402,45 @@ def export_reports_dataset(
 
 # --- Reviewer Two-Stage Verification Gate & AI Mistake Correction ---
 
+@app.get("/api/reviewer/reports")
+@app.get("/api/v1/reviewer/reports")
+def list_reviewer_reports(
+    limit: int = Query(200, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(require_reviewer)
+):
+    """Returns citizen triage queues (pending, accepted/approved, resolved, rejected) for Reviewer & Head views."""
+    db = get_db()
+    data = db.get_reports_for_user(user=current_user, limit=limit, offset=offset)
+    all_reps = [sanitize_report_for_public(r, True, is_owner=False) for r in (data.get("reports") or [])]
+
+    pending_statuses = {"NEW", "SUBMITTED", "PENDING_REVIEW", "UNDER_REVIEW", "PENDING_SECOND_REVIEW"}
+    accepted_statuses = {
+        "APPROVED_FOR_VOLUNTEER", "REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN",
+        "VERIFIED", "FIELD_TRUE_VERIFIED", "ASSIGNED", "IN_PROGRESS", "IN_PROCESS",
+        "RESOLVED", "COMPLETED"
+    }
+    rejected_statuses = {"REJECTED", "FIELD_FALSE_REJECTED"}
+
+    pending = [r for r in all_reps if (r.get("status") or "").upper() in pending_statuses]
+    accepted = [r for r in all_reps if (r.get("status") or "").upper() in accepted_statuses]
+    rejected = [r for r in all_reps if (r.get("status") or "").upper() in rejected_statuses]
+
+    return {
+        "status": "SUCCESS",
+        "reports": all_reps,
+        "pending_reports": pending,
+        "accepted_reports": accepted,
+        "rejected_reports": rejected,
+        "counts": {
+            "pending": len(pending),
+            "accepted": len(accepted),
+            "rejected": len(rejected),
+            "total": len(all_reps),
+        },
+    }
+
+
 @app.post("/api/reviewer/reports/{report_id}/review")
 @app.post("/api/v1/reviewer/reports/{report_id}/review")
 @app.post("/api/reports/{report_id}/review")
@@ -5438,46 +5496,95 @@ def primary_reviewer_triage(
                 conn.execute("UPDATE reports SET address = ?, updated_at = ? WHERE report_id = ?", (payload.corrected_ward, now_iso, report_id))
 
     if decision == "REJECT":
-        img_p = report.get("image_path")
-        ann_p = report.get("annotated_image_path")
-        db.delete_report(report_id)
-        _purge_non_baseline_image(img_p)
-        _purge_non_baseline_image(ann_p)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        reason_text = (payload.ai_correction_notes or "").strip() or "Rejected during Reviewer verification triage"
+        updated = db.update_report_status(
+            report_id=report_id,
+            new_status="REJECTED",
+            changed_by=reviewer_email,
+            notes=f"[Reviewer REJECT | Reviewer: {reviewer_email}] Reason: {reason_text}"
+        )
+        try:
+            with db._connection() as conn:
+                r_cols = {r[1] for r in conn.execute("PRAGMA table_info(reports)").fetchall()}
+                upd_parts = []
+                upd_vals = []
+                if "reviewed_by" in r_cols:
+                    upd_parts.append("reviewed_by = ?")
+                    upd_vals.append(reviewer_email)
+                if "reviewed_at" in r_cols:
+                    upd_parts.append("reviewed_at = ?")
+                    upd_vals.append(now_iso)
+                if "rejection_reason" in r_cols:
+                    upd_parts.append("rejection_reason = ?")
+                    upd_vals.append(reason_text)
+                if upd_parts:
+                    with conn:
+                        conn.execute(f"UPDATE reports SET {', '.join(upd_parts)} WHERE report_id = ?", (*upd_vals, report_id))
+            updated = db.get_report(report_id) or updated
+        except Exception:
+            pass
+        try:
+            if updated:
+                FirestoreRepository.get_instance().create_report(updated)
+        except Exception:
+            pass
         return {
-            "status": "DELETED",
-            "deleted": True,
+            "status": "REJECTED",
             "report_id": report_id,
             "decision": "REJECT",
             "reviewer": reviewer_email,
-            "message": f"Report {report_id} permanently purged from database."
+            "rejection_reason": reason_text,
+            "report": updated,
+            "message": f"Report {report_id} marked REJECTED and kept out of Volunteer pool."
         }
 
     # Direct Field Volunteer Dispatch for IMMEDIATE_ACTION or explicit direct_dispatch
     if decision == "IMMEDIATE_ACTION" or bool(getattr(payload, "direct_dispatch", False)):
+        now_iso = datetime.now(timezone.utc).isoformat()
         priority_val = "CRITICAL" if decision == "IMMEDIATE_ACTION" else ((payload.priority or "").strip().upper() or "HIGH")
-        if decision == "IMMEDIATE_ACTION":
-            with db._connection() as conn:
-                with conn:
-                    conn.execute(
-                        "UPDATE reports SET estimated_severity = ?, civic_priority_score = ? WHERE report_id = ?",
-                        ("CRITICAL", 100.0, report_id)
-                    )
-        notes = f"[Reviewer {decision} | Reviewer: {reviewer_email} | Priority: {priority_val} -> Dispatched to Field Volunteer Queue] {payload.ai_correction_notes or ''}".strip()
+        notes = f"[Reviewer {decision} | Reviewer: {reviewer_email} | Priority: {priority_val} -> Approved for Volunteer Dispatch] {payload.ai_correction_notes or ''}".strip()
         updated = db.update_report_status(
             report_id=report_id,
-            new_status="REVIEWER_VERIFIED",
+            new_status="APPROVED_FOR_VOLUNTEER",
             changed_by=reviewer_email,
             notes=notes
         )
+        try:
+            with db._connection() as conn:
+                r_cols = {r[1] for r in conn.execute("PRAGMA table_info(reports)").fetchall()}
+                upd_parts = []
+                upd_vals = []
+                if decision == "IMMEDIATE_ACTION":
+                    upd_parts.extend(["estimated_severity = ?", "civic_priority_score = ?"])
+                    upd_vals.extend(["CRITICAL", 100.0])
+                if "reviewed_by" in r_cols:
+                    upd_parts.append("reviewed_by = ?")
+                    upd_vals.append(reviewer_email)
+                if "reviewed_at" in r_cols:
+                    upd_parts.append("reviewed_at = ?")
+                    upd_vals.append(now_iso)
+                if upd_parts:
+                    with conn:
+                        conn.execute(f"UPDATE reports SET {', '.join(upd_parts)} WHERE report_id = ?", (*upd_vals, report_id))
+            updated = db.get_report(report_id) or updated
+        except Exception:
+            pass
         if updated:
             updated["priority"] = priority_val
+            try:
+                FirestoreRepository.get_instance().create_report(updated)
+            except Exception:
+                pass
         report_ward = (updated or report).get("address") or (updated or report).get("location_name") or (updated or report).get("ward") or "Ward 1"
         matched_volunteers = get_volunteers_for_zone(report_ward)
         dispatches = dispatch_ward_whatsapp_alert(updated or report, matched_volunteers)
         return {
-            "status": "REVIEWER_VERIFIED",
+            "status": "APPROVED_FOR_VOLUNTEER",
             "report_id": report_id,
             "reviewer_email": reviewer_email,
+            "reviewed_by": reviewer_email,
+            "reviewed_at": now_iso,
             "priority": priority_val,
             "priority_flag": "IMMEDIATE_ACTION" if decision == "IMMEDIATE_ACTION" else priority_val,
             "decision": decision,
@@ -5995,6 +6102,272 @@ def volunteer_ground_truth_verification(
             "checklist_results": payload.checklist_results,
             "report": updated
         }
+
+
+@app.get("/api/volunteer/reports")
+@app.get("/api/v1/volunteer/reports")
+def list_volunteer_pipeline_reports(
+    limit: int = Query(200, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    current_user: AuthenticatedUser = Depends(require_volunteer)
+):
+    """
+    Returns partitioned Volunteer Field Execution feeds:
+    - open_reports: Reviewer-accepted reports (APPROVED_FOR_VOLUNTEER / REVIEWER_VERIFIED) with no claim lock.
+    - my_claimed: Reports locked by caller (IN_PROGRESS / ASSIGNED).
+    - solved_reports: Resolved reports with Before + After proof photos.
+    - rewards_summary: Verified solved_count & 10-solve MLA/Commissioner reward progress.
+    """
+    db = get_db()
+    caller_email = (current_user.email or current_user.username or "").strip().lower()
+    caller_user = (current_user.username or "").strip().lower()
+    is_head = current_user.canonical_role == Role.MUNICIPAL_HEAD
+
+    data = db.get_reports_for_user(user=current_user, limit=limit, offset=offset)
+    all_reps = [sanitize_report_for_public(r, True, is_owner=True) for r in (data.get("reports") or [])]
+
+    open_statuses = {"APPROVED_FOR_VOLUNTEER", "REVIEWER_VERIFIED", "SECOND_REVIEW_OPEN", "VERIFIED"}
+    claimed_statuses = {"IN_PROGRESS", "IN_PROCESS", "ASSIGNED", "CLAIMED", "FIELD_TRUE_VERIFIED"}
+    solved_statuses = {"RESOLVED", "COMPLETED"}
+
+    open_reports: List[Dict[str, Any]] = []
+    my_claimed: List[Dict[str, Any]] = []
+    solved_reports: List[Dict[str, Any]] = []
+
+    for r in all_reps:
+        st = (r.get("status") or "").upper()
+        c_email = (r.get("claimed_by_email") or r.get("claimed_by_user_id") or "").strip().lower()
+        c_user = (r.get("claimed_by_user_id") or "").strip().lower()
+        v_email = (r.get("verified_by_user_id") or "").strip().lower()
+        is_mine = bool(
+            (caller_email and (c_email == caller_email or c_user == caller_email or v_email == caller_email))
+            or (caller_user and (c_email == caller_user or c_user == caller_user or v_email == caller_user))
+        )
+
+        if st in open_statuses and not c_email and not c_user:
+            open_reports.append(r)
+        elif st in claimed_statuses and (is_mine or is_head):
+            my_claimed.append(r)
+        elif st in solved_statuses and (is_mine or is_head):
+            solved_reports.append(r)
+
+    # Resolve persisted solved_count from PersonnelStore + SQLite personnel table
+    solved_count = len(solved_reports)
+    try:
+        store = get_personnel_store()
+        for p in store.list_personnel():
+            if (p.get("email") or "").strip().lower() == caller_email:
+                solved_count = max(solved_count, int(p.get("solved_count") or 0))
+                break
+        db_p = db.get_personnel_by_email(caller_email)
+        if db_p:
+            solved_count = max(solved_count, int(db_p.get("solved_count") or 0))
+    except Exception:
+        pass
+
+    rewards_summary = compute_volunteer_rewards(solved_count)
+
+    return {
+        "status": "SUCCESS",
+        "open_reports": open_reports,
+        "my_claimed": my_claimed,
+        "solved_reports": solved_reports,
+        "rewards_summary": rewards_summary,
+        "counts": {
+            "available": len(open_reports),
+            "claimed": len(my_claimed),
+            "solved": len(solved_reports),
+            "verified_solved_count": rewards_summary["solved_count"],
+        },
+    }
+
+
+@app.post("/api/volunteer/reports/{report_id}/claim")
+@app.post("/api/v1/volunteer/reports/{report_id}/claim")
+def volunteer_claim_report(
+    report_id: str,
+    payload: Optional[ClaimReportRequest] = None,
+    current_user: AuthenticatedUser = Depends(require_volunteer)
+):
+    """
+    Atomically locks a Reviewer-approved report under the calling Volunteer's responsibility (IN_PROGRESS).
+    Returns HTTP 409 Conflict if already claimed by another Volunteer or not open for claim.
+    """
+    db = get_db()
+    caller_email = (current_user.email or current_user.username or "").strip().lower()
+    caller_name = (getattr(current_user, "display_name", None) or caller_email.split("@")[0] or "Field Volunteer").strip()
+    notes_text = payload.notes if payload and payload.notes else None
+
+    outcome, report_row = db.claim_report_for_volunteer(
+        report_id=report_id,
+        volunteer_email=caller_email,
+        volunteer_name=caller_name,
+        notes=notes_text,
+    )
+    if outcome == "NOT_FOUND":
+        raise HTTPException(status_code=404, detail=f"Report '{report_id}' not found.")
+    if outcome == "CONFLICT":
+        existing_claimer = (report_row or {}).get("claimed_by_name") or (report_row or {}).get("claimed_by_email") or (report_row or {}).get("claimed_by_user_id") or "another volunteer"
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Report '{report_id}' cannot be claimed (already claimed by {existing_claimer} or status is {(report_row or {}).get('status')})."
+        )
+
+    try:
+        if report_row:
+            FirestoreRepository.get_instance().create_report(report_row)
+    except Exception:
+        pass
+
+    return {
+        "status": "CLAIMED",
+        "report_status": "IN_PROGRESS",
+        "report_id": report_id,
+        "claimed_by_email": caller_email,
+        "claimed_by_name": caller_name,
+        "guidance": "Mobilize municipal sanitation/road crew to site coordinates, complete on-ground repair, and upload after-work photo proof to close.",
+        "report": sanitize_report_for_public(report_row, True, is_owner=True) if report_row else None,
+    }
+
+
+@app.post("/api/volunteer/reports/{report_id}/complete")
+@app.post("/api/v1/volunteer/reports/{report_id}/complete")
+async def volunteer_complete_report(
+    report_id: str,
+    request: Request,
+    completion_photo: Optional[UploadFile] = File(None),
+    file: Optional[UploadFile] = File(None),
+    notes: Optional[str] = Form(None),
+    current_user: AuthenticatedUser = Depends(require_volunteer)
+):
+    """
+    Completes and resolves a claimed report ONLY if:
+    1) Caller is the exact claiming Volunteer (or Municipal Head), AND
+    2) A valid after-repair completion photo is uploaded/provided (HTTP 400 otherwise).
+    Increments Volunteer solved_count by 1 and computes 10-solve MLA/Commissioner reward milestones.
+    """
+    db = get_db()
+    report = db.get_report(report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail=f"Report '{report_id}' not found.")
+
+    caller_email = (current_user.email or current_user.username or "").strip().lower()
+    caller_username = (current_user.username or "").strip().lower()
+    is_head = current_user.canonical_role == Role.MUNICIPAL_HEAD
+    claimed_email = (report.get("claimed_by_email") or report.get("claimed_by_user_id") or "").strip().lower()
+
+    if not is_head:
+        if not claimed_email or (claimed_email != caller_email and claimed_email != caller_username):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Forbidden: Report '{report_id}' must be claimed by you ({caller_email}) before completion."
+            )
+
+    current_status = (report.get("status") or "").upper()
+    if current_status == "RESOLVED":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Report '{report_id}' is already marked RESOLVED.")
+
+    # Resolve uploaded file or JSON base64/URL photo proof
+    photo_bytes: Optional[bytes] = None
+    photo_filename = "after_completion.jpg"
+    req_notes = (notes or "").strip()
+    photo_data_str = ""
+
+    up_file = completion_photo or file
+    if up_file is not None and getattr(up_file, "filename", None):
+        raw = await up_file.read()
+        if raw:
+            photo_bytes = raw
+            photo_filename = up_file.filename
+
+    content_type = (request.headers.get("content-type") or "").lower()
+    if photo_bytes is None and "multipart/form-data" in content_type:
+        try:
+            form_data = await request.form()
+            for field_name in ("completion_photo", "file", "after_photo", "photo"):
+                cand = form_data.get(field_name)
+                if cand is not None and hasattr(cand, "read"):
+                    raw = await cand.read()
+                    if raw:
+                        photo_bytes = raw
+                        photo_filename = getattr(cand, "filename", "after_completion.jpg") or "after_completion.jpg"
+                        break
+                elif isinstance(cand, str) and cand.strip():
+                    photo_data_str = cand.strip()
+                    break
+            if not req_notes and isinstance(form_data.get("notes"), str):
+                req_notes = form_data.get("notes").strip()
+        except Exception:
+            pass
+    elif photo_bytes is None and "application/json" in content_type:
+        try:
+            body_json = await request.json()
+            if isinstance(body_json, dict):
+                if not req_notes and isinstance(body_json.get("notes"), str):
+                    req_notes = body_json.get("notes").strip()
+                for k in ("completion_photo", "completion_photo_data", "after_photo_data", "photo_data", "after_photo_path", "photo_url"):
+                    v = body_json.get(k)
+                    if isinstance(v, str) and v.strip():
+                        photo_data_str = v.strip()
+                        break
+        except Exception:
+            pass
+
+    saved_photo_url = ""
+    if photo_bytes:
+        saved_photo_url = _validate_and_save_image_bytes(photo_bytes, photo_filename)
+    elif photo_data_str:
+        if photo_data_str.startswith("data:image/"):
+            try:
+                b64_part = photo_data_str.split(",", 1)[1]
+                raw_b = base64.b64decode(b64_part)
+                if raw_b:
+                    saved_photo_url = _validate_and_save_image_bytes(raw_b, "after_completion.jpg")
+            except HTTPException:
+                raise
+            except Exception as dec_err:
+                raise HTTPException(status_code=400, detail=f"Invalid completion photo payload: {dec_err}")
+        elif photo_data_str.startswith("/uploads/") or photo_data_str.startswith("https://") or photo_data_str.startswith("http://"):
+            saved_photo_url = photo_data_str
+
+    if not saved_photo_url:
+        raise HTTPException(
+            status_code=400,
+            detail="After-work completion photo proof is mandatory. Please capture or upload a completion photo before closing."
+        )
+
+    final_notes = req_notes or f"Field repair completed with on-site after-photo proof by {caller_email}"
+    updated_report = db.complete_report_with_photo(
+        report_id=report_id,
+        after_photo_path=saved_photo_url,
+        completed_by_email=caller_email,
+        notes=final_notes,
+    )
+    if not updated_report:
+        raise HTTPException(status_code=404, detail=f"Report '{report_id}' not found.")
+
+    try:
+        FirestoreRepository.get_instance().create_report(updated_report)
+    except Exception:
+        pass
+
+    target_vol_email = claimed_email or caller_email
+    rewards_summary = get_personnel_store().increment_solved_count(target_vol_email, delta=1)
+
+    return {
+        "status": "RESOLVED",
+        "report_id": report_id,
+        "after_photo_path": saved_photo_url,
+        "solved_count": rewards_summary["solved_count"],
+        "milestone_unlocked": rewards_summary["just_unlocked"],
+        "rewards_summary": rewards_summary,
+        "report": sanitize_report_for_public(updated_report, True, is_owner=True),
+        "message": (
+            f"Milestone Unlocked! {rewards_summary['current_tier_title']} ({rewards_summary['solved_count']} solved)."
+            if rewards_summary["just_unlocked"]
+            else f"Report {report_id} resolved with completion photo proof ({rewards_summary['solved_count']} total solves)."
+        ),
+    }
 
 
 # =====================================================================

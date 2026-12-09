@@ -221,9 +221,201 @@ def get_volunteers_for_zone(ward_or_village: str, store: Optional["PersonnelStor
 
     return []
 
+DEFAULT_SEED_PERSONNEL = [
+    {
+        "id": "ATM-ENG-001",
+        "employee_id": "ATM-ENG-001",
+        "full_name": "K. Surendra Reddy",
+        "role": "Municipal Engineer",
+        "department": "Town Roads & Infrastructure",
+        "assigned_ward": "Ward 4 (Kurnool Road / Municipal Office)",
+        "phone": "+91 94401 23891",
+        "email": "surendra.reddy@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-01T09:00:00Z",
+        "updated_at": "2026-11-01T09:00:00Z"
+    },
+    {
+        "id": "ATM-SUP-002",
+        "employee_id": "ATM-SUP-002",
+        "full_name": "M. Lakshmi Devi",
+        "role": "Ward Supervisor",
+        "department": "Ward Administration & Public Works",
+        "assigned_ward": "Ward 1 (Old Bus Stand / Market Road)",
+        "phone": "+91 94402 34102",
+        "email": "lakshmi.devi@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-01T09:15:00Z",
+        "updated_at": "2026-11-01T09:15:00Z"
+    },
+    {
+        "id": "ATM-REV-003",
+        "employee_id": "ATM-REV-003",
+        "full_name": "G. Rajesh Naidu",
+        "role": "Triage Reviewer",
+        "department": "AI Triage & Operations Cell",
+        "assigned_ward": "Atmakur Central / All Wards",
+        "phone": "+91 94403 45213",
+        "email": "rajesh.naidu@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-02T10:00:00Z",
+        "updated_at": "2026-11-02T10:00:00Z"
+    },
+    {
+        "id": "ATM-SAN-004",
+        "employee_id": "ATM-SAN-004",
+        "full_name": "P. Venkat Ramana",
+        "role": "Sanitation Inspector",
+        "department": "Public Health & Solid Waste",
+        "assigned_ward": "Ward 3 (Bazaar Street / Clock Tower)",
+        "phone": "+91 94404 56324",
+        "email": "venkat.ramana@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-02T11:30:00Z",
+        "updated_at": "2026-11-02T11:30:00Z"
+    },
+    {
+        "id": "ATM-VOL-005",
+        "employee_id": "ATM-VOL-005",
+        "full_name": "Ravi Kumar",
+        "role": "Field Volunteer",
+        "department": "Citizen Field Corps",
+        "assigned_ward": "Karivena Village (Mandal Zone)",
+        "phone": "+91 98480 67435",
+        "email": "ravi.kumar@volunteer.civicfix.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-03T08:45:00Z",
+        "updated_at": "2026-11-03T08:45:00Z"
+    },
+    {
+        "id": "ATM-VOL-006",
+        "employee_id": "ATM-VOL-006",
+        "full_name": "S. Anusha",
+        "role": "Field Volunteer",
+        "department": "Citizen Field Corps",
+        "assigned_ward": "Ward 2 (Nellore Road / RTC Complex)",
+        "phone": "+91 98481 78546",
+        "email": "anusha.s@volunteer.civicfix.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-03T09:10:00Z",
+        "updated_at": "2026-11-03T09:10:00Z"
+    },
+    {
+        "id": "ATM-ENG-007",
+        "employee_id": "ATM-ENG-007",
+        "full_name": "T. Ramanjaneyulu",
+        "role": "Municipal Engineer",
+        "department": "Town Roads & Infrastructure",
+        "assigned_ward": "Pamulapadu Village (Mandal Zone)",
+        "phone": "+91 94405 89657",
+        "email": "ramanjaneyulu@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-04T14:20:00Z",
+        "updated_at": "2026-11-04T14:20:00Z"
+    },
+    {
+        "id": "ATM-SUP-008",
+        "employee_id": "ATM-SUP-008",
+        "full_name": "Ch. Bhaskar Rao",
+        "role": "Ward Supervisor",
+        "department": "Ward Administration & Public Works",
+        "assigned_ward": "Ward 7 (Indira Nagar / Revenue Colony)",
+        "phone": "+91 94406 90768",
+        "email": "bhaskar.rao@atmakur.ap.gov.in",
+        "status": "ACTIVE",
+        "created_at": "2026-11-04T15:00:00Z",
+        "updated_at": "2026-11-04T15:00:00Z"
+    }
+]
 DEFAULT_SEED_PERSONNEL: List[Dict[str, Any]] = []
 
+DEFAULT_SEED_AUDIT = [
+    {
+        "id": "AUD-001",
+        "timestamp": "2026-11-01T08:00:00Z",
+        "actor": "commissioner_prasad",
+        "action": "WORKFORCE_REGISTRY_INIT",
+        "details": "Municipal workforce registry initialized for Atmakur Municipality (AP_KRN_ATM)"
+    },
+    {
+        "id": "AUD-002",
+        "timestamp": "2026-11-04T16:00:00Z",
+        "actor": "commissioner_prasad",
+        "action": "JURISDICTION_ASSIGNMENT",
+        "details": "Active personnel deployed across Town Wards 1–12 and 12 Mandal Villages"
+    }
+]
 DEFAULT_SEED_AUDIT: List[Dict[str, Any]] = []
+
+
+def compute_volunteer_rewards(solved_count: int) -> Dict[str, Any]:
+    """
+    Computes volunteer civic milestone rewards unlocked per every 10 resolved problems:
+    - 10 Solved: Atmakur Municipal Commissioner Commendation & Civic Reward
+    - 20 Solved: Local MLA Civic Excellence Medal & Ward Honor
+    - 30+ Solved: Nagara-OS Distinguished Public Service Award (Every +10 Solves)
+    """
+    count = max(0, int(solved_count or 0))
+    milestones_earned = count // 10
+    progress_in_tier = count % 10
+    next_milestone_target = ((count // 10) + 1) * 10
+    remaining_for_next = 10 - progress_in_tier
+    just_unlocked = bool(count > 0 and count % 10 == 0)
+
+    rewards: List[Dict[str, Any]] = []
+    if count >= 10:
+        rewards.append({
+            "tier": 10,
+            "milestone_solves": 10,
+            "title": "Atmakur Municipal Commissioner Commendation & Civic Reward",
+            "issuer": "Atmakur Municipal Commissioner",
+            "badge_code": "COMMISSIONER_10",
+        })
+    if count >= 20:
+        rewards.append({
+            "tier": 20,
+            "milestone_solves": 20,
+            "title": "Local MLA Civic Excellence Medal & Ward Honor",
+            "issuer": "Local MLA & Ward Command",
+            "badge_code": "MLA_MEDAL_20",
+        })
+    for k in range(30, count + 1, 10):
+        rewards.append({
+            "tier": k,
+            "milestone_solves": k,
+            "title": f"Nagara-OS Distinguished Public Service Award ({k} Solves)",
+            "issuer": "Local MLA & Municipal Commissioner",
+            "badge_code": f"DISTINGUISHED_{k}",
+        })
+
+    current_tier_title = (
+        rewards[-1]["title"]
+        if rewards
+        else f"Progress: {progress_in_tier}/10 toward Commissioner Commendation"
+    )
+    return {
+        "solved_count": count,
+        "milestones_earned": milestones_earned,
+        "progress_in_tier": progress_in_tier,
+        "next_milestone_target": next_milestone_target,
+        "remaining_for_next": remaining_for_next,
+        "just_unlocked": just_unlocked,
+        "current_tier_title": current_tier_title,
+        "rewards": rewards,
+    }
+
+
+def _enrich_personnel_rewards(record: Dict[str, Any]) -> Dict[str, Any]:
+    out = dict(record)
+    solved = max(0, int(out.get("solved_count") or 0))
+    reward_info = compute_volunteer_rewards(solved)
+    out["solved_count"] = solved
+    out["milestones_earned"] = reward_info["milestones_earned"]
+    out["progress_in_tier"] = reward_info["progress_in_tier"]
+    out["next_milestone_target"] = reward_info["next_milestone_target"]
+    out["rewards"] = reward_info["rewards"]
+    out["current_tier_title"] = reward_info["current_tier_title"]
+    return out
 
 
 def normalize_workforce_role(role_str: Optional[str]) -> str:
@@ -327,6 +519,7 @@ class PersonnelStore:
                 pass
 
         if role and role.upper() != "ALL":
+            records = [r for r in records if r.get("role", "").lower() == role.lower()]
             role_low = role.lower().strip()
             if role_low == "reviewer":
                 records = [r for r in records if "reviewer" in (r.get("role") or "").lower()]
@@ -345,7 +538,7 @@ class PersonnelStore:
                 or q in r.get("assigned_ward", "").lower()
                 or q in r.get("department", "").lower()
             ]
-        return records
+        return [_enrich_personnel_rewards(r) for r in records]
 
     def _sync_personnel_external(self, record: Dict[str, Any]):
         """Mirrors personnel records to Cloud Firestore and SQLite (when using primary store)."""
@@ -397,6 +590,19 @@ class PersonnelStore:
                         f"Staff member with email '{email_clean}' or phone '{phone_clean}' is already registered ({existing_id})."
                     )
 
+        # Auto-generate ID if omitted
+        role = payload.get("role", "Field Volunteer").strip()
+        prefix = "ATM-VOL"
+        if "admin" in role.lower():
+            prefix = "ATM-ADM"
+        elif "engineer" in role.lower():
+            prefix = "ATM-ENG"
+        elif "supervisor" in role.lower():
+            prefix = "ATM-SUP"
+        elif "reviewer" in role.lower() or "triage" in role.lower():
+            prefix = "ATM-REV"
+        elif "sanitation" in role.lower():
+            prefix = "ATM-SAN"
         # Auto-generate ID if omitted; restrict roles strictly to Reviewer / Volunteer
         role = normalize_workforce_role(payload.get("role", "Volunteer (VOLUNTEER)"))
         prefix = "ATM-REV" if "reviewer" in role.lower() else "ATM-VOL"
@@ -416,6 +622,7 @@ class PersonnelStore:
             "phone": phone_clean,
             "email": email_clean,
             "status": status_clean,
+            "solved_count": max(0, int(payload.get("solved_count") or 0)),
             "created_at": now_str,
             "updated_at": now_str
         }
@@ -654,6 +861,47 @@ class PersonnelStore:
             "sanitation_inspectors": len(sanitation),
             "dispatched_reports_count": len(assignments)
         }
+
+    def increment_solved_count(self, email: str, delta: int = 1) -> Dict[str, Any]:
+        """Atomically increments verified solved_count by email across JSON, SQLite, and Firestore."""
+        clean_email = (email or "").strip().lower()
+        if not clean_email:
+            return compute_volunteer_rewards(0)
+
+        db_new_count = 0
+        if self.file_path == PERSONNEL_FILE:
+            try:
+                from core.database import DatabaseManager
+                db_new_count = DatabaseManager.get_instance().increment_personnel_solved_count(clean_email, delta=delta)
+            except Exception:
+                pass
+
+        data = self._load()
+        records = data.get("personnel", [])
+        target = None
+        for r in records:
+            if (r.get("email") or "").strip().lower() == clean_email:
+                target = r
+                break
+
+        now_str = datetime.now(timezone.utc).isoformat()
+        if target is not None:
+            cur_val = max(0, int(target.get("solved_count") or 0))
+            final_val = max(db_new_count, cur_val + int(delta))
+            target["solved_count"] = final_val
+            target["updated_at"] = now_str
+            data["personnel"] = records
+            self._save(data)
+            self._sync_personnel_external(target)
+        else:
+            final_val = max(db_new_count, int(delta))
+
+        self.record_audit(
+            action="VOLUNTEER_SOLVE_INCREMENT",
+            details=f"Verified repair completed by {redact_email(clean_email)}; total solved_count={final_val}",
+            actor=clean_email,
+        )
+        return compute_volunteer_rewards(final_val)
 
     def get_audit_log(self, limit: int = 50) -> List[Dict[str, Any]]:
         data = self._load()
